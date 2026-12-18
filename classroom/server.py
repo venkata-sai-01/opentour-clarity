@@ -13,7 +13,7 @@ DB=HOME/'classroom.db'
 ORIGIN=os.environ.get('CLARITY_ORIGIN','http://127.0.0.1:8787').rstrip('/')
 COOKIE='clarity_class'
 app=FastAPI(docs_url=None,redoc_url=None,openapi_url=None)
-STATIC={'app.js','languages.js','metric.js','writing.js','style.css','checker.js','coach.js','review.js','workspace.js','discovery.js','interface.js','imports.js','compare-worker.js','studio.css'}
+STATIC={'app.js','languages.js','metric.js','writing.js','style.css','checker.js','coach.js','review.js','workspace.js','discovery.js','interface.js','desk.js','imports.js','compare-worker.js','studio.css'}
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,room TEXT,uid TEXT,teacher INTEGER,expires INTEGER);
 CREATE TABLE IF NOT EXISTS launches(state TEXT PRIMARY KEY, nonce TEXT, expires INTEGER);

@@ -8,6 +8,14 @@
 
 **[New workflow guide](docs/WORKFLOWS.md)** · [Review a manuscript](docs/WORKFLOWS.md#review-a-manuscript) · [Blind grading and reports](docs/WORKFLOWS.md#run-a-classroom) · [Current limits](docs/WORKFLOWS.md#limits-and-validation)
 
+### Review a passage and save a revised paper
+
+1. In **My paper**, enter your writing and references, or choose **3 sources · EN** and run the demo. XLSX imports read cell text and saved values, potentially including hidden worksheets. PPTX reads slide text in file order. Check extracted content before sharing.
+2. Open **Similarity** to inspect sources and match groups. Citation and quotation labels are approximate. Identical wording can be properly cited.
+3. Open **Revise** to compare a passage with its source, write a new version, add an accurate citation and recheck. The English clarity button uses a short set of editing rules. It cannot determine authorship or guarantee any detector score. A fresh check resets manual exclusions.
+4. Under **Downloads**, export text, a new text-only Word document, a printable paper, a report or match evidence. Print to PDF using the browser. Keep exports private.
+5. **Classroom** on the public site is an in-tab practice area. Download work before leaving. Its view tabs are not authenticated roles. For actual rosters, LMS launches and multi-user workflows follow the [classroom setup](docs/CLASSROOM.md).
+
 **Try the free browser demo** in English, తెలుగు or हिन्दी. Choose a sample, run the comparison and select **Find passages** to explore related wording. No account or payment is needed.
 
 [Search models and setup](docs/SEARCH.md) · [Download the source ZIP](https://github.com/venkata-sai-01/opentour-clarity/archive/refs/heads/main.zip) · [Help improve language support](https://github.com/venkata-sai-01/opentour-clarity/issues)

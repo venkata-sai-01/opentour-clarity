@@ -85,6 +85,7 @@ else (()=>{
   };
   const tab=source=>{
     $('sources').hidden=!source;$('categories').hidden=source;
+    $('matchLegend').hidden=source;
     $('showSources').setAttribute?.('aria-pressed',String(source));
     $('showMatches').setAttribute?.('aria-pressed',String(!source));
   };

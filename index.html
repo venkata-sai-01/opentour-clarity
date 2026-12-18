@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenTour Clarity | Free multilingual similarity checker and writing studio</title>
 <link rel="canonical" href="https://opentour-clarity.vercel.app/">
-<meta name="theme-color" content="#191936">
+<meta name="theme-color" content="#123452">
 <meta property="og:type" content="website">
 <meta property="og:title" content="OpenTour Clarity · Free writing studio">
 <meta property="og:description" content="Compare passages, check citations and review drafts in your browser. No signup required.">
@@ -17,12 +17,12 @@
 <body><a class="skip" href="#s">Skip to draft</a>
 <header><div class="wrap row"><strong class="brand"><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 3h8l12 12-12 13H2l12-13z" fill="#6244d8"/><path d="M14 3h7l11 12-11 13h-7l11-13z" fill="#08a68a"/></svg>OpenTour <span>Clarity</span></strong>
 
-<nav><a href="#workspace">Checker</a><a href="#report">Report</a><a href="#extras">Writing tools</a><a href="https://github.com/venkata-sai-01/opentour-clarity">GitHub ↗</a></nav></div></header>
+<nav aria-label="Workspace"><a href="#workspace" data-view="workspace">My paper</a><a href="#report" data-view="report">Similarity</a><a href="#revise" data-view="revise">Revise</a><a href="#extras" data-view="extras">Writing tools</a><a href="#classes" data-view="classes">Classroom</a><a href="#downloads" data-view="downloads">Downloads</a></nav></div></header>
 <main class="wrap">
-<div class="intro row"><div><small>OPENTOUR &nbsp; / &nbsp; WRITING STUDIO</small>
-<h1>Check your similarity</h1>
-<p>Upload your paper, add sources and review the passages they share.</p></div>
-<div class="demo"><label for="demoLang">Try a sample</label>
+<div class="intro row"><div><small>WRITING STUDIO &nbsp; / &nbsp; NEW CHECK</small>
+<h1>Review your paper</h1>
+<p>Add a paper and a reference, then compare their wording.</p></div>
+<div class="demo"><label for="demoLang">Try a sample paper</label>
 <select id="demoLang"><option value="en">English</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
 <button id="example">Run demo →</button></div></div>
 <div class="layout" id="workspace">
@@ -31,9 +31,9 @@
 <label class="drop" id="draftDrop">
 <svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 25v6q0 3 3 3h22q3 0 3-3v-6M20 25V6M12 14l8-8 8 8"/></svg>
 <strong>Choose a file or drop it here</strong>
-<span>PDF, Word (.docx), ODT, TXT, MD, CSV or TeX · Up to 50 MiB</span>
-<input id="sf" type="file" accept=".pdf,.docx,.odt,.txt,.md,.csv,.tex" aria-label="Upload your paper"></label>
-<p id="draftStatus" role="status">Up to 500 PDF pages and 1 million characters. Scanned pages need OCR.</p>
+<span>PDF, DOCX, XLSX, PPTX, ODT, TXT, MD, CSV or TeX · Up to 50 MiB</span>
+<input id="sf" type="file" accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Upload your paper"></label>
+<p id="draftStatus" role="status">Up to 500 PDF pages and 1 million characters. Scans need OCR. Choose cloud files through your device’s file picker.</p>
 <button id="cancelImport" hidden>Cancel import</button>
 <div class="line"><input id="title" placeholder="Paper title (optional)" aria-label="Assignment title"><select id="lang" aria-label="Draft language"></select></div>
 <textarea id="s" dir="auto" aria-label="Submission text" placeholder="Or paste your paper here…"></textarea>
@@ -41,8 +41,8 @@
 <details><summary>Writing and language tools</summary><div class="format" role="group" aria-label="Insert Markdown"><button id="bold">Bold</button> <button id="italic">Italic</button> <button id="heading">Heading</button> <button id="quote">Quote</button></div>
 <button id="detect">Suggest language</button></details>
 </section>
-<section id="reference"><div class="row"><h2><i>2</i> Add sources</h2>
-<label class="file" id="sourceDrop">＋ Add files<input id="rf" type="file" multiple accept=".pdf,.docx,.odt,.txt,.md,.csv,.tex" aria-label="Add reference files"></label></div>
+<section id="reference"><div class="row"><h2><i>2</i> Your sources</h2>
+<label class="file" id="sourceDrop">＋ Add files<input id="rf" type="file" multiple accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Add reference files"></label></div>
 <p>Add articles, books or papers you have permission to use. Only sources you add or select are checked.</p>
 <p id="refStatus" role="status"></p>
 <textarea id="r" dir="auto" aria-label="Reference text" placeholder="Paste a source here. Separate sources with --- on its own line."></textarea><div id="fileList"></div>
@@ -79,8 +79,10 @@
 <div class="range"><span>0%</span><span>1–24%</span><span>25–49%</span><span>50–74%</span><span>75–100%</span></div>
 <p>The score shows matching words. A quotation or a common phrase can match too. Review the context before deciding whether a citation is needed.</p></section>
 </aside></div>
+<div id="contextBar" class="row" hidden><strong id="currentPaper"></strong><div class="row"><a href="#workspace">Edit paper</a><a href="#downloads">Download ↓</a></div></div>
 <section id="report" tabindex="-1" aria-label="Similarity report">
-<div class="row"><h2>Similarity report</h2><div><button id="save" disabled>Export JSON</button> <button id="print">Print / PDF</button></div></div>
+<div class="row"><h2>Similarity report</h2><div><button id="editFilters">Filters</button> <button id="toAI">AI writing</button> <button id="save" disabled>Export JSON</button> <button id="print">Print / PDF</button></div></div>
+<div id="reportBlank"><h3>Start with a paper and a source</h3><p>Run a comparison to see highlights and review possible citations.</p><button data-go="workspace">Go to my paper</button> <button id="fromDemo">Try the example</button></div>
 <div class="reportTop"><div id="score">—</div><div class="meter"><h3 id="reportTitle"></h3>
 <progress id="bar" max="100" value="0" aria-label="Percentage of matching words"></progress>
 <p id="detail" aria-live="polite">Add your draft and sources to generate a report.</p></div></div>
@@ -90,13 +92,62 @@
 <div class="reviewLegend"><span id="uniqueCount"></span><span id="sharedCount"></span><span id="otherCount"></span></div>
 <p id="changes" role="status"></p>
 </div>
+<div class="row" id="actionStrip"><div class="row"><button id="reviseHit" class="primary">Revise passage</button><button id="showCoach">Citation check</button></div><button id="showGrade">Feedback &amp; grading</button></div>
 <div class="results"><div><div class="row"><strong>Highlighted text</strong><div><button id="prevHit" aria-label="Previous match">↑</button> <span id="position">0 / 0</span> <button id="nextHit" aria-label="Next match">↓</button></div></div>
 <button id="skipHit" hidden>Exclude selected highlight</button>
 <div id="passages" dir="auto"></div></div><aside class="matches">
-<div role="group" aria-label="Report view"><button id="showSources" aria-pressed="true">Sources</button> <button id="showMatches" aria-pressed="false">Match categories</button></div>
-<ol id="categories" hidden></ol><div id="sources"></div></aside></div>
+<div role="group" aria-label="Report view"><button id="showSources" aria-pressed="true">Sources</button> <button id="showMatches" aria-pressed="false">Match groups</button></div>
+<p id="matchLegend" hidden>Quotation and citation cues are approximate. Review the source before making a decision.</p><ol id="categories" hidden></ol><div id="sources"></div></aside></div>
 <p>Each matching word counts once. Select a highlight to see its sources. Exclusions apply to this report until your next check. A match alone cannot establish plagiarism.</p></section>
-<div id="extras"><div class="row"><h2>Writing tools</h2><button id="viewMode" aria-pressed="false">Quick check</button></div>
+<div id="revise" class="desk">
+<div class="row"><h1>Revise your writing</h1><button id="undoEdit">Undo last revision</button></div>
+<p>Compare the passage with the original, explain the idea in your own words and credit its author.</p>
+<div class="deskGrid">
+<section><div class="row"><h2 id="revTitle">Passage</h2><div><button id="revPrev" aria-label="Previous passage">←</button> <button id="revNext" aria-label="Next passage">→</button></div></div>
+<blockquote id="original" dir="auto"></blockquote>
+<label>Source<select id="chooseOrigin"></select></label><div id="origin" dir="auto"></div>
+<p id="cue"></p><label>In-text citation<input id="cite" placeholder="Author, year, page or source number"></label>
+<p>Use verified source details. Keep quotation marks around direct wording and add a full reference to your paper.</p>
+</section>
+<section><h2>New wording</h2><p id="editTip"></p>
+<textarea id="newWords" dir="auto" aria-label="New wording" placeholder="Explain the finding, why it matters and how it supports your argument."></textarea>
+<div class="row"><button id="simplify">Suggest clearer wording</button><button id="quoteSource">Quote source</button><button id="attribute">Insert citation</button></div>
+<p id="editStatus" role="status"></p><button class="primary" id="applyEdit">Apply &amp; recheck</button> <button data-go="workspace">Edit whole paper</button>
+<p>Rechecking uses the same settings and restores manually excluded sources and highlights. A revision may still match.</p></section></div>
+<section><h2>Revision log</h2><div id="logEdits"></div></section></div>
+<div id="downloads" class="desk">
+<h1>Downloads</h1><p>Export the current text, or save the evidence behind a comparison. Files are generated on this device.</p>
+<div class="deskGrid"><section><h2>Current paper</h2><p id="docCount"></p>
+<button class="primary" id="wordOut">Download Word (.docx)</button> <button id="txtOut">Plain text</button> <button id="pdfOut">Print / Save PDF</button>
+<p>Text and paragraph breaks are preserved. Original images, layout and formatting are not included.</p></section>
+<section><h2>Similarity report</h2><p id="exportInfo"></p>
+<button id="reportPrint">Print report / PDF</button> <button id="reportData">Report JSON</button> <button id="evidence">Match list CSV</button>
+<p>Scores cover only the sources checked. No export certifies plagiarism or AI authorship.</p></section></div>
+<section><h2>Review package</h2><p>Save revision notes and the current draft, or export your feedback from the grading tool. Keep these files private.</p>
+<button id="saveEdits">Draft and revisions</button> <button data-tool="studio">Open grading</button></section></div>
+<div id="classes" class="desk">
+<h1>Classroom</h1><p>Personal workspace for this tab. These logs and practice receipts do not submit work to a university. Download records before closing.</p>
+<div class="roleTabs"><button data-role="student">Student</button><button data-role="instructor">Instructor</button><button data-role="peer">Peer review</button><button data-role="admin">Admin</button></div>
+<section id="student"><h2>My assignments</h2><div class="line"><input id="taskName" aria-label="Assignment name" placeholder="Assignment name"><input id="due" type="date" aria-label="Deadline"></div>
+<label>Stage<select id="stage"><option>Outline</option><option>Draft</option><option>Final</option></select></label>
+<button class="primary" id="archive">Save current paper</button> <button id="newAssignment" data-go="workspace">Open paper</button>
+<p id="taskStatus" role="status"></p><div id="tasks"></div></section>
+<section id="instructor" hidden><h2>Feedback and assessment</h2>
+<p>Open the student’s document under My paper. Freeze the draft in Grading to attach comments, apply a weighted rubric and export feedback.</p>
+<button data-tool="studio">Grade a paper</button> <button data-tool="historyPanel">Writing playback</button> <button data-tool="practice">Timed practice</button>
+<button id="manu">Research manuscript settings</button>
+<p id="rubricStats"></p></section>
+<section id="peer" hidden><h2>Peer feedback</h2><p>Review the current paper. Remove identifying details before sharing.</p><details><summary>Read paper</summary><pre id="peerPaper"></pre></details>
+<label>What was convincing?<textarea id="strength"></textarea></label>
+<label>Which claim needs stronger evidence?<textarea id="needs"></textarea></label>
+<label>Clarity<select id="rating"><option>Needs revision</option><option>Mostly clear</option><option>Very clear</option></select></label><button id="savePeer">Download feedback</button><p id="peerStatus" role="status"></p></section>
+<section id="admin" hidden><h2>Session activity</h2><p id="sessionStats"></p><button id="auditOut">Download activity log</button> <button id="eraseTasks">Clear practice records</button><ol id="events"></ol>
+<p>Role tabs are views on one device. Account permissions, shared repositories and verified submissions require the separate classroom server.</p></section>
+<section><h2>Connect a school</h2><p>School accounts, anonymous peer assignment, official receipts, grade return and LTI 1.3 require a configured classroom server. No institution is connected to the public demo.</p>
+<a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/CLASSROOM.md" target="_blank" rel="noopener">Classroom and LMS setup ↗</a></section></div>
+<div id="plainPrint" hidden></div>
+
+<div id="extras"><div class="row"><h2>Writing tools</h2><button hidden id="viewMode" aria-pressed="false">Quick check</button></div>
 <div class="tools"><button data-panel="discovery" aria-pressed="true">Paraphrase review</button><button data-panel="coach">Draft coach</button><button data-panel="lab">AI writing</button><button data-panel="studio">Grading</button><button data-panel="historyPanel">History</button><button data-panel="practice">Practice exam</button></div>
 <section id="discovery"><h2>Review possible paraphrases</h2>
 <label><input type="checkbox" id="liveRelated"> Update passage matches as I type</label><p>Compare nearby wording even when word order changes. Higher values rank passages for review. These scores never change the exact-match percentage.</p>
@@ -159,7 +210,7 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 </details></section>
 </div><div class="row actions"><div><button id="shareApp">Share app</button> <span id="shareLink" role="status"></span></div>
 <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/CONTRIBUTING.md">Contribute on GitHub ↗</a></div>
-<footer>Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
+<footer>OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
-<script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script>
+<script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script>
 </body></html>

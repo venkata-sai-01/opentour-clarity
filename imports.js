@@ -6,6 +6,7 @@ const Documents=(()=>{
   const view=async(file,start,n)=>new DataView(await file.slice(start,start+n).arrayBuffer());
   const utf=new TextDecoder();
   async function member(file,path){
+    const names=[];
     // Look up one XML entry. Never expand embedded media, macros or linked resources.
     const length=Math.min(file.size,65557),tail=await view(file,file.size-length,length);
     let pos=length-22;
@@ -18,6 +19,7 @@ const Documents=(()=>{
       ensure(at+46<=dir.byteLength&&dir.getUint32(at,true)===0x02014b50,'Damaged document directory.');
       const u16=k=>dir.getUint16(at+k,true),u32=k=>dir.getUint32(at+k,true);
       const name=utf.decode(new Uint8Array(dir.buffer,at+46,u16(28)));
+      if(path===null)names.push(name);
       if(name===path){
         const codec=u16(10),packed=u32(20),expanded=u32(24),offset=u32(42);
         ensure(!(u16(8)&1)&&[0,8].includes(codec),'Remove the password and save again.');
@@ -44,8 +46,47 @@ const Documents=(()=>{
       }
       at+=46+u16(28)+u16(30)+u16(32);
     }
+    if(path===null)return names;
     throw Error('The document body is missing. Save the file as DOCX or plain text.');
   }
+  async function slidesOrCells(file,ext,signal){
+    const files=await member(file,null),sheet=ext==='xlsx';
+    const targets=files.filter(p=>sheet?/^xl\/worksheets\/sheet\d+\.xml$/.test(p):/^ppt\/slides\/slide\d+\.xml$/.test(p))
+      .sort((a,b)=>a.localeCompare(b,'en',{numeric:true}));
+    ensure(targets.length&&targets.length<=500,'Use a presentation or workbook with 1–500 parts.');
+    let size=0,length=0;
+    async function parse(path){
+      signal.throwIfAborted();
+      const xml=await member(file,path);
+      size+=xml.length;
+      ensure(size<=48*1024*1024&&!/<!DOCTYPE|<!ENTITY/i.test(xml),'Invalid or excessive Office XML.');
+      const doc=new DOMParser().parseFromString(xml,'application/xml');
+      ensure(!doc.querySelector('parsererror'),'Invalid Office XML.');
+      return doc;
+    }
+    const all=(node,name)=>Array.from(node.getElementsByTagNameNS('*',name));
+    const text=node=>all(node,'t').map(n=>n.textContent).join('');
+    const strings=files.includes('xl/sharedStrings.xml')?all(await parse('xl/sharedStrings.xml'),'si').map(text):[];
+    const lines=[];
+    for(const path of targets){
+      const doc=await parse(path);
+      for(const group of all(doc,sheet?'row':'p')){
+        const line=sheet?all(group,'c').map(cell=>{
+          const v=all(cell,'v')[0]?.textContent||'';
+          const type=cell.getAttribute('t');
+          const value=type==='s'?(strings[Number(v)]||''):type==='inlineStr'?text(cell):v;
+          length+=value.length+1;
+          ensure(length<=TEXT,'Too much spreadsheet text.');
+          return value;
+        }).join('\t'):text(group);
+        if(!sheet)length+=line.length+1;
+        ensure(length<=TEXT,'Too much slide text.');
+        if(line.trim())lines.push(line);
+      }
+    }
+    return {text:lines.join('\n'),flags:[sheet?'All worksheet XML, including possible hidden cells. Formulas are not executed.':'Slide text in file order. Notes and images skipped.']};
+  }
+
   async function office(file,odt){
     const xml=await member(file,odt?'content.xml':'word/document.xml');
     ensure(!/<!DOCTYPE|<!ENTITY/i.test(xml),'Unsupported XML declarations.');
@@ -124,11 +165,12 @@ const Documents=(()=>{
     const ext=file.name.split('.').pop().toLowerCase();
     let data;
     if(ext==='pdf')data=await pdf(file,progress,signal);
+    else if(['xlsx','pptx'].includes(ext))data=await slidesOrCells(file,ext,signal);
     else if(['docx','odt'].includes(ext))data=await office(file,ext==='odt');
     else if(['txt','md','csv','tex'].includes(ext)){
       ensure(file.size<=4*TEXT,'This text file is too long. Split it before importing.');
       data={text:await file.text(),flags:[]};
-    }else throw Error('Choose PDF, DOCX, ODT, TXT, Markdown, CSV or TeX. Save older .doc files as .docx first.');
+    }else throw Error('Choose PDF, DOCX, XLSX, PPTX, ODT, TXT, Markdown, CSV or TeX. Save older .doc files as .docx first.');
     signal.throwIfAborted();
     ensure(data.text.trim(),'No readable text. If this is a scan, run OCR and save it as a searchable PDF.');
     ensure(data.text.length<=TEXT,'Extracted text exceeds one million characters.');

@@ -24,6 +24,7 @@ function reset(message='Run a new comparison to update your report.') {
   $('sources').replaceChildren();
   $('passages').replaceChildren();$('categories').replaceChildren();$('segments').replaceChildren();
   $('save').disabled = true;
+  window.deskUpdate?.();
 }
 for (const key of ['s','r','quotes','length','lang','mode','title','bib','autoScan','abstract','template','overlaps','small']) $(key).oninput = () => reset();
 let running=null;
@@ -137,6 +138,7 @@ $('check').onclick = async () => {
   if (result.total<n) { $('status').textContent='Use at least '+n+' eligible words in your draft.'; return; }
   reviewState={base:result,entries,s,originalLang,english,offSources:new Set(),offSpans:new Set()};
   renderReview();
+  if (typeof window.showDesk==='function') window.showDesk('report');
   $('report').focus?.({preventScroll:true});
   $('score').scrollIntoView({block:'center'});
 };
@@ -218,7 +220,8 @@ function renderReview(selected=0,focusSource=null){
     $('passages').append(s.slice(pos,start),mark);
     const ids=result.attribution[k];
     const item=document.createElement('li');
-    item.textContent=(ids.length>1?'Multiple sources':'Single source')+' · '+mark.textContent.slice(0,120);
+    const group=typeof window.matchCue==='function'?window.matchCue(s,start,end):'Match';
+    item.textContent=group+' · '+(ids.length>1?'Multiple sources':'Single source')+' · '+mark.textContent.slice(0,120);
     item.tabIndex=0;item.onclick=()=>jumpTo(k);item.onkeydown=e=>{if(e.key==='Enter')jumpTo(k);};
     $('categories').append(item);
     for(const i of ($('overlaps').checked?ids:ids.slice(0,1))){
@@ -233,6 +236,7 @@ function renderReview(selected=0,focusSource=null){
   report = {...result,excludeAbstract:!!$('abstract').checked,hasTemplate:!!$('template').value.trim(),originalLang,translatedToEnglish:english,submission:s};
   $('save').disabled = false;
   if(result.spans.length)jumpTo(Math.min(selected,result.spans.length-1),false);
+  window.deskUpdate?.();
   if(focusSource!==null)$('toggleSource-'+focusSource)?.focus?.();
 }
 $('skipHit').onclick=()=>{

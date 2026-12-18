@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 DATA = Path.home()/'.opentour-clarity'
-PUBLIC = {'index.html','app.js','writing.js','style.css','checker.js','languages.js','metric.js','review.js','workspace.js','discovery.js','interface.js','imports.js','compare-worker.js','studio.css','coach.js'}
+PUBLIC = {'index.html','app.js','writing.js','style.css','checker.js','languages.js','metric.js','review.js','workspace.js','discovery.js','interface.js','desk.js','imports.js','compare-worker.js','studio.css','coach.js'}
 LANGS = 'en es ja ar de nl tr fr el'.split()
 
 
