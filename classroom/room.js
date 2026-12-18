@@ -38,7 +38,7 @@
     }
   }
   function openReview(review){
-    ClarityReview.load(review);$('studio').scrollIntoView();
+    ClarityReview.load(review);openTool('studio',true);
   }
   function selector(label,values,value,parent){
     const select=el('select','',el('label',label,parent));
@@ -271,7 +271,7 @@
         el('p',p.marks+' reviews saved'+(p.mine?' · you graded this paper':''),box);
         button('Grade final',()=>{
           if(ClarityReview.freeze(p.body)){
-            selected=p.uid;$('feedback').value='';$('studio').scrollIntoView();
+            selected=p.uid;$('feedback').value='';openTool('studio',true);
           }
         },box);
         button((hold?'Save independent review for ':'Return grade to ')+p.uid,()=>{

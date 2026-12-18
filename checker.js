@@ -3,8 +3,14 @@ function tokens(text, language='en') {
   const result = [];
   if (typeof Intl.Segmenter === 'function') {
     const segmenter = new Intl.Segmenter(language, {granularity:'word'});
-    for (const {segment,index,isWordLike} of segmenter.segment(text)) {
-      if (isWordLike) result.push({word:norm(segment), start:index, end:index+segment.length});
+    // Bound segmentation cost without shifting offsets or splitting normal words.
+    for(let offset=0;offset<text.length;){
+      let end=Math.min(offset+8192,text.length);
+      while(end<text.length&&!/\s/u.test(text[end]))end++;
+      for(const {segment,index,isWordLike} of segmenter.segment(text.slice(offset,end))){
+        if(isWordLike)result.push({word:norm(segment),start:offset+index,end:offset+index+segment.length});
+      }
+      offset=end;
     }
     return result;
   }
@@ -59,18 +65,31 @@ function compare(text, refs, n=5, excludeQuotes=false, language='en', bibliograp
       }
     }
   }
+  if(list.length>180000)throw Error("Use up to 180,000 draft words. Split your document by chapter.");
   const origin=list.map(()=>[]);
   const total = list.filter(t => !t.skip).length;
   const vocab = phrases(list,1), pairs = phrases(list,2);
+  let ignored=0;
+  const minimum=filters.small?Math.max(n,Math.ceil(total/100)):n;
   const sources = refs.map((ref,id) => {
     const words = tokens(ref,language), keys = phrases(words,n), hits = new Set();
     for (let i=0; i+n<=list.length; i++) {
       const part = list.slice(i,i+n);
       if (part.some(t=>t.skip) || !keys.has(part.map(t=>t.word).join(' '))) continue;
-      for (let j=i; j<i+n; j++) { hits.add(j); covered.add(j); }
+      for (let j=i; j<i+n; j++) { hits.add(j); }
     }
-    for (const index of hits) origin[index].push(id);
-    return {exact:100*hits.size/(total||1), vocabulary:overlap(vocab,phrases(words,1)),
+    let kept=0;
+    for(let a=0;a<list.length;){
+      if(!hits.has(a)){a++;continue;}
+      let b=a+1;
+      while(hits.has(b))b++;
+      if(b-a>=minimum){
+        for(let j=a;j<b;j++){origin[j].push(id);covered.add(j);}
+        kept+=b-a;
+      }else ignored++;
+      a=b;
+    }
+    return {matched:kept,exact:100*kept/(total||1), vocabulary:overlap(vocab,phrases(words,1)),
       bigram:overlap(pairs,phrases(words,2))};
   });
   for (let i=0; i<list.length; i++) {
@@ -80,7 +99,14 @@ function compare(text, refs, n=5, excludeQuotes=false, language='en', bibliograp
     attribution.push(origin[i]);
     spans.push([start,list[i].end]);
   }
-  return {score:100*covered.size/(total||1), total, matched:covered.size,
+  return {score:100*covered.size/(total||1), total, minimum, ignored, matched:covered.size,
     excluded:list.length-total, spans, attribution, bibliography, sources, language, n, excludeQuotes};
 }
-if (typeof module !== 'undefined') module.exports = { compare, tokens };
+function scoreBand(score){
+  if(score===0)return 'blue';
+  if(score<25)return 'green';
+  if(score<50)return 'yellow';
+  if(score<75)return 'orange';
+  return 'red';
+}
+if (typeof module !== 'undefined') module.exports = { compare, tokens, scoreBand };

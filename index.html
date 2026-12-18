@@ -12,49 +12,92 @@
 <meta property="og:url" content="https://opentour-clarity.vercel.app/">
 <meta name="twitter:card" content="summary">
 <meta name="description" content="Compare drafts and sources with multilingual highlighting, revision playback and transparent similarity reports.">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css">
 </head>
 <body><a class="skip" href="#s">Skip to draft</a>
-<header><div class="wrap row"><strong class="brand"><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 3h8l12 12-12 13H2l12-13z" fill="#6244d8"/><path d="M14 3h7l11 12-11 13h-7l11-13z" fill="#08a68a"/></svg>OpenTour Clarity</strong>
-<nav><a class="full" href="#studio">Review studio</a><a href="#workspace">Workspace</a><a href="#report">Report</a><a class="full" href="#historyPanel">Revisions</a><a href="https://github.com/venkata-sai-01/opentour-clarity">GitHub ↗</a></nav></div></header>
+<header><div class="wrap row"><strong class="brand"><svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true"><path d="M2 3h8l12 12-12 13H2l12-13z" fill="#6244d8"/><path d="M14 3h7l11 12-11 13h-7l11-13z" fill="#08a68a"/></svg>OpenTour <span>Clarity</span></strong>
+
+<nav><a href="#workspace">Checker</a><a href="#report">Report</a><a href="#extras">Writing tools</a><a href="https://github.com/venkata-sai-01/opentour-clarity">GitHub ↗</a></nav></div></header>
 <main class="wrap">
-<div class="intro row"><div><small>FREE &amp; OPEN SOURCE</small><h1>Compare your writing</h1>
-<p>Compare drafts with your sources. The browser check keeps your text on this device.</p></div>
+<div class="intro row"><div><small>OPENTOUR &nbsp; / &nbsp; WRITING STUDIO</small>
+<h1>Check your similarity</h1>
+<p>Upload your paper, add sources and review the passages they share.</p></div>
 <div class="demo"><label for="demoLang">Try a sample</label>
 <select id="demoLang"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
-<button id="example">Run demo ↗</button></div></div>
-<div class="row actions"><div><button id="viewMode" aria-pressed="false">Quick check</button>
-<button id="shareApp">Share app</button> <span id="shareLink" role="status"></span></div>
-<a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/CONTRIBUTING.md">Contribute on GitHub ↗</a></div>
+<button id="example">Run demo →</button></div></div>
 <div class="layout" id="workspace">
 <div class="editor">
-<section><div class="row"><h2><i>01</i> Your draft</h2><label class="file">Import draft<input id="sf" type="file" accept=".txt,.md,text/plain"></label></div>
-<div class="line"><input id="title" placeholder="Untitled assignment" aria-label="Assignment title"><select id="lang" aria-label="Draft language"></select></div>
-<div class="format" role="group" aria-label="Insert Markdown"><button id="bold">Bold</button> <button id="italic">Italic</button> <button id="heading">Heading</button> <button id="quote">Quote</button></div>
-<button id="detect">Suggest language</button><textarea id="s" dir="auto" aria-label="Submission text" placeholder="Write here or paste a draft…"></textarea>
-<div class="row"><span id="stats"></span><button id="download">Save TXT ↓</button></div></section>
-<section><div class="row"><h2><i>02</i> Reference sources</h2><label class="file">Add files<input id="rf" type="file" multiple accept=".txt,.md,text/plain"></label></div>
-<p>Use TXT or Markdown. Separate pasted sources with --- on a line by itself.</p>
-<textarea id="r" dir="auto" aria-label="Reference text" placeholder="Paste source passages here…"></textarea><div id="fileList"></div>
+<section class="draft"><div class="row"><h2><i>1</i> Your paper</h2><span class="privacy">● &nbsp; On this device</span></div>
+<label class="drop" id="draftDrop">
+<svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 25v6q0 3 3 3h22q3 0 3-3v-6M20 25V6M12 14l8-8 8 8"/></svg>
+<strong>Choose a file or drop it here</strong>
+<span>PDF, Word (.docx), ODT, TXT, MD, CSV or TeX · Up to 50 MiB</span>
+<input id="sf" type="file" accept=".pdf,.docx,.odt,.txt,.md,.csv,.tex" aria-label="Upload your paper"></label>
+<p id="draftStatus" role="status">Up to 500 PDF pages and 1 million characters. Scanned pages need OCR.</p>
+<button id="cancelImport" hidden>Cancel import</button>
+<div class="line"><input id="title" placeholder="Paper title (optional)" aria-label="Assignment title"><select id="lang" aria-label="Draft language"></select></div>
+<textarea id="s" dir="auto" aria-label="Submission text" placeholder="Or paste your paper here…"></textarea>
+<div class="row"><span id="stats"></span><button id="download">Save text ↓</button></div>
+<details><summary>Writing and language tools</summary><div class="format" role="group" aria-label="Insert Markdown"><button id="bold">Bold</button> <button id="italic">Italic</button> <button id="heading">Heading</button> <button id="quote">Quote</button></div>
+<button id="detect">Suggest language</button></details>
+</section>
+<section id="reference"><div class="row"><h2><i>2</i> Add sources</h2>
+<label class="file" id="sourceDrop">＋ Add files<input id="rf" type="file" multiple accept=".pdf,.docx,.odt,.txt,.md,.csv,.tex" aria-label="Add reference files"></label></div>
+<p>Add articles, books or papers you have permission to use. Only sources you add or select are checked.</p>
+<p id="refStatus" role="status"></p>
+<textarea id="r" dir="auto" aria-label="Reference text" placeholder="Paste a source here. Separate sources with --- on its own line."></textarea><div id="fileList"></div>
 <details><summary>Add a linked source</summary>
 <label>Page, article or book link<input id="sourceUrl" type="url" placeholder="https://…"></label>
 <label>Excerpt<textarea id="excerpt"></textarea></label><button id="attach">Attach text and URL</button>
 <p>Only the excerpt is compared. Links open on request.</p></details>
 <button id="removeRefs">Clear attached sources</button>
-<details><summary>Find published sources</summary>
-<p>Requires the local Python service. Search sends only your query to the chosen provider. Compare abstracts, descriptions or introductions only.</p>
-<select id="provider" aria-label="Research provider"><option value="journal">Europe PMC · abstracts</option><option value="book">Google Books · descriptions</option><option value="web">English Wikipedia · introductions</option></select>
+<details><summary>Search articles, books or Wikipedia</summary>
+<p>Only your search terms go to the source provider. Add selected excerpts to your check.</p><select id="provider" aria-label="Research provider"><option value="journal">Europe PMC · abstracts</option><option value="book">Google Books · descriptions</option><option value="web">English Wikipedia · introductions</option></select>
 <input id="topic" aria-label="Public search terms" placeholder="Topic or publication title"><button id="discover">Search external provider</button><div id="found"></div></details>
-<details><summary>Search your local library</summary><p>Start the optional Python service for your imported web, journal and paper texts. Search by title or passage.</p>
-<input id="query" aria-label="Library search" placeholder="Search words"><button id="search">Find sources</button><div id="library"></div></details>
+<details class="localOnly"><summary>Search your private library</summary><input id="query" aria-label="Library search" placeholder="Search words"><button id="search">Find sources</button><div id="library"></div></details>
 </section>
-<section id="discovery"><h2>Find related passages</h2>
-<p>Compare nearby wording even when word order changes. Higher values rank passages for review. These scores never change the exact-match percentage.</p>
-<label>Search method<select id="engine"><option value="browser">Browser · shared words</option><option value="mini">Local · MiniLM</option><option value="mpnet">Local · MPNet</option><option value="e5">Local · Multilingual E5</option><option value="bge">Local · BGE-M3</option></select></label>
-<label><input type="checkbox" id="catalog" disabled> Include private library across languages</label>
+</div>
+<aside class="rail">
+<section class="settings"><h2><i>3</i> Run your check</h2>
+<p>Count repeated phrases and review where they appear.</p>
+<label>Minimum phrase<select id="length"><option value="3">3 words</option><option value="5" selected>5 words</option><option value="8">8 words</option><option value="12">12 words</option><option value="20">20 words</option></select></label>
+<label><input id="quotes" type="checkbox"> Exclude quoted passages</label>
+<label><input type="checkbox" id="abstract"> Exclude abstract through first blank line or Introduction</label>
+<label><input id="bib" type="checkbox"> Exclude bibliography and references</label>
+<label><input id="small" type="checkbox"> Ignore matches under 1% of the paper</label>
+<details><summary>More filters and translation</summary><label>Match mode<select id="mode"><option value="same">Same language</option><option value="english">Translate draft to English</option></select></label>
+<p id="modeNote">Compare against sources in the draft language.</p>
+<label>Exact prompt or template to exclude<textarea id="template" rows="2" maxlength="5000"></textarea></label>
+<label><input type="checkbox" id="overlaps" checked> Show all overlapping source links</label>
+<button id="manuscript">Use research paper settings</button>
+<label class="localOnly"><input id="autoScan" type="checkbox"> Search private library</label>
+</details><button id="check">Check similarity &nbsp; →</button>
+<button id="cancelCheck" hidden>Cancel check</button><p id="status" role="status"></p>
+</section>
+<section class="legend"><h3>Reading your score</h3>
+<div class="scale" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
+<div class="range"><span>0%</span><span>1–24%</span><span>25–49%</span><span>50–74%</span><span>75–100%</span></div>
+<p>The score shows matching words. A quotation or a common phrase can match too. Review the context before deciding whether a citation is needed.</p></section>
+</aside></div>
+<section id="report" tabindex="-1" aria-label="Similarity report">
+<div class="row"><h2>Similarity report</h2><div><button id="save" disabled>Export JSON</button> <button id="print">Print / PDF</button></div></div>
+<div class="reportTop"><div id="score">—</div><div class="meter"><h3 id="reportTitle"></h3>
+<progress id="bar" max="100" value="0" aria-label="Percentage of matching words"></progress>
+<p id="detail" aria-live="polite">Add your draft and sources to generate a report.</p></div></div>
+<div class="results"><div><div class="row"><strong>Highlighted text</strong><div><button id="prevHit" aria-label="Previous match">↑</button> <span id="position">0 / 0</span> <button id="nextHit" aria-label="Next match">↓</button></div></div>
+<div id="passages" dir="auto"></div></div><aside class="matches">
+<div role="group" aria-label="Report view"><button id="showSources" aria-pressed="true">Sources</button> <button id="showMatches" aria-pressed="false">Match categories</button></div>
+<ol id="categories" hidden></ol><div id="sources"></div></aside></div>
+<p>Each matching word counts once. Select a highlight to see its sources. A match alone cannot establish plagiarism.</p></section>
+<div id="extras"><div class="row"><h2>Writing tools</h2><button id="viewMode" aria-pressed="false">Quick check</button></div>
+<div class="tools"><button data-panel="discovery" aria-pressed="true">Paraphrase review</button><button data-panel="coach">Draft coach</button><button data-panel="lab">AI writing</button><button data-panel="studio">Grading</button><button data-panel="historyPanel">History</button><button data-panel="practice">Practice exam</button></div>
+<section id="discovery"><h2>Review possible paraphrases</h2>
+<label><input type="checkbox" id="liveRelated"> Update passage matches as I type</label><p>Compare nearby wording even when word order changes. Higher values rank passages for review. These scores never change the exact-match percentage.</p>
+<label>Search method<select id="engine"><option value="browser">Browser · shared words</option><option value="mini">Model · MiniLM</option><option value="mpnet">Model · MPNet</option><option value="e5">Model · Multilingual E5</option><option value="bge">Model · BGE-M3</option></select></label>
+<label class="localOnly"><input type="checkbox" id="catalog" disabled> Include private library across languages</label>
 <label><input type="checkbox" id="rank" disabled> Rerank top 20 with BGE reranker v2 M3</label>
-<p>Local models need the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">Python setup</a> and a first-use download. Search uses whole passages before similarity exclusions.</p>
-<button id="findRelated">Find passages</button><p id="relatedStatus" role="status"></p><div id="relatedRows"></div></section>
+<p>Browser models download on first use from Hugging Face, with a runtime from jsDelivr. Allow about 23 MB for MiniLM, 110 MB for MPNet, 570 MB each for E5, BGE and reranking, plus runtime files. Use Wi-Fi and a desktop for larger models. See the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">Python setup</a> for the private service. Search uses whole passages before similarity exclusions.</p>
+<button id="findRelated">Find passages</button> <button id="stopSearch" hidden>Stop and free memory</button><p id="relatedStatus" role="status"></p><div id="relatedRows"></div></section>
 <section id="coach"><h2>Draft coach</h2>
 <p>Check English grammar patterns and citation cues while you type. Review each suggestion in context.</p>
 <ul id="advice"></ul><details><summary>Find wording issues in this draft</summary><p>Choose a highlight to select its location in the editor.</p><div id="issues"></div></details>
@@ -89,38 +132,17 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <p>Record with permission. Stop recording before returning feedback.</p>
 <label><input type="checkbox" id="camera"> Include video</label> <button id="record">Record voice note</button> <button id="stop" disabled>Stop</button> <button id="erase">Remove recording</button>
 <video id="voice" controls hidden playsinline></video><button id="saveMedia" hidden>Download recording</button> <button id="speak">Read feedback aloud</button><p id="reviewStatus" role="status"></p>
-<button id="returnFile">Save annotated review</button>
+<label>Feedback notes<textarea id="feedback" dir="auto" placeholder="Add comments for the next draft…"></textarea></label><button id="returnFile">Save annotated review</button>
 <label>Read a saved review<input id="loadReview" type="file" accept=".json"></label></section>
 <section id="historyPanel"><h2>Writing history</h2><p>Snapshots last until you leave this page. Paste events alone cannot establish authorship.</p>
 <button id="snapshot">Save revision</button> <button id="replay">Replay ▷</button> <button id="clearHistory">Clear history</button>
 <pre id="history"></pre><pre id="playback" dir="auto"></pre>
-<label>Feedback notes<textarea id="feedback" dir="auto" placeholder="Add comments for the next draft…"></textarea></label></section>
-</div>
-<div class="rail">
-<section class="settings"><h2>Comparison settings</h2>
-<button id="manuscript">Manuscript preset</button><p>Excludes quotes, abstracts and references. Review all matches before publication.</p><label>Match mode<select id="mode"><option value="same">Same language</option><option value="english">Translate draft to English</option></select></label>
-<p id="modeNote">Compare against sources in the draft language.</p>
-<label>Minimum phrase<select id="length"><option value="3">3 words</option><option value="5" selected>5 words</option><option value="8">8 words</option><option value="12">12 words</option><option value="20">20 words</option></select></label>
-<label><input id="quotes" type="checkbox"> Exclude quoted passages</label>
-<label><input type="checkbox" id="abstract"> Exclude abstract through first blank line or Introduction</label>
-<label>Exact prompt or template to exclude<textarea id="template" rows="2" maxlength="5000"></textarea></label>
-<label><input type="checkbox" id="overlaps" checked> Show all overlapping source links</label>
-<label><input id="bib" type="checkbox"> Exclude bibliography from heading onward</label>
-<label><input id="autoScan" type="checkbox"> Scan private library (local server)</label>
-<button id="check">Check similarity →</button><p id="status" role="status"></p></section>
-<section id="report" tabindex="-1" aria-label="Similarity report"><small>SIMILARITY REPORT</small>
-<h2 id="reportTitle"></h2><div id="score">—</div><progress id="bar" max="100" value="0"></progress>
-<p id="detail" aria-live="polite">Add a draft and at least one source to start.</p>
-<div role="group" aria-label="Report view"><button id="showSources" aria-pressed="true">Sources</button> <button id="showMatches" aria-pressed="false">Match categories</button></div>
-<ol id="categories" hidden></ol><div id="sources"></div><div id="passages" dir="auto"></div>
-<p>Highlighted words count once, even across overlapping sources. Review citations before drawing conclusions.</p>
-<button id="save" disabled>Export JSON</button> <button id="print">Print / PDF</button></section>
-<section id="lab"><h2>AI writing lab</h2><p>Experimental local classifier. Requires a trained model for your language. False positives are possible. Never use for grading or discipline.</p>
+</section>
+<section id="lab"><h2>AI writing lab</h2><p>The public site runs a historical English GPT-2 detector on your device. First use downloads about 126 MB of model weights from Hugging Face and runtime files from jsDelivr. Use 400–12,000 characters. For custom classifiers start the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">model service</a>. Use the browser paraphrase review to compare related wording against your sources.</p><label><input type="checkbox" id="liveAI"> Run automatically after I pause typing</label><p>Experimental only. It can flag human writing and miss AI rewrites. Never use these results to grade or discipline a student.</p>
 <select id="aiLang" aria-label="AI model language"></select>
-<label><input type="checkbox" id="para"> English paraphrase model</label>
-<label><input type="checkbox" id="pretrained"> Use optional English GPT-2 research baseline (downloads weights on first run). Unsuitable for modern authorship judgments.</label>
-<label><input type="checkbox" id="useCustom"> Use a locally fine-tuned transformer with explicit class labels</label><button id="ai">Check model signal</button><p id="signal" role="status"></p><details><summary>Sentence signals</summary><p>Mean model scores from overlapping windows. Scores are uncalibrated and cannot establish authorship.</p><ol id="segments"></ol></details></section>
-</div></div>
+<label class="privateModel"><input type="checkbox" id="para"> English paraphrase model</label>
+<label class="privateModel"><input type="checkbox" id="pretrained"> Use optional English GPT-2 research baseline (downloads weights on first run). Unsuitable for modern authorship judgments.</label>
+<label class="privateModel"><input type="checkbox" id="useCustom"> Use a locally fine-tuned transformer with explicit class labels</label><button id="ai">Check model signal</button> <button id="stopAi" hidden>Stop and free memory</button><p id="signal" role="status"></p><details><summary>Sentence signals</summary><p>Mean model scores from overlapping windows. Scores are uncalibrated and cannot establish authorship.</p><ol id="segments"></ol></details></section>
 <section id="practice"><details><summary>Timed practice exam</summary>
 <p>Open the downloaded app offline. Start a timer on a private device. Your answers stay in this browser’s local storage until you clear them. The timer and tab changes are self-reported. This practice mode cannot lock the device.</p>
 <label>Minutes <input type="number" min="1" max="240" id="duration" value="30"></label>
@@ -128,7 +150,9 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <div id="attempt" hidden><strong id="remaining"></strong><textarea id="answer" aria-label="Exam answer" placeholder="Write your answer or code here"></textarea>
 <button id="finish">Finish and download answers</button></div><p id="examStatus" role="status"></p>
 </details></section>
+</div><div class="row actions"><div><button id="shareApp">Share app</button> <span id="shareLink" role="status"></span></div>
+<a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/CONTRIBUTING.md">Contribute on GitHub ↗</a></div>
 <footer>Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
-<script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script>
+<script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script>
 </body></html>

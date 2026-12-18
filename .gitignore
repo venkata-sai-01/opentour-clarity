@@ -182,3 +182,4 @@ similarity-report.json
 audit.csv
 *.safetensors
 *.onnx
+/vendor/

@@ -12,7 +12,7 @@
 
 [Search models and setup](docs/SEARCH.md) · [Download the source ZIP](https://github.com/venkata-sai-01/opentour-clarity/archive/refs/heads/main.zip) · [Help improve language support](https://github.com/venkata-sai-01/opentour-clarity/issues)
 
-The hosted demo runs the static editor. Python tools, model inference and classroom records run separately on your own computer or server.
+The hosted editor processes uploaded documents on your device. Optional browser models download on first use. Classroom records and the private source database stay on a separate Python service.
 
 Compare a draft with texts you have permission to use. Start with **Run demo**, inspect the shared words and check whether the passage needs attribution. The editor also records manual snapshots and lets you replay revisions.
 
@@ -21,7 +21,8 @@ Compare a draft with texts you have permission to use. Start with **Run demo**, 
 | Similarity | Highlighted phrases, vocabulary and adjacent word pairs | 184 selectable language codes, 13 native-language example tests |
 | English comparison | Browser Translator when available, or optional local M2M100 | 68 configured local input languages. Confirm the suggested language or select manually |
 | Source library | SQLite full-text lookup by language, title and words | Import authorized web extracts, books, journal passages and papers |
-| Related passages | Browser word search plus optional MiniLM, MPNet, E5 or BGE-M3 embeddings and BGE reranking | Local model installation required for semantic retrieval |\n| AI writing lab | Train and run separate experimental classifiers for nine languages, plus a separate English paraphrase task | Local setup and labeled data required. No pretrained detectors bundled |
+| Related passages | Browser word search plus optional MiniLM, MPNet, E5 or BGE-M3 embeddings and BGE reranking | Optional downloads in the hosted app or the private Python service |
+| AI writing lab | Train and run separate experimental classifiers for nine languages, plus a separate English paraphrase task | Experimental English browser model available. Custom models need local setup and labeled data |
 | Draft coach | English grammar cues, four citation styles and configurable local coaching | Browser and Chrome side panel |
 | Feedback | Paragraph comments, four-part rubric, recorded feedback and review exports | Microphone requires a secure context |
 | Integrity review | PDF/DOCX flags, visible metadata, OCR import and style changes | Compare two samples privately, no cheating verdict |
@@ -35,7 +36,7 @@ Compare a draft with texts you have permission to use. Start with **Run demo**, 
 
 ### Read a report
 
-1. Open **index.html** in a recent browser or use the hosted studio. Paste a draft, select its language and add TXT or Markdown sources. Separate pasted references with a line containing three hyphens.
+1. Open the hosted studio and upload your paper. Add PDF, DOCX, ODT, TXT, Markdown, CSV or TeX sources, or paste a draft and reference. Separate pasted references with a line containing three hyphens.
 2. Choose a phrase length from 3 to 20 words. Exclude the bibliography from its heading to the end or exclude paired double quotes, guillemets or Japanese corner quotes. In translation mode, supply English references.
 3. Check similarity. Each eligible draft word covered by one or more matching phrases counts once. For example, five shared words out of eight give 62.5%. The per-source vocabulary and pair scores use Jaccard overlap. They do not add to the main percentage.
 4. Follow numbered highlights to the corresponding source and inspect the excerpt. External links appear when supplied. Review context. Translation scores and highlights describe the English rendering. Exported JSON includes text and feedback. Save drafts before leaving the page.
@@ -48,9 +49,11 @@ OpenTour is independent of Turnitin. It has no access to private paper archives,
 
 ### Build and test
 
-The static app requires no build for end users. Use Node 24 to regenerate the source metric component after editing TypeScript.
+The hosted app requires no install. A local copy needs Node 24 and the build below for PDF support. Serve dist/public over HTTP for local checks. The private Python service reads the generated PDF assets in vendor. For file limits, scoring, browser downloads and grade scheduling see [Everyday use](docs/EVERYDAY.md).
 
 ```sh
+npm ci --ignore-scripts
+npm run build
 node tools/build.mjs
 node test.js
 node tests/languages.js
@@ -60,7 +63,9 @@ python tools/extension.py
 python -m pip install -r local/requirements.txt -r classroom/requirements.txt
 python tests/local_test.py
 python tests/http_test.py
-python tests/workflows_test.py\npython tests/privacy_test.py\npython tests/retrieval_test.py
+python tests/workflows_test.py
+python tests/privacy_test.py
+python tests/retrieval_test.py
 ```
 
 The optional browser test needs Playwright, Chromium and a free local port 8787.

@@ -2,6 +2,7 @@
 No draft persistence. Only the selected public model name goes to the model hub.
 """
 from functools import lru_cache
+from model_paths import checkpoint
 from itertools import islice
 import re
 import numpy as np
@@ -34,7 +35,7 @@ def passages(text):
 @lru_cache(maxsize=1)
 def encoder(name):
     from sentence_transformers import SentenceTransformer
-    return SentenceTransformer(MODELS[name],trust_remote_code=False,device='cpu',
+    return SentenceTransformer(checkpoint(MODELS[name]),trust_remote_code=False,device='cpu',
                                model_kwargs={'weights_only':True} if name=='bge' else {'use_safetensors':True})
 
 
@@ -47,8 +48,8 @@ def embed(name,values,query):
 @lru_cache(maxsize=1)
 def cross_encoder():
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    tokenizer=AutoTokenizer.from_pretrained(RERANKER,trust_remote_code=False)
-    model=AutoModelForSequenceClassification.from_pretrained(RERANKER,use_safetensors=True,trust_remote_code=False)
+    tokenizer=AutoTokenizer.from_pretrained(checkpoint(RERANKER),trust_remote_code=False)
+    model=AutoModelForSequenceClassification.from_pretrained(checkpoint(RERANKER),use_safetensors=True,trust_remote_code=False)
     return tokenizer,model.eval()
 
 

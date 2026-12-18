@@ -1,5 +1,5 @@
-"""One-shot, opt-in LTI AGS worker. Defaults to a dry run."""
-import argparse
+"""Scheduled or one-shot opt-in LTI AGS worker. Defaults to a dry run."""
+import argparse, time
 import json
 from . import server, lti, activity, policy
 
@@ -41,6 +41,15 @@ if __name__=='__main__':
     parser.add_argument('--room',required=True)
     parser.add_argument('--limit',type=int,default=20)
     parser.add_argument('--apply',action='store_true')
-    result=run(**vars(parser.parse_args()))
-    print(json.dumps(result))
-    raise SystemExit(int(result['failed']>0))
+    parser.add_argument('--every-minutes',type=int,help='Repeat every 5–1440 minutes while this process is running')
+    args=parser.parse_args()
+    if args.every_minutes is not None and not 5<=args.every_minutes<=1440:
+        parser.error('Use an interval from 5 to 1440 minutes')
+    if args.apply:
+        lti.config()
+    while True:
+        result=run(args.room,args.apply,args.limit)
+        print(json.dumps(result),flush=True)
+        if not args.every_minutes:
+            raise SystemExit(int(result['failed']>0))
+        time.sleep(args.every_minutes*60)

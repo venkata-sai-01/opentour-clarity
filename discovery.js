@@ -56,12 +56,14 @@ else (()=>{
   $('findRelated').onclick=async()=>{
     clear();
     const id=serial;
+    $('findRelated').disabled=true;
     try{
       const model=$('engine').value||'browser';
       const refs=[...$('r').value.split(/^---[ \t]*\r?$/m).filter(v=>v.trim()).map((text,i)=>({name:'Source '+(i+1),text})),...references];
       const text=$('s').value;
       message.textContent='Searching passages…';
       const data=model==='browser'?similarPassages(text,refs,$('lang').value):
+        deviceModels?await onDevice({model,text,refs,rerank:$('rank').checked},message):
         await local('related',{model,text,refs,library:$('catalog').checked,rerank:$('rank').checked});
       if(id!==serial)return;
       const count=(n,unit)=>n+' '+unit+(n===1?'':'s');
@@ -79,7 +81,7 @@ else (()=>{
         }
         result.append(card);
       }
-    }catch(e){if(id===serial)message.textContent=e.message;}
+    }catch(e){if(id===serial)message.textContent=e.message;}finally{$('findRelated').disabled=false;}
   };
   const tab=source=>{
     $('sources').hidden=!source;$('categories').hidden=source;

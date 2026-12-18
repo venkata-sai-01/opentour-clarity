@@ -29,3 +29,10 @@ assert.equal(related.rows[0].name,'b');
 assert.ok(related.rows[0].cosine>0&&related.rows[0].cosine<=1);
 assert.throws(()=>similarPassages('nothing here',[]));
 console.log('Browser passage retrieval passed');
+const {scoreBand}=require('../checker');
+assert.deepEqual([0,0.1,24.99,25,49.99,50,74.99,75,100].map(scoreBand),
+ ['blue','green','green','yellow','yellow','orange','orange','red','red']);
+const six='one two three four five six';
+assert.equal(compare(six+' word'.repeat(594),[six],5,false,'en',false,{small:true}).matched,6);
+assert.equal(compare(six+' word'.repeat(595),[six],5,false,'en',false,{small:true}).matched,0);
+console.log('Color thresholds and exact 1% boundary passed');

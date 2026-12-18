@@ -1,13 +1,13 @@
 # Search for related passages
 
-Try the [public checker](https://opentour-clarity.vercel.app/) with English, Telugu or Hindi. Click **Run demo** and inspect the exact match. Use **Find passages** to compare whole sentences. Reorder a few words to see the difference between these methods.
+Try the [public checker](https://opentour-clarity.vercel.app/) with English, Telugu or Hindi. See [browser model downloads and limits](EVERYDAY.md). Click **Run demo** and inspect the exact match. Use **Find passages** to compare whole sentences. Reorder a few words to see the difference between these methods.
 
 | Method | What you see | Where it runs |
 | --- | --- | --- |
 | Check similarity | Share of eligible draft words matched in exact phrases | Browser, with optional local source lookup or translation |
 | Browser related passages | Cosine similarity between sets of words, weighted by how uncommon they are in the supplied passages | Browser, no downloads |
-| Local multilingual retrieval | Ranked pairs using dense sentence vectors, including across languages | Python on your computer |
-| Optional reranker | A second model reads each pair together and changes the order of results | Python on your computer |
+| Local multilingual retrieval | Ranked pairs using dense sentence vectors, including across languages | Hosted browser or Python on your computer |
+| Optional reranker | A second model reads each pair together and changes the order of results | Hosted browser or Python on your computer |
 | AI writing lab | Separate writing classifier signals | Python, with appropriate weights and labels |
 
 A rank is a lead for manual review. A result may be unrelated even if ranked first. No related-passage score changes the exact-match percentage. The related search covers whole passages before exclusions. In the browser a pair needs at least two distinct shared words. The model search returns the nearest candidates even when similarity is weak.
@@ -42,4 +42,4 @@ An administrator can put a trusted, complete Hugging Face sequence-classificatio
 
 Configure exactly two labels in id2label, HUMAN and AI for writing, or HUMAN and AI_PARAPHRASE for the English paraphrase task. Never relabel an unknown model to bypass validation. Training data, label meanings, language support, held-out performance and rights must be verified independently. The app disables remote code and loads custom checkpoints from local files. Choose **Use a locally fine-tuned transformer** in the AI writing lab.
 
-The included tests use synthetic vectors and simulated ranking. They check selection and ordering without downloading models. There is no measured accuracy claim for deployed models, current AI systems, humanizers or student authorship.
+The default CI tests use synthetic vectors and simulated ranking. The optional tests/installed_models.py exercise real checkpoints. Run it with mini, mpnet, e5, bge, rank or writing as its argument. They check selection and ordering without downloading models. There is no measured accuracy claim for deployed models, current AI systems, humanizers or student authorship.

@@ -12,6 +12,9 @@ populate('aiLang',aiLanguages);
 let version = 0;
 function reset(message='Run a new comparison to update your report.') {
   version++;
+  if(running)cancelComparison();
+  $('position').textContent='0 / 0';
+  $('score').className='';$('bar').className='';
   report = null;
   $('reportTitle').textContent = $('status').textContent = $('signal').textContent = '';
   $('detail').textContent = message;
@@ -21,30 +24,25 @@ function reset(message='Run a new comparison to update your report.') {
   $('passages').replaceChildren();$('categories').replaceChildren();$('segments').replaceChildren();
   $('save').disabled = true;
 }
-for (const key of ['s','r','quotes','length','lang','mode','title','bib','autoScan','abstract','template','overlaps']) $(key).oninput = () => reset();
-for (const id of ['sf','rf']) {
-  $(id).onchange = async () => {
-    reset();
-    $('check').disabled = true;
-    $('sf').disabled = $('rf').disabled = true;
-    try {
-      const files = Array.from($(id).files);
-      if (id==='sf' && files.length) {
-        $('s').value = await files[0].text();
-        $('s').dispatchEvent(new Event('input'));
-      }
-      if (id==='rf') {
-        references = await Promise.all(files.map(async f=>({name:f.name,text:await f.text()})));
-        $('fileList').textContent = references.map(r=>r.name).join(' · ');
-      }
-    } catch {
-      if (id==='rf') { references = []; $('fileList').textContent=''; }
-      $(id).value = '';
-      reset('Cannot read file. Please select a text file.');
-    } finally {
-      $('check').disabled = $('sf').disabled = $('rf').disabled = false;
-    }
-  };
+for (const key of ['s','r','quotes','length','lang','mode','title','bib','autoScan','abstract','template','overlaps','small']) $(key).oninput = () => reset();
+let running=null;
+function cancelComparison(){
+  if(running){running.worker.terminate();running.resolve(null);running=null;}
+  $('cancelCheck').hidden=true;
+  $('check').disabled=false;
+}
+$('cancelCheck').onclick=()=>reset('Comparison cancelled.');
+function compareLarge(args){
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker('compare-worker.js');
+    running={worker,resolve};
+    $('cancelCheck').hidden=false;$('check').disabled=true;
+    $('status').textContent='Comparing passages…';
+    const finish=()=>{worker.terminate();running=null;$('cancelCheck').hidden=true;$('check').disabled=false;};
+    worker.onmessage=({data})=>{finish();if(data.error)reject(Error(data.error));else resolve(data.result);};
+    worker.onerror=()=>{finish();reject(Error('Comparison unavailable. Split a large file into chapters or retry online.'));};
+    worker.postMessage(args);
+  });
 }
 const percent = x => x.toFixed(1)+'%';
 
@@ -94,7 +92,8 @@ $('check').onclick = async () => {
   const originalLang=$('lang').value, english=$('mode').value==='english';
   const lang=english?'en':originalLang;
   let s=$('s').value;
-  if (!s.trim() || (!$("autoScan").checked && !refs.some(x=>tokens(x,lang).length>=n))) {
+  if (!s.trim() || (!$('autoScan').checked && !refs.length)) {
+    $(s.trim()?'r':'s').focus?.();
     $('status').textContent='Add your draft and a source of at least '+n+' words.';
     return;
   }
@@ -118,20 +117,32 @@ $('check').onclick = async () => {
       $('status').textContent=rows.length+' local candidates checked (maximum 24).';
     } catch(e){$('status').textContent=e.message;return;}
   }
-  if(!refs.some(x=>tokens(x,lang).length>=n)) {
+  const volume=refs.reduce((v,x)=>v+x.length,s.length);
+  if(s.length>1000000||volume>3500000||refs.length>50){
+    $('status').textContent='Compare a smaller selection. Use up to 1 million draft characters and 50 sources, with 3.5 million characters combined.';return;
+  }
+  if(!refs.length||(volume<50000&&!refs.some(x=>tokens(x,lang).length>=n))) {
     $('status').textContent='No comparable sources found. Add a reference or change the filters.';
     return;
   }
-  const result=compare(s,refs,n,$('quotes').checked,lang,$('bib').checked,{abstract:$('abstract').checked,template:$('template').value});
+  const args=[s,refs,n,$('quotes').checked,lang,$('bib').checked,{abstract:$('abstract').checked,template:$('template').value,small:$('small').checked}];
+  let result;
+  try{
+    result=volume>50000&&typeof Worker!=='undefined'&&location.protocol!=='file:'?await compareLarge(args):compare(...args);
+  }catch(e){$('status').textContent=e.message;return;}
+  if(!result||request!==version)return;
+  $('status').textContent=result.sources.length===1?'1 source checked.':result.sources.length+' sources checked.';
+  if(result.spans.length>4000){$('status').textContent='Over 4,000 separate highlights. Increase the minimum phrase length or split the paper.';return;}
   if (result.total<n) { $('status').textContent='Use at least '+n+' eligible words in your draft.'; return; }
   $('reportTitle').textContent=[$('title').value,english?'English translation':''].filter(Boolean).join(' · ');
-  $('score').textContent = percent(result.score);
+  $('score').className=$('bar').className=scoreBand(result.score);
+  $('score').textContent=result.score>0&&result.score<0.1?'<0.1%':percent(result.score);
   $('bar').value = result.score;
-  $('detail').textContent = result.matched+' of '+result.total+' eligible words matched. '+result.excluded+' excluded.';
+  $('detail').textContent = result.matched+' of '+result.total+' eligible words matched. '+result.excluded+' excluded.'+(result.ignored?' '+result.ignored+' short matches ignored.':'');
   result.sources.forEach((item,i)=>{
     item.name=entries[i].name;
     const row=document.createElement('source-metric');
-    row.id='source-'+i;
+    row.id='source-'+i;row.tabIndex=-1;
     row.show((i+1)+'. '+item.name,item);
     if (/^https?:\/\//i.test(entries[i].url||'')) {
       const link=document.createElement('a');
@@ -151,10 +162,14 @@ $('check').onclick = async () => {
   for (const [k,[start,end]] of result.spans.entries()) {
     const mark = document.createElement('mark');
     mark.textContent = s.slice(start,end);
+    mark.id='match-'+k;mark.tabIndex=0;
+    mark.onclick=()=>{jumpTo(k,false);if(typeof matchMedia==='function'&&matchMedia('(max-width:800px)').matches)$('source-'+result.attribution[k][0]).focus();};
+    mark.onkeydown=e=>{if(e.key==='Enter')mark.onclick();};
     $('passages').append(s.slice(pos,start),mark);
     const ids=result.attribution[k];
     const item=document.createElement('li');
     item.textContent=(ids.length>1?'Multiple sources':'Single source')+' · '+mark.textContent.slice(0,120);
+    item.tabIndex=0;item.onclick=()=>jumpTo(k);item.onkeydown=e=>{if(e.key==='Enter')jumpTo(k);};
     $('categories').append(item);
     for(const i of ($('overlaps').checked?ids:ids.slice(0,1))){
       const cite=document.createElement('a');
@@ -167,6 +182,7 @@ $('check').onclick = async () => {
   $('passages').append(s.slice(pos));
   report = {...result,excludeAbstract:!!$('abstract').checked,hasTemplate:!!$('template').value.trim(),originalLang,translatedToEnglish:english,submission:s};
   $('save').disabled = false;
+  if(result.spans.length)jumpTo(0,false);
   $('report').focus?.({preventScroll:true});
   $('score').scrollIntoView({block:'center'});
 };
@@ -199,7 +215,7 @@ $('example').onclick = () => {
   }
   $('lang').value=demo;
   $('length').value='5';
-  $('autoScan').checked=false;
+  $('small').checked=$('autoScan').checked=false;
   $('title').value='Urban shade';$('template').value='';
   $('mode').value='same';
   $('mode').onchange();
@@ -216,7 +232,7 @@ async function findSources(external){
   try {
     const lang=$('mode').value==='english'?'en':$('lang').value;
     const data=external
-      ?await local('discover',{query:$('topic').value,provider:$('provider').value})
+      ?await publishedSources($('topic').value,$('provider').value)
       :await local('search',{query:$('query').value,lang});
     box.textContent=data.rows.length?'':'No matching sources.';
     for (const row of data.rows) {
@@ -247,17 +263,19 @@ $('aiLang').onchange=$('para').onchange=$('pretrained').onchange=()=>{
 };
 $('ai').onclick=async()=>{
   const lang=$('aiLang').value, request=version;
+  $('ai').disabled=true;
   $('segments').replaceChildren();$('signal').textContent='Checking local model…';
   try {
-    const data=await local('classify',{lang,text:$('s').value,paraphrase:$('para').checked,baseline:$('pretrained').checked,custom:$('useCustom').checked});
+    const data=deviceModels?await onDevice({model:'ai',text:$('s').value},$('signal')):await local('classify',{lang,text:$('s').value,paraphrase:$('para').checked,baseline:$('pretrained').checked,custom:$('useCustom').checked});
     if (request!==version)return;
     for(const part of data.sentences){
       const row=document.createElement('li');
       row.textContent=(part.score==null?'Skipped':part.score.toFixed(3))+' · '+part.text;
       $('segments').append(row);
     }
-    $('signal').textContent=data.label+' • '+percent(data.flagged*100)+' of assessed characters with blended scores ≥ 0.5. '+data.assessed+' of '+data.total+' characters assessed. Uncalibrated, not an authorship percentage. '+(data.validation==null?'No local validation.':'Held-out balanced accuracy '+percent(data.validation*100)+'.');
+    $('signal').textContent=data.label+' · '+data.assessed+' of '+data.total+' characters assessed. '+percent(data.flagged*100)+' crossed the 0.5 threshold. This does not measure the share written by AI. '+(data.validation==null?'No local validation.':'Held-out balanced accuracy '+percent(data.validation*100)+'.');
   } catch(e){if (request===version) $('signal').textContent=e.message;}
+  finally{$('ai').disabled=false;}
 };
 $('detect').onclick=async()=>{
   const text=$('s').value, current=version;

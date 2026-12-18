@@ -16,7 +16,7 @@ const types={};
 const ctx=vm.createContext({
   document:{getElementById:id=>elements[id],createElement:tag=>new (types[tag]||Element)()},
   HTMLElement:Element,Option:class{},customElements:{define:(k,t)=>types[k]=t},
-  Event,clearInterval,setInterval,window:{},location:{hostname:'example.org'}
+  TextDecoder,Event,clearTimeout,setTimeout,clearInterval,setInterval,window:{},location:{hostname:'example.org'}
 });
 for(const [,src] of html.matchAll(/<script src="(.*?)"/g)) vm.runInContext(fs.readFileSync(src,'utf8'),ctx);
 (async()=>{

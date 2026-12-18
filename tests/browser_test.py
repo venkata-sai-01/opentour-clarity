@@ -1,10 +1,58 @@
 """Optional local Chromium test with a disposable classroom and synthetic draft."""
-import sys,threading,tempfile,time
+import os,sys,threading,tempfile,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from classroom import server as s
 from playwright.sync_api import sync_playwright
 import uvicorn
+
+
+def imports(p):
+    from reportlab.pdfgen import canvas
+    from docx import Document
+    from zipfile import ZipFile, ZIP_STORED
+    from playwright.sync_api import expect
+    with tempfile.TemporaryDirectory() as folder:
+        folder=Path(folder)
+        text='Street trees cool the surrounding area during summer.'
+        pdf=folder/'study.pdf'
+        doc=canvas.Canvas(str(pdf))
+        for i in range(95):
+            doc.drawString(60,700,text)
+            doc.showPage()
+        doc.save()
+        word=folder/'reference.docx'
+        reference=Document()
+        reference.add_paragraph(text)
+        reference.add_table(rows=1,cols=1).cell(0,0).text='Details from a table'
+        reference.save(word)
+        with ZipFile(word,'a',compression=ZIP_STORED) as z:
+            z.writestr('word/media/test-padding.bin',bytes(45*1024*1024))
+        p.goto(s.ORIGIN)
+        p.locator('#sf').set_input_files(pdf)
+        expect(p.locator('#draftStatus')).to_contain_text('study.pdf ·',timeout=30000)
+        assert p.input_value('#s').count('Street trees')==95,(p.input_value('#s')[:170],p.locator('#draftStatus').text_content())
+        p.locator('#rf').set_input_files(word)
+        expect(p.locator('#fileList')).to_contain_text('reference.docx',timeout=20000)
+        p.click('#check')
+        expect(p.locator('#score')).to_have_text('100.0%')
+        assert p.locator('#score').get_attribute('class')=='red'
+        assert 'Details from a table' in p.locator('#source-0').text_content()
+        assert p.evaluate('document.documentElement.scrollWidth')<=390
+        p.fill('#s','We restored the urban tree canopy. '*7500)
+        p.fill('#r','We restored the urban tree canopy.')
+        p.click('#check')
+        expect(p.locator('#score')).to_have_text('100.0%',timeout=20000)
+        p.fill('#s','We restored the urban tree canopy. '+'abc '*700)
+        p.check('#small')
+        p.click('#check')
+        expect(p.locator('#score')).to_have_text('0.0%')
+        p.once('dialog',lambda d:d.accept())
+        p.locator('#sf').set_input_files({'name':'damaged.docx','mimeType':'application/octet-stream','buffer':b'bad zip'})
+        expect(p.locator('#draftStatus')).to_contain_text('not a readable')
+        assert p.input_value('#s').startswith('We restored')
+        p.close()
+        print('Browser PDF (95 pages), 45 MiB DOCX with table, large comparison, threshold and import recovery passed')
 
 
 def check(browser,teacher,student):
@@ -27,17 +75,21 @@ def check(browser,teacher,student):
     mobile.click('#viewMode')
     assert not mobile.locator('#lab').is_visible()
     mobile.click('#viewMode')
+    mobile.click('[data-panel="coach"]')
     mobile.fill('#s','pаper\u200b citation (Jones, 2010)')
     assert 'Cyrillic' in mobile.inner_text('#docFlags')
     assert 'Jones' in mobile.inner_text('#hints')
+    mobile.click('[data-panel="practice"]')
     mobile.locator('#practice summary').click()
     mobile.click('#begin')
     mobile.fill('#answer','First answer')
     mobile.reload()
+    mobile.click('[data-panel="practice"]')
     mobile.locator('#practice summary').click()
     mobile.click('#resume')
     assert mobile.input_value('#answer')=='First answer'
     mobile.close()
+    imports(page(390))
     def join(key,width):
         p=page(width)
         p.goto(s.ORIGIN)
@@ -86,7 +138,7 @@ if __name__=='__main__':
             time.sleep(.05)
         assert server.started
         try:
-            browser=pw.chromium.launch()
+            browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
             check(browser,teacher,student)
             browser.close()
         finally:

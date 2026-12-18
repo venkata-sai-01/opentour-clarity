@@ -14,6 +14,8 @@ jobs:
           node-version: 24
       - name: Test comparison and language boundaries
         run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run build
           node tools/build.mjs
           git diff --exit-code metric.js
           node --check app.js

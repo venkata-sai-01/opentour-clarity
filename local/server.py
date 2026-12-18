@@ -1,4 +1,5 @@
 """Loopback-only Clarity workspace. Never publish the private data directory."""
+from model_paths import checkpoint
 import extra
 import json, re, sqlite3, sys
 from pathlib import Path
@@ -8,7 +9,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 DATA = Path.home()/'.opentour-clarity'
-PUBLIC = {'index.html','app.js','writing.js','style.css','checker.js','languages.js','metric.js','review.js','workspace.js','discovery.js','coach.js'}
+PUBLIC = {'index.html','app.js','writing.js','style.css','checker.js','languages.js','metric.js','review.js','workspace.js','discovery.js','interface.js','imports.js','compare-worker.js','studio.css','coach.js'}
 LANGS = 'en es ja ar de nl tr fr el'.split()
 
 
@@ -126,7 +127,7 @@ def windows(text):
 @lru_cache(maxsize=1)
 def detector():
     from transformers import AutoTokenizer, AutoModelForSequenceClassification
-    name='openai-community/roberta-base-openai-detector'
+    name=checkpoint('openai-community/roberta-base-openai-detector')
     tokenizer=AutoTokenizer.from_pretrained(name,trust_remote_code=False)
     model=AutoModelForSequenceClassification.from_pretrained(name,use_safetensors=True,trust_remote_code=False).eval()
     label=next((idx for idx,value in model.config.id2label.items() if value.lower()=='fake'),None)
@@ -214,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         import mimetypes
         name=urlsplit(self.path).path.lstrip('/') or 'index.html'
-        if self.headers.get('Host')!='127.0.0.1:8765' or name not in PUBLIC:
+        if self.headers.get('Host')!='127.0.0.1:8765' or (name not in PUBLIC and name not in ('vendor/pdf.min.mjs','vendor/pdf.worker.min.mjs')) or not (HERE.parent/name).is_file():
             return self.send({},status=404)
         self.send((HERE.parent/name).read_bytes(),mimetypes.guess_type(name)[0]+'; charset=utf-8')
 
