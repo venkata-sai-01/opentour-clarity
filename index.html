@@ -21,9 +21,9 @@
 <main class="wrap">
 <div class="intro row"><div><small>WRITING STUDIO &nbsp; / &nbsp; NEW CHECK</small>
 <h1>Review your paper</h1>
-<p>Add a paper and a reference, then compare their wording.</p></div>
+<p>Add your paper, then search for sources or supply your own.</p></div>
 <div class="demo"><label for="demoLang">Try a sample paper</label>
-<select id="demoLang"><option value="en">English</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+<select id="demoLang"><option value="en">English</option><option value="thousand">1,000 words · 25%</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
 <button id="example">Run demo →</button></div></div>
 <div class="layout" id="workspace">
 <div class="editor">
@@ -33,17 +33,39 @@
 <strong>Choose a file or drop it here</strong>
 <span>PDF, DOCX, XLSX, PPTX, ODT, TXT, MD, CSV or TeX · Up to 50 MiB</span>
 <input id="sf" type="file" accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Upload your paper"></label>
-<p id="draftStatus" role="status">Up to 500 PDF pages and 1 million characters. Scans need OCR. Choose cloud files through your device’s file picker.</p>
+<p id="draftStatus" role="status">Up to 500 PDF pages and 1 million characters. Choose cloud files through your device’s file picker.</p>
+<label id="ocrChoice"><input type="checkbox" id="ocr">Read scanned PDF pages with English OCR · up to 15 per file</label>
 <button id="cancelImport" hidden>Cancel import</button>
 <div class="line"><input id="title" placeholder="Paper title (optional)" aria-label="Assignment title"><select id="lang" aria-label="Draft language"></select></div>
 <textarea id="s" dir="auto" aria-label="Submission text" placeholder="Or paste your paper here…"></textarea>
 <div class="row"><span id="stats"></span><button id="download">Save text ↓</button></div>
+<details id="liveBox"><summary>Live checks while you write</summary>
+<p>Runs on your device after a pause. First use downloads model files. MiniLM compares meaning. The English GPT-2 detector is experimental and can misclassify human writing.</p>
+<label><input type="checkbox" id="quickSemantic">Compare meaning with sources · MiniLM</label>
+<p id="semanticNow" role="status"></p><button id="seeRelated">View passages and change model</button>
+<label><input type="checkbox" id="quickAI">Check English writing signals · 126 MB</label>
+<p id="aiNow" role="status"></p><button id="seeSignal">Inspect sentences</button> <button id="stopLive">Stop both</button></details>
 <details><summary>Writing and language tools</summary><div class="format" role="group" aria-label="Insert Markdown"><button id="bold">Bold</button> <button id="italic">Italic</button> <button id="heading">Heading</button> <button id="quote">Quote</button></div>
 <button id="detect">Suggest language</button></details>
 </section>
 <section id="reference"><div class="row"><h2><i>2</i> Your sources</h2>
 <label class="file" id="sourceDrop">＋ Add files<input id="rf" type="file" multiple accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Add reference files"></label></div>
-<p>Add articles, books or papers you have permission to use. Only sources you add or select are checked.</p>
+<div id="researchBox">
+<strong>Find public sources</strong>
+<p>Review the keywords below. Search sends only these terms to public indexes via this site. It compares returned titles, abstracts and excerpts, never an entire database.</p>
+<label for="keywords">Topic or keywords</label>
+<input id="keywords" maxlength="120" placeholder="e.g. artificial intelligence education">
+<div class="researchActions"><button id="suggestTerms">Suggest from paper</button><button id="autoResearch">Search &amp; compare</button></div>
+<p id="searchProgress" role="status"></p>
+<div id="providers"></div>
+<details id="savedPanel"><summary>My research library · on this device</summary>
+<p>Save returned public titles and links for future checks. No paper text or student files are stored here. Anyone using this browser profile can see the saved titles.</p>
+<button id="saveTitles">Save result titles</button> <button id="clearTitles">Delete library</button>
+<label>Search saved titles<input type="search" id="savedQuery" placeholder="Title words"></label>
+<p id="shelfState" role="status"></p><div id="shelfRows"></div></details>
+<details id="resultsList" hidden><summary id="resultCount">Sources found</summary><div id="publicRows"></div></details>
+</div>
+<p>Add articles, books or papers you have permission to use. Attached files stay on this device.</p>
 <p id="refStatus" role="status"></p>
 <textarea id="r" dir="auto" aria-label="Reference text" placeholder="Paste a source here. Separate sources with --- on its own line."></textarea><div id="fileList"></div>
 <details><summary>Add a linked source</summary>
@@ -60,7 +82,7 @@
 <aside class="rail">
 <section class="settings"><h2><i>3</i> Run your check</h2>
 <p>Count repeated phrases and review where they appear.</p>
-<label>Minimum phrase<select id="length"><option value="3">3 words</option><option value="5" selected>5 words</option><option value="8">8 words</option><option value="12">12 words</option><option value="20">20 words</option></select></label>
+<label>Minimum phrase<select id="length"><option value="3">3 words</option><option value="4">4 words</option><option value="5" selected>5 words</option><option value="8">8 words</option><option value="12">12 words</option><option value="20">20 words</option></select></label>
 <label><input id="quotes" type="checkbox"> Exclude quoted passages</label>
 <label><input type="checkbox" id="abstract"> Exclude abstract through first blank line or Introduction</label>
 <label><input id="bib" type="checkbox"> Exclude bibliography and references</label>
@@ -86,6 +108,7 @@
 <div class="reportTop"><div id="score">—</div><div class="meter"><h3 id="reportTitle"></h3>
 <progress id="bar" max="100" value="0" aria-label="Percentage of matching words"></progress>
 <p id="detail" aria-live="polite">Add your draft and sources to generate a report.</p></div></div>
+<div id="audit"><p id="searchScope"></p><details id="printInfo"><summary>Phrase fingerprints &amp; near duplicates</summary><p>Raw four-word phrases before exclusions. Winnowing selects hashes in windows of four. MinHash estimates phrase overlap and LSH suggests candidates. These estimates never change your score.</p><div id="printRows"></div></details></div>
 <div id="reviewBar" hidden>
 <div class="row"><strong id="coverage"></strong><button id="restoreReview">Restore all</button></div>
 <div id="breakdown" aria-hidden="true"><span></span><span></span></div>
@@ -121,7 +144,7 @@
 <button class="primary" id="wordOut">Download Word (.docx)</button> <button id="txtOut">Plain text</button> <button id="pdfOut">Print / Save PDF</button>
 <p>Text and paragraph breaks are preserved. Original images, layout and formatting are not included.</p></section>
 <section><h2>Similarity report</h2><p id="exportInfo"></p>
-<button id="reportPrint">Print report / PDF</button> <button id="reportData">Report JSON</button> <button id="evidence">Match list CSV</button>
+<button id="htmlReport">Report HTML</button> <button id="reportPrint">Print report / PDF</button> <button id="reportData">Report JSON</button> <button id="evidence">Match list CSV</button>
 <p>Scores cover only the sources checked. No export certifies plagiarism or AI authorship.</p></section></div>
 <section><h2>Review package</h2><p>Save revision notes and the current draft, or export your feedback from the grading tool. Keep these files private.</p>
 <button id="saveEdits">Draft and revisions</button> <button data-tool="studio">Open grading</button></section></div>
@@ -212,5 +235,5 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/CONTRIBUTING.md">Contribute on GitHub ↗</a></div>
 <footer>OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
-<script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script>
+<script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script><script src="research.js"></script>
 </body></html>

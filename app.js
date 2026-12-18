@@ -237,6 +237,7 @@ function renderReview(selected=0,focusSource=null){
   $('save').disabled = false;
   if(result.spans.length)jumpTo(Math.min(selected,result.spans.length-1),false);
   window.deskUpdate?.();
+  window.researchAudit?.();
   if(focusSource!==null)$('toggleSource-'+focusSource)?.focus?.();
 }
 $('skipHit').onclick=()=>{
@@ -288,6 +289,15 @@ $('example').onclick = () => {
   $('mode').onchange();
   $('rf').value=$('sf').value=$('fileList').textContent='';
   references=[];
+  if(demo==='thousand'){
+    const w=Array.from({length:1000},(_,i)=>'term'+(i+1));
+    $('lang').value='en';$('length').value='4';
+    $('s').value=w.join(' ');$('r').value='';
+    $('title').value='1,000-word example · synthetic sources';
+    references=[['Website A',0,120],['Research paper B',200,280],['Student paper C',400,450]]
+      .map(([name,a,b])=>({name,text:w.slice(a,b).join(' ')}));
+    $('fileList').textContent=references.map(x=>x.name).join(' · ');
+  }
   if(campus){
     $('title').value='Campus walk';
     $('s').value="A cooler walk across campus\n\nI mapped the route from the library to the bus stop at noon. The shaded stretch felt cooler, even near the busy gate.\n\nTrees reduce surface temperatures by blocking direct sunlight from reaching the pavement. I found the biggest difference beside the library. Our field notes add that “a shaded bench can make the wait more comfortable for commuters.”\n\nNext week I will repeat the walk after sunset to compare the two routes.\n\nReferences\nCampus field notes on shade and pedestrian comfort in summer.";

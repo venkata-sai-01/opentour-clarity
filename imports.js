@@ -123,8 +123,10 @@ const Documents=(()=>{
       lib=await import('./vendor/pdf.min.mjs');
       lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',document.baseURI).href;
     }catch{throw Error('The PDF reader is unavailable. Open the hosted site or build the PDF reader first.');}
+    const scan=$('ocr')?.checked;
+    let reader,scanned=0;
     const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,
-      disableFontFace:true,useSystemFonts:true,stopAtErrors:false,maxImageSize:0});
+      disableFontFace:true,useSystemFonts:true,stopAtErrors:false,maxImageSize:scan?20000000:0});
     const pages=[],blank=[];
     let length=0;
     cancel.addEventListener('abort',()=>task.destroy(),{once:true});
@@ -148,17 +150,38 @@ const Documents=(()=>{
             line+=item.str+(item.hasEOL?'\n':'');
             prev=item;
           }
+          if(!line.trim()&&scan&&scanned<15){
+            progress('Recognizing English text on page '+i+' of '+doc.numPages+'…');
+            if(!reader){
+              const base=new URL('./vendor/',document.baseURI).href;
+              if(!window.Tesseract)await new Promise((resolve,reject)=>{
+                const script=document.createElement('script');
+                script.src=base+'tesseract.min.js';script.onload=resolve;
+                script.onerror=()=>reject(Error('OCR files unavailable. Use the hosted workspace.'));
+                document.head.append(script);
+              });
+              reader=await Tesseract.createWorker('eng',1,{workerPath:base+'worker.min.js',corePath:base,langPath:base.slice(0,-1),workerBlobURL:false});
+            }
+            cancel.throwIfAborted();
+            const size=page.getViewport({scale:1});
+            const viewport=page.getViewport({scale:Math.min(3,2400/Math.max(size.width,size.height))});
+            const canvas=document.createElement('canvas');
+            canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+            await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+            line=(await reader.recognize(canvas)).data.text;
+            canvas.width=canvas.height=0;scanned++;
+          }
           if(!line.trim())blank.push(i);
           length+=line.length+2;
           ensure(length<=TEXT,'Extracted text exceeds one million characters. Split the PDF.');
           pages.push(line.trim());
         }finally{page.cleanup();}
       }
-      return {text:pages.join('\n\n'),flags:blank.length?[blank.length+' pages without selectable text. Check for scans or blank pages.']:[]};
+      return {text:pages.join('\n\n'),flags:[...(scanned?['OCR applied to '+scanned+' pages. Verify the text.']:[]),...(blank.length?[blank.length+' unread pages. Check for scans, blank pages or the OCR limit.']:[])]};
     }catch(e){
       if(e.name==='PasswordException')throw Error('Use a PDF without a password.');
       throw e;
-    }finally{await task.destroy();}
+    }finally{await reader?.terminate();await task.destroy();}
   }
   async function read(file,progress,signal){
     ensure(file.size>0&&file.size<=MAX,'Choose a nonempty file up to 50 MiB.');
@@ -172,7 +195,7 @@ const Documents=(()=>{
       data={text:await file.text(),flags:[]};
     }else throw Error('Choose PDF, DOCX, XLSX, PPTX, ODT, TXT, Markdown, CSV or TeX. Save older .doc files as .docx first.');
     signal.throwIfAborted();
-    ensure(data.text.trim(),'No readable text. If this is a scan, run OCR and save it as a searchable PDF.');
+    ensure(data.text.trim(),'No readable text. For scans, enable English OCR before importing or use a searchable PDF.');
     ensure(data.text.length<=TEXT,'Extracted text exceeds one million characters.');
     return data;
   }
@@ -204,6 +227,7 @@ const Documents=(()=>{
         Workspace.imported(items[0].flags,{});
       }else{
         references.push(...items);
+        $('r').dispatchEvent(new Event('input'));
         $('fileList').textContent=references.map(r=>r.name).join(' · ');
       }
       progress([draft?items[0].name:items.length+' added',count.toLocaleString()+' characters',...items.flatMap(i=>i.flags)].join(' · '));

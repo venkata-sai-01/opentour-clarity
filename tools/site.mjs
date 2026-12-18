@@ -18,3 +18,12 @@ const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src=
 for(const file of [...scripts,'index.html','robots.txt','sitemap.xml','style.css','studio.css','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
 copyFileSync('examples/sample_report.html','dist/public/sample_report.html');
+copyFileSync('fingerprints.js','dist/public/fingerprints.js');
+for(const [src,name] of [
+  ['tesseract.js/dist/tesseract.min.js','tesseract.min.js'],
+  ['tesseract.js/dist/worker.min.js','worker.min.js'],
+  ['tesseract.js-core/tesseract-core-lstm.wasm.js','tesseract-core-lstm.wasm.js'],
+  ['tesseract.js-core/tesseract-core-simd-lstm.wasm.js','tesseract-core-simd-lstm.wasm.js'],
+  ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz','eng.traineddata.gz'],
+  ['tesseract.js/LICENSE.md','TESSERACT-LICENSE'],['tesseract.js-core/LICENSE','TESSERACT-CORE-LICENSE']
+])copyFileSync(join('node_modules',src),'dist/public/vendor/'+name);

@@ -1,0 +1,61 @@
+name: opentour-private
+x-python: &python
+  build: .
+  environment:
+    CORPUS_TOKEN: $CORPUS_TOKEN
+    DATABASE_URL: postgresql://clarity:$PG_SECRET@db/clarity
+    REDIS_URL: redis://redis:6379/0
+    OPENSEARCH_URL: http://search:9200
+    QDRANT_URL: http://vectors:6333
+    EMBEDDER: $EMBEDDER
+  volumes: ["models:/cache"]
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_started
+    search:
+      condition: service_started
+    vectors:
+      condition: service_started
+  restart: unless-stopped
+services:
+  api:
+    <<: *python
+    command: sh -c "python -m corpus.service && uvicorn corpus.service:app --host 0.0.0.0 --port 8090"
+    ports: ["127.0.0.1:8090:8090"]
+  worker:
+    <<: *python
+    command: celery -A corpus.service:tasks worker --concurrency=1 --loglevel=WARNING
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: clarity
+      POSTGRES_PASSWORD: $PG_SECRET
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U clarity"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  search:
+    image: opensearchproject/opensearch:2.19.3
+    environment:
+      discovery.type: single-node
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      DISABLE_SECURITY_PLUGIN: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms768m -Xmx768m"
+    volumes: ["lexical:/usr/share/opensearch/data"]
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ["queue:/data"]
+  vectors:
+    image: qdrant/qdrant:v1.15.5
+    volumes: ["semantic:/qdrant/storage"]
+volumes:
+  models:
+  data:
+  lexical:
+  semantic:
+  queue:

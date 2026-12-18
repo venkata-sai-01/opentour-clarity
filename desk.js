@@ -81,7 +81,7 @@
     $('reviseHit').title=report?.translatedToEnglish?'Switch to same-language comparison to edit original passages.':'';
     $('exportInfo').textContent=report?$('score').textContent+' · '+$('detail').textContent+' '+$('coverage').textContent+' · '+$('changes').textContent:'Run a comparison after your last edit to export results.';
     $('docCount').textContent=name()+' · '+paper.value.length.toLocaleString()+' characters';
-    for(const k of ['save','print','reportPrint','reportData','evidence'])$(k).disabled=!report;
+    for(const k of ['save','print','reportPrint','reportData','htmlReport','evidence'])$(k).disabled=!report;
     for(const k of ['wordOut','txtOut','pdfOut','saveEdits'])$(k).disabled=!paper.value.trim();
   }
   window.deskUpdate=update;

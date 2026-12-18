@@ -39,9 +39,11 @@ async function vector(text,query){
 }
 const parts=text=>(text.match(/[^.!?。！？।\n]{1,400}[.!?。！？।]*/gu)||[]).map(t=>t.trim()).filter(t=>t.length>=8);
 async function search({model,text,refs,rerank}){
-  const queries=parts(text),docs=refs.flatMap(ref=>parts(ref.text).map(source=>({name:ref.name,url:ref.url,source})));
+  let queries=parts(text),docs=refs.flatMap(ref=>parts(ref.text).map(source=>({name:ref.name,url:ref.url,source})));
   if(!queries.length||!docs.length)throw Error('Add a paper and a reference with at least eight characters each.');
-  if(queries.length>24||docs.length>80)throw Error('Use a shorter selection for on-device models. Limit to 24 draft and 80 reference passages.');
+  const sampled=queries.length>24||docs.length>80;
+  const spread=(a,n)=>a.length<=n?a:Array.from({length:n},(_,i)=>a[Math.round(i*(a.length-1)/(n-1))]);
+  queries=spread(queries,24);docs=spread(docs,80);
   await load(model);
   const vectors=[];
   for(const q of queries)vectors.push(await vector(q,true));
@@ -65,7 +67,7 @@ async function search({model,text,refs,rerank}){
     }
     rows.sort((a,b)=>b.relevance-a.relevance);
   }
-  return {queries:queries.length,passages:docs.length,model:specs[model][0],rows:rows.slice(0,10)};
+  return {queries:queries.length,passages:docs.length,model:specs[model][0]+(sampled?" · sampled passages":""),rows:rows.slice(0,10)};
 }
 async function analyze({text}){
   if(text.trim().length<400||text.length>12000)throw Error('Use 400–12,000 characters of English prose for this model.');

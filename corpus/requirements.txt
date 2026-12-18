@@ -1,0 +1,12 @@
+fastapi>=0.115,<1
+uvicorn>=0.32,<1
+pydantic>=2.9,<3
+python-multipart>=0.0.22,<1
+psycopg[binary]>=3.2,<4
+celery[redis]>=5.4,<6
+opensearch-py>=2.7,<4
+qdrant-client>=1.14,<2
+sentence-transformers>=4.1,<6
+PyMuPDF>=1.26,<2
+python-docx>=1.2,<2
+reportlab>=4.3,<5

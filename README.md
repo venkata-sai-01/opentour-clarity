@@ -6,6 +6,8 @@
 
 **[Hosted demo](https://opentour-clarity.vercel.app)** · [Classroom setup](docs/CLASSROOM.md) · [Coach extension](docs/COACH.md) · [Local tools](docs/LOCAL.md) · [Contribute](CONTRIBUTING.md) · [Roadmap](ROADMAP.md) · [తెలుగు](docs/README.te.md) · [हिन्दी](docs/README.hi.md)
 
+**[Research search, OCR and private indexing](docs/CORPUS.md)** · Search public sources, inspect phrase fingerprints, save bibliographic titles and try the 1,000-word demo.
+
 **[New workflow guide](docs/WORKFLOWS.md)** · [Review a manuscript](docs/WORKFLOWS.md#review-a-manuscript) · [Blind grading and reports](docs/WORKFLOWS.md#run-a-classroom) · [Current limits](docs/WORKFLOWS.md#limits-and-validation)
 
 ### Review a passage and save a revised paper
