@@ -130,6 +130,7 @@
     $('chooseOrigin').onchange();
     $('cue').textContent=total?window.matchCue(paper.value,l,r):'You can revise the entire draft here.';
     $('newWords').value=range.part;
+    $('newWords').dispatchEvent(new Event('input'));
     $('editTip').textContent=total?'Restate the idea from your understanding, or quote it exactly. Check the surrounding sentence before applying.':'Use the editor to make a revision and compare again.';
     $('editStatus').textContent=previous?'Previous check '+previous+' · Current '+(report?$('score').textContent:'pending'):'';
     $('quoteSource').disabled=!total;

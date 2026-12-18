@@ -1,0 +1,572 @@
+[
+  {
+    "id": 18,
+    "name": "GTE-base",
+    "task": "embed",
+    "repo": "thenlper/gte-base",
+    "revision": "c078288308d8dee004ab72c6191778064285ec0c",
+    "license": "mit",
+    "browser": [
+      "Xenova/gte-base",
+      "ffdeea73386c8c0f73931ebed6878aa715eca7d3"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "GTE-large",
+    "task": "embed",
+    "repo": "thenlper/gte-large",
+    "revision": "4bef63f39fcc5e2d6b0aae83089f307af4970164",
+    "license": "mit",
+    "browser": [
+      "Xenova/gte-large",
+      "06a8d51d496ebe830042b7323a904b4da81ac500"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "GTE-Qwen2-1.5B-Instruct",
+    "task": "embed",
+    "repo": "Alibaba-NLP/gte-Qwen2-1.5B-instruct",
+    "revision": "a9af15a6372d7d6b25e9fb07c2ccb9e1fe645644",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 21,
+    "name": "GTE-Qwen2-7B-Instruct",
+    "task": "embed",
+    "repo": "Alibaba-NLP/gte-Qwen2-7B-instruct",
+    "revision": "a8d08b36ada9cacfe34c4d6f80957772a025daf2",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 22,
+    "name": "Qwen3-Embedding-0.6B",
+    "task": "embed",
+    "repo": "Qwen/Qwen3-Embedding-0.6B",
+    "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 23,
+    "name": "Qwen3-Embedding-4B",
+    "task": "embed",
+    "repo": "Qwen/Qwen3-Embedding-4B",
+    "revision": "5cf2132abc99cad020ac570b19d031efec650f2b",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 24,
+    "name": "Qwen3-Embedding-8B",
+    "task": "embed",
+    "repo": "Qwen/Qwen3-Embedding-8B",
+    "revision": "1d8ad4ca9b3dd8059ad90a75d4983776a23d44af",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 25,
+    "name": "Contriever",
+    "task": "embed",
+    "repo": "facebook/contriever",
+    "revision": "2bd46a25019aeea091fd42d1f0fd4801675cf699",
+    "license": "check terms"
+  },
+  {
+    "id": 26,
+    "name": "Contriever-MSMARCO",
+    "task": "embed",
+    "repo": "facebook/contriever-msmarco",
+    "revision": "abe8c1493371369031bcb1e02acb754cf4e162fa",
+    "license": "check terms"
+  },
+  {
+    "id": 27,
+    "name": "Nomic Embed Text v1",
+    "task": "embed",
+    "repo": "nomic-ai/nomic-embed-text-v1",
+    "revision": "3ac47f125a41961d13b397d0332866be2f9152e1",
+    "license": "apache-2.0",
+    "customCode": true
+  },
+  {
+    "id": 28,
+    "name": "Nomic Embed Text v1.5",
+    "task": "embed",
+    "repo": "nomic-ai/nomic-embed-text-v1.5",
+    "revision": "e9b6763023c676ca8431644204f50c2b100d9aab",
+    "license": "apache-2.0",
+    "customCode": true
+  },
+  {
+    "id": 29,
+    "name": "Jina Embeddings v2",
+    "task": "embed",
+    "repo": "jinaai/jina-embeddings-v2-base-en",
+    "revision": "322d4d7e2f35e84137961a65af894fda0385eb7a",
+    "license": "apache-2.0",
+    "customCode": true,
+    "browser": [
+      "Xenova/jina-embeddings-v2-base-en",
+      "459a733e015d7c72b678de3611fc444a7853168a"
+    ]
+  },
+  {
+    "id": 30,
+    "name": "Jina Embeddings v3",
+    "task": "embed",
+    "repo": "jinaai/jina-embeddings-v3",
+    "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+    "license": "cc-by-nc-4.0",
+    "customCode": true
+  },
+  {
+    "id": 31,
+    "name": "BCE-Embedding-Base-v1",
+    "task": "embed",
+    "repo": "maidalun1020/bce-embedding-base_v1",
+    "revision": "9c0d82af44af61abe171ffae23fde5740c0ec1a8",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 32,
+    "name": "EmbeddingGemma",
+    "task": "embed",
+    "repo": "google/embeddinggemma-300m",
+    "revision": "57c266a740f537b4dc058e1b0cda161fd15afa75",
+    "license": "gemma",
+    "gated": true
+  },
+  {
+    "id": 33,
+    "name": "Snowflake Arctic Embed S",
+    "task": "embed",
+    "repo": "Snowflake/snowflake-arctic-embed-s",
+    "revision": "e596f507467533e48a2e17c007f0e1dacc837b33",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 34,
+    "name": "Stella 400M",
+    "task": "embed",
+    "repo": "dunzhang/stella_en_400M_v5",
+    "revision": "ffeb2b7ee715c226d4ffe5e4619f7dbb48624c20",
+    "license": "mit",
+    "customCode": true
+  },
+  {
+    "id": 35,
+    "name": "NV-Embed-v2",
+    "task": "embed",
+    "repo": "nvidia/NV-Embed-v2",
+    "revision": "3fa59658547db50a1e8e3346cf057fd0c77ed6ef",
+    "license": "cc-by-nc-4.0",
+    "customCode": true
+  },
+  {
+    "id": 45,
+    "name": "ModernBERT",
+    "task": "embed",
+    "repo": "answerdotai/ModernBERT-base",
+    "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 46,
+    "name": "Longformer",
+    "task": "embed",
+    "repo": "allenai/longformer-base-4096",
+    "revision": "301e6a42cb0d9976a6d6a26a079fef81c18aa895",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 47,
+    "name": "BigBird",
+    "task": "embed",
+    "repo": "google/bigbird-roberta-base",
+    "revision": "5a145f7852cba9bd431386a58137bf8a29903b90",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 48,
+    "name": "ERNIE 3.0 Chinese",
+    "task": "embed",
+    "repo": "nghuyong/ernie-3.0-base-zh",
+    "revision": "8ad12310fa2e9668f9df5dd15e3857e374ab8147",
+    "license": "check terms"
+  },
+  {
+    "id": 49,
+    "name": "MPNet",
+    "task": "embed",
+    "repo": "microsoft/mpnet-base",
+    "revision": "6996ce1e91bd2a9c7d7f61daec37463394f73f09",
+    "license": "check terms"
+  },
+  {
+    "id": 50,
+    "name": "SimCSE-BERT",
+    "task": "embed",
+    "repo": "princeton-nlp/sup-simcse-bert-base-uncased",
+    "revision": "2d82fab19ac3a73a20dd20333d27eb8a52d6e97f",
+    "license": "check terms"
+  },
+  {
+    "id": 51,
+    "name": "SimCSE-RoBERTa",
+    "task": "embed",
+    "repo": "princeton-nlp/sup-simcse-roberta-base",
+    "revision": "4bf73c6b5df517f74188c5e9ec159b2208c89c08",
+    "license": "check terms"
+  },
+  {
+    "id": 52,
+    "name": "Sentence-BERT · MiniLM",
+    "task": "embed",
+    "repo": "sentence-transformers/all-MiniLM-L6-v2",
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "license": "apache-2.0",
+    "browser": [
+      "Xenova/all-MiniLM-L6-v2",
+      "751bff37182d3f1213fa05d7196b954e230abad9"
+    ]
+  },
+  {
+    "id": 53,
+    "name": "T5 Small",
+    "task": "summarize",
+    "repo": "google-t5/t5-small",
+    "revision": "df1b051c49625cf57a3d0d8d3863ed4d13564fe4",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 54,
+    "name": "FLAN-T5 Small",
+    "task": "edit",
+    "repo": "google/flan-t5-small",
+    "revision": "0fc9ddf78a1e988dac52e2dac162b0ede4fd74ab",
+    "license": "apache-2.0",
+    "browser": [
+      "Xenova/flan-t5-small",
+      "311454e83bc784267fd7eef5940ee854144abbec"
+    ]
+  },
+  {
+    "id": 55,
+    "name": "BART CNN",
+    "task": "summarize",
+    "repo": "facebook/bart-large-cnn",
+    "revision": "37f520fa929c961707657b28798b30c003dd100b",
+    "license": "mit"
+  },
+  {
+    "id": 66,
+    "name": "LASER3",
+    "task": "laser",
+    "repo": "facebookresearch/LASER",
+    "revision": null,
+    "license": "check terms"
+  },
+  {
+    "id": 67,
+    "name": "mT5 Small",
+    "task": "embed",
+    "repo": "google/mt5-small",
+    "revision": "73fb5dbe4756edadc8fbe8c769b0a109493acf7a",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 68,
+    "name": "mBART-50",
+    "task": "translate",
+    "repo": "facebook/mbart-large-50-many-to-many-mmt",
+    "revision": "e30b6cb8eb0d43a0b73cab73c7676b9863223a30",
+    "license": "check terms"
+  },
+  {
+    "id": 69,
+    "name": "DistilUSE Multilingual",
+    "task": "embed",
+    "repo": "sentence-transformers/distiluse-base-multilingual-cased-v2",
+    "revision": "bfe45d0732ca50787611c0fe107ba278c7f3f889",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 70,
+    "name": "Paraphrase Multilingual MiniLM",
+    "task": "embed",
+    "repo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "license": "apache-2.0",
+    "browser": [
+      "Xenova/paraphrase-multilingual-MiniLM-L12-v2",
+      "2c4055b12046f11709e9df2c122e59ffbdc2f900"
+    ]
+  },
+  {
+    "id": 71,
+    "name": "Paraphrase Multilingual MPNet",
+    "task": "embed",
+    "repo": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+    "revision": "4328cf26390c98c5e3c738b4460a05b95f4911f5",
+    "license": "apache-2.0",
+    "browser": [
+      "Xenova/paraphrase-multilingual-mpnet-base-v2",
+      "e5d116277351513fd260955ece953ecddde7046e"
+    ]
+  },
+  {
+    "id": 72,
+    "name": "NLLB-200",
+    "task": "translate",
+    "repo": "facebook/nllb-200-distilled-600M",
+    "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
+    "license": "cc-by-nc-4.0"
+  },
+  {
+    "id": 73,
+    "name": "M2M100",
+    "task": "translate",
+    "repo": "facebook/m2m100_418M",
+    "revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
+    "license": "mit"
+  },
+  {
+    "id": 74,
+    "name": "IndicTrans2",
+    "task": "translate",
+    "repo": "ai4bharat/indictrans2-indic-en-dist-200M",
+    "revision": "d66a2122ad6d28184f3dc3797b652bd80ae3f65f",
+    "license": "mit",
+    "gated": true,
+    "customCode": true
+  },
+  {
+    "id": 75,
+    "name": "IndicBERT",
+    "task": "embed",
+    "repo": "ai4bharat/IndicBERTv2-MLM-only",
+    "revision": "8598f13fe52443bc3fc054fcd665944560145b5c",
+    "license": "mit"
+  },
+  {
+    "id": 92,
+    "name": "DeBERTa v3",
+    "task": "classifier",
+    "repo": "microsoft/deberta-v3-base",
+    "revision": "8ccc9b6f36199bec6961081d44eb72fb3f7353f3",
+    "license": "mit"
+  },
+  {
+    "id": 93,
+    "name": "ELECTRA",
+    "task": "classifier",
+    "repo": "google/electra-base-discriminator",
+    "revision": "1ae76a97c7e84a4e640876a07453fccd636f0667",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 94,
+    "name": "ModernBERT",
+    "task": "classifier",
+    "repo": "answerdotai/ModernBERT-base",
+    "revision": "8949b909ec900327062f0ebf497f51aef5e6f0c8",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 95,
+    "name": "XLM-R",
+    "task": "classifier",
+    "repo": "FacebookAI/xlm-roberta-base",
+    "revision": "e73636d4f797dec63c3081bb6ed5c7b0bb3f2089",
+    "license": "mit"
+  },
+  {
+    "id": 206,
+    "name": "BioBERT",
+    "task": "embed",
+    "repo": "dmis-lab/biobert-base-cased-v1.2",
+    "revision": "67c9c25b46986521ca33df05d8540da1210b3256",
+    "license": "check terms"
+  },
+  {
+    "id": 207,
+    "name": "PubMedBERT (BiomedBERT)",
+    "task": "embed",
+    "repo": "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract-fulltext",
+    "revision": "e1354b7a3a09615f6aba48dfad4b7a613eef7062",
+    "license": "mit"
+  },
+  {
+    "id": 208,
+    "name": "BioGPT",
+    "task": "language",
+    "repo": "microsoft/biogpt",
+    "revision": "eb0d815e95434dc9e3b78f464e52b899bee7d923",
+    "license": "mit"
+  },
+  {
+    "id": 209,
+    "name": "BioLinkBERT",
+    "task": "embed",
+    "repo": "michiyasunaga/BioLinkBERT-base",
+    "revision": "b71f5d70f063d1c8f1124070ce86f1ee463ca1fe",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 210,
+    "name": "ClinicalBERT",
+    "task": "embed",
+    "repo": "emilyalsentzer/Bio_ClinicalBERT",
+    "revision": "d5892b39a4adaed74b92212a44081509db72f87b",
+    "license": "mit"
+  },
+  {
+    "id": 211,
+    "name": "BioMedLM",
+    "task": "language",
+    "repo": "stanford-crfm/BioMedLM",
+    "revision": "3e1a0abb814b8398bc34b4b6680ecf2c26d6a66f",
+    "license": "bigscience-bloom-rail-1.0"
+  },
+  {
+    "id": 212,
+    "name": "Meditron",
+    "task": "language",
+    "repo": "epfl-llm/meditron-7b",
+    "revision": "d7d0a5ed929384a6b059ac74198cf1d71f44ba76",
+    "license": "llama2",
+    "gated": true
+  },
+  {
+    "id": 213,
+    "name": "Galactica",
+    "task": "language",
+    "repo": "facebook/galactica-125m",
+    "revision": "6ea4f4f29afc4b0e4c80ecd45fb4af0355bd9c1d",
+    "license": "cc-by-nc-4.0"
+  },
+  {
+    "id": 214,
+    "name": "MathBERT",
+    "task": "embed",
+    "repo": "tbs17/MathBERT",
+    "revision": "e26235ccf2b14614ef278b19caa44fdb5dcf050f",
+    "license": "check terms"
+  },
+  {
+    "id": 215,
+    "name": "MatSciBERT",
+    "task": "embed",
+    "repo": "m3rg-iitd/matscibert",
+    "revision": "ced9d8f5f208712c4a90f98a246fe32155b29995",
+    "license": "mit"
+  },
+  {
+    "id": 216,
+    "name": "ChemBERTa",
+    "task": "embed",
+    "repo": "seyonec/ChemBERTa-zinc-base-v1",
+    "revision": "761d6a18cf99db371e0b43baf3e2d21b3e865a20",
+    "license": "check terms"
+  },
+  {
+    "id": 217,
+    "name": "LegalBERT",
+    "task": "embed",
+    "repo": "nlpaueb/legal-bert-base-uncased",
+    "revision": "15b570cbf88259610b082a167dacc190124f60f6",
+    "license": "cc-by-sa-4.0"
+  },
+  {
+    "id": 218,
+    "name": "FinBERT",
+    "task": "embed",
+    "repo": "ProsusAI/finbert",
+    "revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
+    "license": "cc-by-nc-sa-4.0"
+  },
+  {
+    "id": 219,
+    "name": "CodeBERT",
+    "task": "embed",
+    "repo": "microsoft/codebert-base",
+    "revision": "3b0952feddeffad0063f274080e3c23d75e7eb39",
+    "license": "check terms"
+  },
+  {
+    "id": 220,
+    "name": "GraphCodeBERT",
+    "task": "embed",
+    "repo": "microsoft/graphcodebert-base",
+    "revision": "2b0488a7bb0eefc7041f1bb2cad1ab26b0da269d",
+    "license": "check terms"
+  },
+  {
+    "id": 228,
+    "name": "FLAN-T5 XXL",
+    "task": "edit",
+    "repo": "google/flan-t5-xxl",
+    "revision": "ae7c9136adc7555eeccc78cdd960dfd60fb346ce",
+    "license": "apache-2.0"
+  },
+  {
+    "id": 229,
+    "name": "GECToR",
+    "task": "edit",
+    "repo": "gotutiyan/gector-roberta-base-5k",
+    "revision": "adaac6fb919431fb5a038b1e449055ae638613a4",
+    "license": "check terms"
+  },
+  {
+    "id": 230,
+    "name": "T5 Grammar Correction",
+    "task": "edit",
+    "repo": "vennify/t5-base-grammar-correction",
+    "revision": "9e4a09d21dca1072a69302df9261289d03c3ed78",
+    "license": "cc-by-nc-sa-4.0",
+    "browser": [
+      "Xenova/t5-base-grammar-correction",
+      "c439d702d7b7b178b96b64d4dc4537308963c271"
+    ]
+  },
+  {
+    "id": 231,
+    "name": "BART Grammar Correction",
+    "task": "edit",
+    "repo": "gotutiyan/gec-bart-base",
+    "revision": "bb878d72a696f9ea56d9854a27a48027e2eb3874",
+    "license": "mit"
+  },
+  {
+    "id": 232,
+    "name": "CoEdIT Large",
+    "task": "edit",
+    "repo": "grammarly/coedit-large",
+    "revision": "5637bcdf9d8d4419f97c8cfea36f7d35c79232b6",
+    "license": "cc-by-nc-4.0"
+  },
+  {
+    "id": 233,
+    "name": "CoEdIT XL",
+    "task": "edit",
+    "repo": "grammarly/coedit-xl",
+    "revision": "be7d1aeebbaa0e5c6b97dcf110dd4ba22096d3cf",
+    "license": "cc-by-nc-4.0"
+  },
+  {
+    "id": 234,
+    "name": "CoEdIT XXL",
+    "task": "edit",
+    "repo": "grammarly/coedit-xxl",
+    "revision": "943cbf5ef7bfaa05b1741e36cb63a9e073d96882",
+    "license": "cc-by-nc-4.0"
+  },
+  {
+    "id": 235,
+    "name": "ParaNMT paraphraser",
+    "task": "edit",
+    "repo": "thealper2/flan-t5-base-text-paraphraser",
+    "revision": "aeb6efc46826a1c4c4a4d257dd72ba59d0aa04dd",
+    "license": "apache-2.0"
+  }
+]

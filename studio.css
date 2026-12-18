@@ -183,3 +183,8 @@ section{padding:23px;border-radius:10px;box-shadow:0 2px 4px #1a466005;border-co
 #segments{max-height:55vh;overflow:auto;overflow-wrap:anywhere}
 #segments li{border-bottom:1px solid #cbdce8;padding:14px 6px}
 #aiNow:not(:empty){background:#f2f8fd;padding:10px;border-left:3px solid #0270b4}
+#modelRows{max-height:22rem;overflow:auto;overflow-wrap:anywhere}
+#evidenceOutput{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+#evidenceOutput article,#editPreview{padding:16px;margin:0;border:1px solid var(--line);border-radius:12px;background:#f7f9ff;overflow-wrap:anywhere}
+#evidenceOutput p{margin:7px 0 0}
+#editorChoice,#modelFilter,#engine{max-width:100%}

@@ -25,12 +25,12 @@ function fingerprintScan(paper,refs,lang='en'){
     return {sig,bands,prints,sample,size:grams.length};
   }
   const draft=signature(paper);
-  return {sample:draft.sample,grams:draft.size,prints:draft.prints.size,rows:refs.map(({name,text})=>{
+  return {sample:draft.sample,grams:draft.size,prints:draft.prints.size,rows:refs.map(({name,text},index)=>{
     const other=signature(text);
     const shared=[...other.prints].filter(h=>draft.prints.has(h)).length;
     const candidate=[...other.bands].some(k=>draft.bands.has(k));
     const estimate=draft.size&&other.size?draft.sig.filter((x,i)=>x===other.sig[i]).length/64:0;
-    return {name,shared,candidate,estimate};
+    return {index,name,shared,candidate,estimate};
   }).sort((a,b)=>b.estimate-a.estimate||b.shared-a.shared)};
 }
 if(typeof module!=='undefined')module.exports=fingerprintScan;

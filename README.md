@@ -1,5 +1,7 @@
 ![OpenTour Clarity — multilingual writing studio](docs/cover.svg)
 
+**[Source evidence and research models](docs/RESEARCH.md)** · Seven comparison methods, browser revision suggestions, local runners, classifier training and dataset conversion.
+
 [![Tests](https://github.com/venkata-sai-01/opentour-clarity/actions/workflows/test.yml/badge.svg)](https://github.com/venkata-sai-01/opentour-clarity/actions/workflows/test.yml)
 [![License MIT](https://img.shields.io/badge/License-MIT-6244d8)](LICENSE)
 [![Good first issues](https://img.shields.io/github/issues/venkata-sai-01/opentour-clarity/good%20first%20issue?color=087b6a)](https://github.com/venkata-sai-01/opentour-clarity/issues?q=is%3Aopen+label%3A%22good+first+issue%22)

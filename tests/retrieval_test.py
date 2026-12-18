@@ -45,3 +45,7 @@ try:
 except ValueError:
     pass
 print('Bounded coach history and disabled mode passed with simulated Ollama')
+
+# Include registry and dataset validation in the existing retrieval test job.
+import runpy
+runpy.run_path(str(Path(__file__).with_name("research_models_test.py")))

@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict');
+const {align,aho,bm25,style,wmd}=require('../evidence');
+const fs=require('node:fs');
+const ids=[...fs.readFileSync('index.html','utf8').matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
+assert.equal(ids.length,new Set(ids).size);
+const seq='a b c d e'.split(' ');
+assert.equal(align(seq,seq,true),10);
+assert.equal(align(seq,['x',...seq,'y'],false),8);
+assert.equal(align(seq,['x',...seq,'y'],true),10);
+assert.equal(align(['x'],['y'],true),0);
+assert.equal(aho(seq,seq),6);
+assert.equal(aho(['a','a','a','a'],['a','a','a','a']),3);
+assert.equal(aho(seq,['one','two']),0);
+assert.deepEqual(style(['a','a'],'A a.'),[2,.5,1]);
+const scores=bm25(['a'],[seq,['z'],['a','a']]);
+assert.ok(scores[2]>scores[0]&&scores[0]>scores[1]);
+const vec=new Map([['a',[0]],['b',[2]],['c',[3]],['d',[6]]]);
+assert.equal(wmd(['a','c'],['c','a'],vec),0);
+assert.equal(wmd(['a','a','b'],['b'],vec),4/3);
+assert.equal(wmd(['a','c'],['b','d'],vec),2.5); // nearest-first pairing is suboptimal
+assert.throws(()=>wmd(Array(33).fill('a'),['b'],vec));
+console.log('Evidence, unequal transport, residual reassignment and unique UI IDs passed');

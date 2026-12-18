@@ -6,6 +6,7 @@ from model_paths import checkpoint
 from itertools import islice
 import re
 import numpy as np
+import research_models
 
 MODELS={
     'mini':'sentence-transformers/all-MiniLM-L6-v2',
@@ -13,6 +14,7 @@ MODELS={
     'e5':'intfloat/multilingual-e5-large',
     'bge':'BAAI/bge-m3'
 }
+MODELS.update(research_models.ENCODERS)
 RERANKER='BAAI/bge-reranker-v2-m3'
 
 
@@ -40,6 +42,8 @@ def encoder(name):
 
 
 def embed(name,values,query):
+    if name in research_models.ENCODERS:
+        return research_models.embed(name,values,query)
     prefix=('query: ' if query else 'passage: ') if name=='e5' else ''
     return encoder(name).encode([prefix+x for x in values],batch_size=8,show_progress_bar=False,
                                 convert_to_numpy=True,normalize_embeddings=True)

@@ -135,6 +135,12 @@
 <section><h2>New wording</h2><p id="editTip"></p>
 <textarea id="newWords" dir="auto" aria-label="New wording" placeholder="Explain the finding, why it matters and how it supports your argument."></textarea>
 <div class="row"><button id="simplify">Suggest clearer wording</button><button id="quoteSource">Quote source</button><button id="attribute">Insert citation</button></div>
+<details id="editorModels"><summary>Model-assisted revision</summary>
+<p>Choose a short English passage (up to 900 characters). The model downloads on first use and can be hundreds of MB. Review all changes for accuracy and attribution.</p>
+<label>Editing model<select id="editorChoice"></select></label>
+<div class="row"><button id="editRun" disabled>Suggest revision</button><button id="editCancel">Stop model</button></div>
+<p id="editNote" role="status"></p><blockquote id="editPreview" dir="auto" hidden></blockquote>
+<button id="editAccept" hidden>Use suggestion in editor</button></details>
 <p id="editStatus" role="status"></p><button class="primary" id="applyEdit">Apply &amp; recheck</button> <button data-go="workspace">Edit whole paper</button>
 <p>Rechecking uses the same settings and restores manually excluded sources and highlights. A revision may still match.</p></section></div>
 <section><h2>Revision log</h2><div id="logEdits"></div></section></div>
@@ -171,14 +177,29 @@
 <div id="plainPrint" hidden></div>
 
 <div id="extras"><div class="row"><h2>Writing tools</h2><button id="viewMode" aria-pressed="false">Quick check</button></div>
-<div class="tools"><button data-panel="discovery" aria-pressed="true">Paraphrase review</button><button data-panel="coach">Draft coach</button><button data-panel="lab">AI writing</button><button data-panel="studio">Grading</button><button data-panel="historyPanel">History</button><button data-panel="practice">Practice exam</button></div>
+<div class="tools"><button data-panel="discovery" aria-pressed="true">Paraphrase review</button><button data-panel="sourceEvidence">Source evidence</button><button data-panel="coach">Draft coach</button><button data-panel="lab">AI writing</button><button data-panel="studio">Grading</button><button data-panel="historyPanel">History</button><button data-panel="practice">Practice exam</button></div>
 <section id="discovery"><h2>Review possible paraphrases</h2>
 <label><input type="checkbox" id="liveRelated"> Update passage matches as I type</label><p>Compare nearby wording even when word order changes. Higher values rank passages for review. These scores never change the exact-match percentage.</p>
 <label>Search method<select id="engine"><option value="browser">Browser · shared words</option><option value="mini">Model · MiniLM</option><option value="mpnet">Model · MPNet</option><option value="e5">Model · Multilingual E5</option><option value="bge">Model · BGE-M3</option></select></label>
 <label class="localOnly"><input type="checkbox" id="catalog" disabled> Include private library across languages</label>
 <label><input type="checkbox" id="rank" disabled> Rerank top 20 with BGE reranker v2 M3</label>
-<p>Browser models download on first use from Hugging Face, with a runtime from jsDelivr. Allow about 23 MB for MiniLM, 110 MB for MPNet, 570 MB each for E5, BGE and reranking, plus runtime files. Use Wi-Fi and a desktop for larger models. See the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">Python setup</a> for the private service. Search uses whole passages before similarity exclusions.</p>
+<p>Browser models download on first use from Hugging Face, with a runtime served by this site. Allow about 23 MB for MiniLM, 110 MB for MPNet, 570 MB each for E5, BGE and reranking, plus runtime files. Other model downloads can exceed 100 MB. Use Wi-Fi and a desktop for larger models. See the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">Python setup</a> for the private service. Search uses whole passages before similarity exclusions.</p>
 <button id="findRelated">Find passages</button> <button id="stopSearch" hidden>Stop and free memory</button><p id="relatedStatus" role="status"></p><div id="relatedRows"></div></section>
+<section id="sourceEvidence" hidden>
+<h2>Compare source evidence</h2>
+<p>Uses the paper and sources from My paper. BM25 ranks the five closest sources by shared terms. These results do not change the similarity percentage.</p>
+<label id="distanceLabel"><input type="checkbox" id="distance"> Add Word Mover’s Distance · short passages only, MiniLM download</label>
+<div class="row"><button id="evidenceRun" class="primary">Compare sources</button><button id="releaseModel">Stop model</button></div>
+<p id="evidenceNote" role="status"></p><div id="evidenceOutput"></div>
+<details><summary>How to read these numbers</summary>
+<p>Winnowing counts shared fingerprint hashes. Aho–Corasick counts overlapping 3–5 word phrases. Local and global alignment score equal words +2, mismatches and gaps −1. Compare similar lengths. Smaller transport distances mean closer word embeddings.</p>
+<p>Style shows words per sentence, distinct word fraction and characters per word. Style varies by language and genre. None of these measurements can establish who wrote a passage.</p></details>
+<details id="modelList"><summary>Model directory and dataset tools</summary>
+<p>Browser models load on demand. Private models run separately using Python. Classifiers require labeled data and training. Check each license and access requirement.</p>
+<a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/RESEARCH.md">Setup, JFLEG, SciFact, FEVER, S2ORC and arXiv ↗</a>
+<label>Filter by name, number or task<input type="search" id="modelFilter"></label>
+<div id="modelRows"></div></details>
+</section>
 <section id="coach"><h2>Draft coach</h2>
 <p>Check English grammar patterns and citation cues while you type. Review each suggestion in context.</p>
 <ul id="advice"></ul><details><summary>Find wording issues in this draft</summary><p>Choose a highlight to select its location in the editor.</p><div id="issues"></div></details>
@@ -240,4 +261,5 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <footer>OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
 <script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script><script src="research.js"></script>
+<script src="fingerprints.js"></script><script src="evidence.js"></script><script src="evidence-ui.js"></script><script src="models-ui.js"></script>
 </body></html>

@@ -20,7 +20,7 @@ copyFileSync(hf,'vendor/transformers.min.js');
 copyFileSync(hf,'dist/public/vendor/transformers.min.js');
 copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-LICENSE');
 const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g),m=>m[1]);
-for(const file of [...scripts,'index.html','robots.txt','sitemap.xml','style.css','studio.css','compare-worker.js','model-worker.js'])
+for(const file of [...scripts,'index.html','robots.txt','sitemap.xml','style.css','studio.css','research-models.json','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
 copyFileSync('examples/sample_report.html','dist/public/sample_report.html');
 copyFileSync('fingerprints.js','dist/public/fingerprints.js');

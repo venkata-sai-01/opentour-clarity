@@ -1,5 +1,5 @@
 // The worker loads one quantized model at a time. Only model resources are fetched.
-import {env,AutoTokenizer,AutoModel,AutoModelForSequenceClassification} from './vendor/transformers.min.js';
+import {env,AutoTokenizer,AutoModel,AutoModelForSeq2SeqLM,AutoModelForSequenceClassification} from './vendor/transformers.min.js';
 env.allowLocalModels=false;
 env.backends.onnx.wasm.numThreads=1;
 env.backends.onnx.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;
@@ -17,6 +17,12 @@ const status=progress=>postMessage({progress});
 async function load(name){
   if(loaded===name)return;
   if(network){await network.dispose();loaded=network=tokenizer=null;}
+  if(!Object.hasOwn(specs,name)){
+    const registry=await fetch('./research-models.json').then(r=>r.json());
+    const spec=registry.find(x=>String(x.id)===name&&x.browser);
+    if(!spec)throw Error('Unknown browser model.');
+    specs[name]=spec.browser;
+  }
   const [repo,revision]=specs[name];
   status('Opening '+repo+'…');
   env.remoteHost=hub;
@@ -28,7 +34,7 @@ async function load(name){
     if(e.status==='progress'&&e.file?.endsWith('.onnx'))status('Loading '+(name==='ai'?'TMR RoBERTa':repo)+' · '+(Number.isFinite(e.progress)?Math.round(e.progress)+'%':Math.round(e.loaded/1000000)+' MB'));
   };
   tokenizer=await AutoTokenizer.from_pretrained(repo,{revision,progress_callback});
-  const type=name==='rank'||name==='ai'?AutoModelForSequenceClassification:AutoModel;
+  const type=['54','230'].includes(name)?AutoModelForSeq2SeqLM:name==='rank'||name==='ai'?AutoModelForSequenceClassification:AutoModel;
   network=await type.from_pretrained(repo,{revision,progress_callback,device:'wasm',dtype:'q8'});
   loaded=name;
 }
@@ -116,7 +122,25 @@ async function analyze({text}){
   return {label:'TMR RoBERTa',sentences:spans,assessed,total:text.length,flagged:flagged/assessed,
     mean:totalScore/assessed,validation:null};
 }
+async function words({vocab}){
+  await load('mini');
+  const entries=[];
+  for(const word of vocab){
+    status('Embedding word '+(entries.length+1)+' of '+vocab.length);
+    entries.push([word,await vector(word,false)]);
+  }
+  return entries;
+}
+async function edit({model,text}){
+  if(!['54','230'].includes(model))throw Error('Select a browser editor.');
+  await load(model);
+  const inputs=tokenizer((model==='230'?'grammar: ':'Correct the grammar of this sentence: ')+text);
+  if(inputs.input_ids.dims[1]>256)throw Error('Use a shorter passage.');
+  const result=await network.generate({...inputs,max_new_tokens:320,do_sample:false});
+  if(result.dims[1]>=321)throw Error('Output reached the limit. Use a shorter passage.');
+  return {text:tokenizer.batch_decode(result,{skip_special_tokens:true})[0].trim()};
+}
 self.onmessage=async({data})=>{
-  try{postMessage({result:await(data.model==='ai'?analyze(data):search(data))});}
+  try{postMessage({result:await(data.vocab?words(data):data.edit?edit(data):data.model==='ai'?analyze(data):search(data))});}
   catch(e){postMessage({error:String(e.message).slice(0,230)});}
 };
