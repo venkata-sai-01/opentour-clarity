@@ -11,6 +11,11 @@ for(const file of ['pdf.min.mjs','pdf.worker.min.mjs','LICENSE']){
   copyFileSync(path,'dist/public/vendor/'+file);
 }
 const hf=join(dirname(resolve('@huggingface/transformers')),'transformers.min.js');
+// Serve the exact ONNX runtime paired with this Transformers.js install.
+for(const suffix of ['mjs','wasm']){
+  const asset='ort-wasm-simd-threaded.jsep.'+suffix;
+  copyFileSync(join(dirname(hf),asset),'dist/public/vendor/'+asset);
+}
 copyFileSync(hf,'vendor/transformers.min.js');
 copyFileSync(hf,'dist/public/vendor/transformers.min.js');
 copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-LICENSE');
@@ -27,3 +32,4 @@ for(const [src,name] of [
   ['@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz','eng.traineddata.gz'],
   ['tesseract.js/LICENSE.md','TESSERACT-LICENSE'],['tesseract.js-core/LICENSE','TESSERACT-CORE-LICENSE']
 ])copyFileSync(join('node_modules',src),'dist/public/vendor/'+name);
+if(process.env.VERCEL==='1'||process.env.TMR_FILES||process.env.BUNDLE_TMR==='1')await import('./model.mjs');

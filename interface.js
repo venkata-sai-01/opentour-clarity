@@ -45,6 +45,7 @@ function live(){
       $('liveAI').checked=false;
       $('signal').textContent='Live classifier checks require the private model server on port 8765.';
     }else if($('s').value.trim().length>=400){
+      $('signal').textContent='Waiting for a pause in typing…';
       const retry=()=>{
         if(!$('liveAI').checked)return;
         if(job||$('ai').disabled){typingTimer=setTimeout(retry,800);return;}
@@ -52,7 +53,7 @@ function live(){
       };
       typingTimer=setTimeout(retry,1500);
     }
-    else $('signal').textContent='Write at least 400 characters to start the live check.';
+    else $('signal').textContent='Add '+(400-$('s').value.trim().length)+' more characters of English prose to begin.';
   }
 }
 for(const key of ['s','r','liveAI','liveRelated'])$(key).addEventListener('input',live);
@@ -66,6 +67,14 @@ async function publishedSources(input,provider){
   if(!query||query.length>250)throw Error('Enter a topic or publication title up to 250 characters.');
   if(location.port==='8765')return local('discover',{query,provider});
   const q=encodeURIComponent(query);
+  if(deviceModels&&['journal','general'].includes(provider)){
+    const res=await fetch('/api/research?source='+provider+'&q='+q,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(18000)});
+    if(!res.headers.get('content-type')?.includes('application/json'))throw Error('Open the hosted version for this search.');
+    const data=await res.json();
+    if(!res.ok)throw Error(data.error||'Search unavailable.');
+    const notice=data.providers.map(p=>p.provider+(p.via?' ('+p.via+')':'')+' · '+(p.status==='ok'?p.count:p.status)+(p.direct?' · direct search '+p.direct:'')).join(' | ');
+    return {notice,rows:data.rows.map(x=>({title:x.name+' · '+x.rights,body:x.text,url:x.url,category:x.provider+(x.via?' '+x.via:'')}))};
+  }
   const url={
     journal:'https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&resultType=core&pageSize=8&query='+q,
     book:'https://www.googleapis.com/books/v1/volumes?maxResults=8&q='+q,
@@ -91,6 +100,7 @@ let machine,job;
 function stopModel(){
   machine?.terminate();machine=null;
   $('liveAI').checked=$('liveRelated').checked=false;
+  clearTimeout(typingTimer);clearTimeout(relatedTimer);
   if(job)job.reject(Error('Stopped. Model memory released.'));
   job=null;
   for(const key of ['stopAi','stopSearch'])$(key).hidden=true;
@@ -103,7 +113,10 @@ function onDevice(data,box){
     machine=new Worker('model-worker.js',{type:'module'});
     machine.onmessage=({data})=>{
       if(!job)return;
-      if(data.progress){job.box.textContent=data.progress;return;}
+      if(data.progress){
+        if(job.text===$('s').value)job.box.textContent=data.progress;
+        return;
+      }
       if(data.error)job.reject(Error('Model unavailable · '+data.error));
       else job.resolve(data.result);
       job=null;
@@ -114,7 +127,7 @@ function onDevice(data,box){
     };
   }
   for(const key of ['stopAi','stopSearch'])$(key).hidden=false;
-  return new Promise((resolve,reject)=>{job={resolve,reject,box};machine.postMessage(data);});
+  return new Promise((resolve,reject)=>{job={resolve,reject,box,text:data.text};machine.postMessage(data);});
 }
 if(deviceModels){
   document.body.classList.add('device');

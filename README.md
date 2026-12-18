@@ -32,7 +32,7 @@ Compare a draft with texts you have permission to use. Start with **Run demo**, 
 | English comparison | Browser Translator when available, or optional local M2M100 | 68 configured local input languages. Confirm the suggested language or select manually |
 | Source library | SQLite full-text lookup by language, title and words | Import authorized web extracts, books, journal passages and papers |
 | Related passages | Browser word search plus optional MiniLM, MPNet, E5 or BGE-M3 embeddings and BGE reranking | Optional downloads in the hosted app or the private Python service |
-| AI writing lab | Train and run separate experimental classifiers for nine languages, plus a separate English paraphrase task | Experimental English browser model available. Custom models need local setup and labeled data |
+| AI writing review | Live TMR RoBERTa inference on English drafts, with passage scores and coverage | Downloaded on demand and run in the browser. Authorship cannot be inferred reliably. Custom classifiers require the private service. |
 | Draft coach | English grammar cues, four citation styles and configurable local coaching | Browser and Chrome side panel |
 | Feedback | Paragraph comments, four-part rubric, recorded feedback and review exports | Microphone requires a secure context |
 | Integrity review | PDF/DOCX flags, visible metadata, OCR import and style changes | Compare two samples privately, no cheating verdict |

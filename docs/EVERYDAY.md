@@ -1,7 +1,7 @@
 # Everyday similarity checks
 
 1. Open [OpenTour Clarity](https://opentour-clarity.vercel.app/). Choose **Run demo** for an example in English, Telugu or Hindi. To check a paper, choose a file or paste text and confirm the language.
-2. **Add sources** by uploading reference documents, pasting excerpts or searching by topic. Choose which search results to include. The browser sends the search words to Europe PMC, Google Books or Wikipedia, never the draft automatically. Results are abstracts, descriptions or introductory excerpts. Provider limits and browser restrictions may prevent a search.
+2. **Add sources** by uploading reference documents, pasting excerpts or searching by topic. Review your keywords before using **Search & compare**. Only search terms are sent to the providers via the site. Use **Search one collection** to select individual titles and excerpts. The site labels Europe PMC reference results when its direct search is unavailable. General web search uses Mwmbl by default.
 3. Leave the minimum at five words for a first pass. Optionally remove quoted text, abstracts, reference lists or an exact template. The 1% option ignores a contiguous run of covered words from one source if it covers less than 1% of eligible draft words. Counts are combined only after filtering.
 4. Tap **Check similarity**. Use the arrows to move between highlights. Tap a highlight to identify its sources. Expand the source text or follow the supplied URL. Review context before deciding whether to cite, quote or revise.
 5. Use **Print / PDF** to keep a copy. An exported JSON report contains your text and feedback. Keep it private.
@@ -30,9 +30,9 @@ The score is the number of eligible words covered by one or more matching phrase
 
 **Paraphrase review** starts with lightweight shared-word comparison. Select MiniLM, MPNet, multilingual E5 or BGE-M3 for semantic ranking. Reranking uses the BGE reranker v2 M3. All results are leads for source review. No score here identifies who rewrote a passage. On-device models handle up to 24 draft passages and 80 reference passages, split at punctuation or 400 characters. Very short fragments are skipped. Large models may exceed mobile browser memory. Try MiniLM first. A live check waits for a pause in typing. Changing models switches off automatic rechecks.
 
-**AI writing** on the public site uses a historical English GPT-2 classifier. It runs on 400–12,000 characters and can recheck after a pause. Overlapping windows are averaged. The fraction above threshold is uncalibrated. Repeated human text can trigger high scores. This cannot establish authorship or reliably detect current AI, paraphrasers or humanizers. A separate English AI-paraphrase classifier requires locally trained labeled data.
+**AI writing** on the public site runs an English TMR RoBERTa classifier. Enter 400 or more characters of English prose. Open **Live checks while you write** and turn on **Live AI writing signals**, or choose **Analyze writing** in Writing tools. After a 1.5-second pause, the browser scores up to 29 passages of 800 characters and shows analyzed coverage. Unchanged windows are reused during edits. For overlapping passages the model averages scores per character before computing the overall mean. Long drafts can be sampled. The output is a pattern signal, not a percentage of AI-generated text. Both false positives and false negatives are possible.
 
-The browser fetches quantized models from Hugging Face and runtime files from jsDelivr only when requested. The listed estimates exclude runtime, tokenizer and browser memory. Model caching depends on your device. Stop the worker to release loaded models. The private Python server uses the original checkpoints instead.
+The production site serves the classifier and WebAssembly runtime directly. The first use downloads around 150 MB including the tokenizer and runtime. Optional semantic models come from Hugging Face. Caching depends on your browser. Stop the worker to release loaded models. The private Python server has its own model configuration.
 
 | Browser model | Approximate weight download |
 | --- | --- |
@@ -41,7 +41,7 @@ The browser fetches quantized models from Hugging Face and runtime files from js
 | [E5](https://huggingface.co/Xenova/multilingual-e5-large) | 562 MB |
 | [BGE-M3](https://huggingface.co/Xenova/bge-m3) | 570 MB |
 | [BGE reranker](https://huggingface.co/perlets/bge-reranker-v2-m3) | 571 MB |
-| [Historical English detector](https://huggingface.co/onnx-community/roberta-base-openai-detector-ONNX) | 126 MB |
+| [TMR RoBERTa](https://huggingface.co/onnx-community/tmr-ai-text-detector-ONNX) | 126 MB |
 
 ## Instructor scheduling
 

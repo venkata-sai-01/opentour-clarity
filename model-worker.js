@@ -2,14 +2,16 @@
 import {env,AutoTokenizer,AutoModel,AutoModelForSequenceClassification} from './vendor/transformers.min.js';
 env.allowLocalModels=false;
 env.backends.onnx.wasm.numThreads=1;
+env.backends.onnx.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;
 const specs={
   mini:['Xenova/all-MiniLM-L6-v2','751bff37182d3f1213fa05d7196b954e230abad9'],
   mpnet:['Xenova/all-mpnet-base-v2','e086c5e0b3a57b0ce46dd6d9c0662948860b35f3'],
   e5:['Xenova/multilingual-e5-large','00fc3aeb3dbb95842de2ac1961d33c6319acf57b'],
   bge:['Xenova/bge-m3','4de13258303883538bd53b696b452bf8099f0858'],
   rank:['perlets/bge-reranker-v2-m3','d720a392440420c43d7049cc40ff458f5374b43d'],
-  ai:['onnx-community/roberta-base-openai-detector-ONNX','54895bd11f34b47a01369d25b2255224717409b8']
+  ai:['onnx-community/tmr-ai-text-detector-ONNX','b9aa251e5bcda7e429fcc936767d921435945b60']
 };
+const hub=env.remoteHost;
 let loaded,network,tokenizer;
 const status=progress=>postMessage({progress});
 async function load(name){
@@ -17,8 +19,13 @@ async function load(name){
   if(network){await network.dispose();loaded=network=tokenizer=null;}
   const [repo,revision]=specs[name];
   status('Opening '+repo+'…');
+  env.remoteHost=hub;
+  if(name==='ai'){
+    const info=await fetch(new URL('./models/version.json',import.meta.url)).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(info?.rev===revision&&info.repo===repo)env.remoteHost=new URL('./models/',import.meta.url).href;
+  }
   const progress_callback=e=>{
-    if(e.status==='progress'&&e.file?.endsWith('.onnx'))status('Loading '+repo+' · '+Math.round(e.progress)+'%');
+    if(e.status==='progress'&&e.file?.endsWith('.onnx'))status('Loading '+(name==='ai'?'TMR RoBERTa':repo)+' · '+(Number.isFinite(e.progress)?Math.round(e.progress)+'%':Math.round(e.loaded/1000000)+' MB'));
   };
   tokenizer=await AutoTokenizer.from_pretrained(repo,{revision,progress_callback});
   const type=name==='rank'||name==='ai'?AutoModelForSequenceClassification:AutoModel;
@@ -69,34 +76,45 @@ async function search({model,text,refs,rerank}){
   }
   return {queries:queries.length,passages:docs.length,model:specs[model][0]+(sampled?" · sampled passages":""),rows:rows.slice(0,10)};
 }
+// Keep only the most recent draft's windows in worker memory. No text is sent
+// to the model host. Each live edit reuses unchanged window scores.
+let previous=new Map();
 async function analyze({text}){
-  if(text.trim().length<400||text.length>12000)throw Error('Use 400–12,000 characters of English prose for this model.');
+  if(text.trim().length<400)throw Error('Use at least 400 characters of English prose.');
+  if(text.length>1000000)throw Error('Split drafts over 1 million characters.');
   await load('ai');
-  const index=Object.entries(network.config.id2label||{}).find(([,v])=>v==='Fake')?.[0];
-  if(index==null)throw Error('Unexpected model labels.');
-  const steps=Math.ceil(Math.max(text.length-800,0)/400);
-  const sums=new Float32Array(text.length),counts=new Uint16Array(text.length);
-  for(let i=0;i<=steps;i++){
-    const start=steps?Math.floor(i*(text.length-800)/steps):0;
-    const part=text.slice(start,start+800),encoded=tokenizer(part);
-    if(encoded.input_ids.dims[1]>512)continue;
-    const {logits}=await network(encoded);
-    const p=1/(1+Math.exp(logits.data[1-index]-logits.data[index]));
-    for(let k=start;k<start+part.length;k++){sums[k]+=p;counts[k]++;}
+  const labels=network.config.id2label;
+  if(labels?.[0]!=='human'||labels?.[1]!=='ai')throw Error('Unrecognized model labels.');
+  const count=Math.min(29,Math.ceil(Math.max(0,text.length-800)/400)+1);
+  const next=new Map(),spans=[];
+  const sums=new Float32Array(text.length),counts=new Uint8Array(text.length);
+  for(let i=0;i<count;i++){
+    const start=count===1?0:Math.floor(i*(text.length-800)/(count-1));
+    const part=text.slice(start,start+800);
+    if(!part.trim())continue;
+    let score=previous.get(part)??next.get(part);
+    if(score===undefined){
+      status('Analyzing passage '+(i+1)+' of '+count+' on this device…');
+      const encoded=tokenizer(part);
+      if(encoded.input_ids.dims[1]>512)continue;
+      const {logits}=await network(encoded);
+      score=1/(1+Math.exp(logits.data[0]-logits.data[1]));
+      if(!Number.isFinite(score))throw Error('Invalid model output.');
+    }
+    next.set(part,score);
+    spans.push({start,end:start+part.length,score,text:part});
+    for(let k=start;k<start+part.length;k++){sums[k]+=score;counts[k]++;}
   }
-  let assessed=0,flagged=0;
+  previous=next;
+  let assessed=0,flagged=0,totalScore=0;
   for(let i=0;i<counts.length;i++)if(counts[i]){
-    sums[i]/=counts[i];assessed++;if(sums[i]>=.5)flagged++;
+    const mean=sums[i]/counts[i];
+    totalScore+=mean;assessed++;
+    if(mean>=.5)flagged++;
   }
-  if(!assessed)throw Error('No suitable text windows. Try a shorter English sample.');
-  const sentences=[];
-  for(const m of text.matchAll(/[^.!?\n]+[.!?]*/gu)){
-    if(!m[0].trim())continue;
-    let sum=0,n=0;
-    for(let i=m.index;i<m.index+m[0].length;i++)if(counts[i]){sum+=sums[i];n++;}
-    sentences.push({score:n?sum/n:null,text:m[0].trim()});
-  }
-  return {label:'Historical English GPT-2 baseline',sentences,assessed,total:text.length,flagged:flagged/assessed,validation:null};
+  if(!assessed)throw Error('No suitable passages. Use English prose with fewer symbols.');
+  return {label:'TMR RoBERTa',sentences:spans,assessed,total:text.length,flagged:flagged/assessed,
+    mean:totalScore/assessed,validation:null};
 }
 self.onmessage=async({data})=>{
   try{postMessage({result:await(data.model==='ai'?analyze(data):search(data))});}

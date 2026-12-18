@@ -13,7 +13,47 @@ function openAlexWork(x){
   const credit=(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join(', ').slice(0,160);
   return row(x.title,x.doi?doi(x.doi):x.id,words.join(' '),words.length?'Abstract · '+license+' · '+(credit||'see original'):'Title only');
 }
-let arxivAt=0;
+let arxivAt=0,webAt=0;
+const pmc='https://www.ebi.ac.uk/europepmc/webservices/rest/';
+const safeLink=url=>{
+  try{
+    const u=new URL(url);
+    return u.protocol==='https:'&&!u.username&&!u.password&&url.length<1500;
+  }catch{return false;}
+};
+async function readBounded(r){
+  let size=0;const pieces=[];
+  for await(const b of r.body){
+    size+=b.length;if(size>2000000)throw Error('response too large');pieces.push(b);
+  }
+  return Buffer.concat(pieces).toString('utf8');
+}
+// Europe PMC has separate search and reference-list services. Use only real
+// MED identifiers from the parallel PubMed request, never user-provided URLs.
+async function referenceFallback(q,primary,pubmed){
+  const seeds=pubmed.rows.map(x=>x.url.match(/^https:\/\/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)\/$/)?.[1]).filter(Boolean).slice(0,3);
+  const terms=[...new Set(q.toLowerCase().split(' ').filter(t=>t.length>2))];
+  const matches=new Map();
+  const calls=await Promise.allSettled(seeds.map(async id=>{
+    const r=await fetch(pmc+'MED/'+id+'/references?format=json&pageSize=60',{
+      headers:{'User-Agent':agent},signal:AbortSignal.timeout(3300),redirect:'error'});
+    if(!r.ok)throw Error('unavailable');
+    const data=JSON.parse(await readBounded(r));
+    if(!data.referenceList&&data.hitCount!==0)throw Error('invalid response');
+    return data.referenceList?.reference||[];
+  }));
+  for(const call of calls)if(call.status==='fulfilled')for(const ref of call.value){
+    const title=clean(ref.title);
+    if(!title||ref.source!=='MED'||!/^\d+$/.test(ref.id))continue;
+    const hits=terms.filter(t=>title.toLowerCase().includes(t)).length;
+    if(terms.length&&!hits)continue;
+    const item=row(title,'https://europepmc.org/article/MED/'+ref.id);
+    matches.set(item.url,{hits,item:{...item,provider:'Europe PMC',via:'Reference list'}});
+  }
+  const rows=[...matches.values()].sort((a,b)=>b.hits-a.hits).slice(0,8).map(x=>x.item);
+  if(!rows.length)return primary;
+  return {provider:'Europe PMC',status:'ok',via:'references',direct:primary.status,rows};
+}
 const providers={
   OpenAlex(q){
     return ['https://api.openalex.org/works',{search:q,filter:'is_oa:true','per-page':8,select:'id,title,doi,primary_location,abstract_inverted_index,authorships',...(process.env.OPENALEX_API_KEY?{api_key:process.env.OPENALEX_API_KEY}:{})},
@@ -36,7 +76,7 @@ const providers={
       }];
   },
   'Europe PMC'(q){
-    return ['https://www.ebi.ac.uk/europepmc/webservices/rest/search',{query:'('+q+') AND OPEN_ACCESS:Y',format:'json',resultType:'core',pageSize:8},
+    return [pmc+'search',{query:'('+q+') AND OPEN_ACCESS:Y',format:'json',resultType:'core',pageSize:8},
       d=>d.resultList.result.map(x=>row(x.title,x.doi?doi(x.doi):'https://europepmc.org/article/'+encodeURIComponent(x.source)+'/'+encodeURIComponent(x.id),
         cc(x.license)?x.abstractText:'',cc(x.license)&&x.abstractText?'Abstract · '+x.license+' · '+(x.authorString||'see article').slice(0,150):'Title only'))];
   },
@@ -45,7 +85,7 @@ const providers={
     const first=await fetch(base+'esearch.fcgi?'+new URLSearchParams({db:'pubmed',retmode:'json',retmax:6,term:q+' AND free full text[sb]'}),
       {signal:AbortSignal.timeout(3200),headers:{'User-Agent':agent},redirect:'error'});
     if(!first.ok)throw Error('unavailable');
-    const ids=(await first.json()).esearchresult.idlist;
+    const ids=JSON.parse(await readBounded(first)).esearchresult.idlist;
     if(!ids.length)throw Error('empty');
     return [base+'esummary.fcgi',{db:'pubmed',retmode:'json',id:ids.join(',')},
       d=>d.result.uids.map(id=>row(d.result[id].title,'https://pubmed.ncbi.nlm.nih.gov/'+id+'/'))];
@@ -55,7 +95,13 @@ const providers={
       d=>{if(d.error)throw Error('invalid response');return Object.values(d.query?.pages||{}).map(x=>row(x.title,'https://en.wikipedia.org/?curid='+x.pageid,x.extract,'Introduction · Wikipedia contributors · CC BY-SA 4.0'));}];
   },
   Web(q){
-    if(!process.env.BRAVE_SEARCH_API_KEY)throw Error('key needed');
+    if(!process.env.BRAVE_SEARCH_API_KEY){
+      if(Date.now()-webAt<1000)throw Error('cooldown');
+      webAt=Date.now();
+      return ['https://api.mwmbl.org/api/v2/search/',{q},
+        d=>d.results.filter(x=>safeLink(x.url)).slice(0,6).map(x=>
+          row(x.title,x.url,x.content,x.content?'Search snippet · Mwmbl':'Title only'))];
+    }
     return ['https://api.search.brave.com/res/v1/web/search',{q,count:6,safesearch:'strict'},
       d=>(d.web?.results||[]).map(x=>row(x.title,x.url,x.description,'Search snippet · Brave')),{'X-Subscription-Token':process.env.BRAVE_SEARCH_API_KEY}];
   }
@@ -63,19 +109,11 @@ const providers={
 async function search(q,provider){
   try{
     const [url,params,parse,headers]=await providers[provider](q);
-    const opts={signal:AbortSignal.timeout(provider==='PubMed'?4800:8500),redirect:'error',headers:{'User-Agent':agent,...headers}};
-    let r=await fetch(url+'?'+new URLSearchParams(params),opts);
-    if(provider==='Europe PMC'&&r.status===503){
-      await r.body?.cancel();
-      r=await fetch(url+'?'+new URLSearchParams({...params,resultType:'lite'}),opts);
-    }
+    const opts={signal:AbortSignal.timeout(provider==='PubMed'||provider==='Europe PMC'?4400:8000),redirect:'error',headers:{'User-Agent':agent,...headers}};
+    const r=await fetch(url+'?'+new URLSearchParams(params),opts);
     if(!r.ok)return {provider,status:'HTTP '+r.status,rows:[]};
-    let size=0;const pieces=[];
-    for await(const b of r.body){
-      size+=b.length;if(size>2000000)throw Error('response too large');pieces.push(b);
-    }
-    const raw=Buffer.concat(pieces).toString('utf8');
-    const rows=parse(provider==='arXiv'?raw:JSON.parse(raw)).filter(x=>x.name&&x.text&&/^https:\/\/\S+$/i.test(x.url)&&x.url.length<1500)
+    const raw=await readBounded(r);
+    const rows=parse(provider==='arXiv'?raw:JSON.parse(raw)).filter(x=>x.name&&x.text&&safeLink(x.url))
       .slice(0,8).map(x=>({...x,provider}));
     return {provider,status:'ok',rows};
   }catch(e){
@@ -89,7 +127,12 @@ module.exports=async(req,res)=>{
   if(req.method!=='GET')return res.status(405).json({error:'GET only'});
   if(!/^[\p{L}\p{M}\p{N} .-]{3,120}$/u.test(q)||!/\p{L}/u.test(q)||q.split(' ').length>12)
     return res.status(400).json({error:'Enter 3–120 characters, up to 12 keywords. Use letters, numbers, spaces, hyphens or periods.'});
-  const groups=await Promise.all(Object.keys(providers).map(name=>search(q,name)));
+  const selected=req.query.source==='journal'?['Europe PMC','PubMed']:req.query.source==='general'?['Web']:Object.keys(providers);
+  const jobs=Object.fromEntries(selected.map(name=>[name,search(q,name)]));
+  if(jobs['Europe PMC'])jobs['Europe PMC']=Promise.all([jobs['Europe PMC'],jobs.PubMed]).then(([primary,med])=>
+    primary.status==='ok'?primary:referenceFallback(q,primary,med).catch(()=>primary));
+  const groups=await Promise.all(Object.values(jobs));
+  if(jobs.Web)groups.find(g=>g.provider==='Web').via=process.env.BRAVE_SEARCH_API_KEY?'Brave':'Mwmbl';
   const seen=new Set(),rows=[];
   for(const {rows:items} of groups)for(const item of items){
     const key=item.url.toLowerCase();
@@ -99,5 +142,5 @@ module.exports=async(req,res)=>{
       if(rows[i].rights==='Title only')rows[i]=item;
     }
   }
-  return res.status(200).json({providers:groups.map(({provider,status,rows})=>({provider,status,count:rows.length})),rows});
+  return res.status(200).json({providers:groups.map(({provider,status,rows,via,direct})=>({provider,status,count:rows.length,via,direct})),rows});
 };

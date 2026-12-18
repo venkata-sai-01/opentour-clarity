@@ -9,7 +9,7 @@ function populate(id,codes) {
 }
 populate('lang',languages);
 populate('aiLang',aiLanguages);
-let version = 0;
+let version = 0,checkedWriting=null;
 function reset(message='Run a new comparison to update your report.') {
   version++;
   if(running)cancelComparison();
@@ -17,12 +17,16 @@ function reset(message='Run a new comparison to update your report.') {
   $('score').className='';$('bar').className='';
   report = reviewState = null;
   $('reviewBar').hidden=$('skipHit').hidden=true;
-  $('reportTitle').textContent = $('status').textContent = $('signal').textContent = '';
+  $('reportTitle').textContent = $('status').textContent = '';
+  if($('s').value!==checkedWriting){
+    $('signal').textContent='';$('writingMeter').hidden=true;
+    $('segments').replaceChildren();
+  }
   $('detail').textContent = message;
   $('score').textContent = '—';
   $('bar').value = 0;
   $('sources').replaceChildren();
-  $('passages').replaceChildren();$('categories').replaceChildren();$('segments').replaceChildren();
+  $('passages').replaceChildren();$('categories').replaceChildren();
   $('save').disabled = true;
   window.deskUpdate?.();
 }
@@ -331,15 +335,15 @@ async function findSources(external){
     const data=external
       ?await publishedSources($('topic').value,$('provider').value)
       :await local('search',{query:$('query').value,lang});
-    box.textContent=data.rows.length?'':'No matching sources.';
+    box.textContent=data.notice||(data.rows.length?'':'No matching sources.');
     for (const row of data.rows) {
       const button=document.createElement('button');
       button.textContent='Add '+(row.category||row.kind)+' · '+row.title;
       button.onclick=()=>{
-        references.push({name:row.title,url:row.url,text:row.body});
+        references.push({name:(row.category?row.category+' · ':'')+row.title,url:row.url,text:row.body});
         $('fileList').textContent=references.map(r=>r.name).join(' · ');
         button.disabled=true;
-        reset();
+        $('r').dispatchEvent(new Event('input'));
       };
       box.append(button);
     }
@@ -359,19 +363,34 @@ $('aiLang').onchange=$('para').onchange=$('pretrained').onchange=()=>{
   version++;
 };
 $('ai').onclick=async()=>{
-  const lang=$('aiLang').value, request=version;
+  const lang=$('aiLang').value, request=version, draft=$('s').value;
+  const current=()=>deviceModels?draft===$('s').value:request===version;
+  checkedWriting=null;$('writingMeter').hidden=true;
   $('ai').disabled=true;
   $('segments').replaceChildren();$('signal').textContent='Checking local model…';
   try {
     const data=deviceModels?await onDevice({model:'ai',text:$('s').value},$('signal')):await local('classify',{lang,text:$('s').value,paraphrase:$('para').checked,baseline:$('pretrained').checked,custom:$('useCustom').checked});
-    if (request!==version)return;
+    if(!current())return;
+    checkedWriting=draft;
     for(const part of data.sentences){
       const row=document.createElement('li');
-      row.textContent=(part.score==null?'Skipped':part.score.toFixed(3))+' · '+part.text;
+      if(deviceModels){
+        const title=document.createElement('strong'),passage=document.createElement('p');
+        title.textContent='Characters '+(part.start+1)+'–'+part.end+' · signal '+part.score.toFixed(3);
+        passage.textContent=part.text;
+        row.append(title,passage);
+      }else row.textContent=(part.score==null?'Skipped':part.score.toFixed(3))+' · '+part.text;
       $('segments').append(row);
     }
+    if(deviceModels){
+      $('writingMeter').hidden=false;
+      $('writingBar').value=data.mean;
+      $('writingValue').textContent=data.mean.toFixed(3)+' / 1';
+      $('signal').textContent=data.label+' · mean signal '+data.mean.toFixed(3)+' / 1 · '+data.assessed.toLocaleString()+' of '+data.total.toLocaleString()+' characters analyzed.'+(data.assessed<data.total?' Sampled passages only.':'')+' This score cannot establish authorship.';
+      return;
+    }
     $('signal').textContent=data.label+' · '+data.assessed+' of '+data.total+' characters assessed. '+percent(data.flagged*100)+' crossed the 0.5 threshold. This does not measure the share written by AI. '+(data.validation==null?'No local validation.':'Held-out balanced accuracy '+percent(data.validation*100)+'.');
-  } catch(e){if (request===version) $('signal').textContent=e.message;}
+  } catch(e){if(current())$('signal').textContent=e.message;}
   finally{$('ai').disabled=false;}
 };
 $('detect').onclick=async()=>{

@@ -40,11 +40,11 @@
 <textarea id="s" dir="auto" aria-label="Submission text" placeholder="Or paste your paper here…"></textarea>
 <div class="row"><span id="stats"></span><button id="download">Save text ↓</button></div>
 <details id="liveBox"><summary>Live checks while you write</summary>
-<p>Runs on your device after a pause. First use downloads model files. MiniLM compares meaning. The English GPT-2 detector is experimental and can misclassify human writing.</p>
+<p>Checks run on this device after a pause. MiniLM compares meaning. The English writing model needs 400 characters and can misclassify human writing.</p>
 <label><input type="checkbox" id="quickSemantic">Compare meaning with sources · MiniLM</label>
 <p id="semanticNow" role="status"></p><button id="seeRelated">View passages and change model</button>
-<label><input type="checkbox" id="quickAI">Check English writing signals · 126 MB</label>
-<p id="aiNow" role="status"></p><button id="seeSignal">Inspect sentences</button> <button id="stopLive">Stop both</button></details>
+<label><input type="checkbox" id="quickAI">Live AI writing signals · 126 MB model</label>
+<p id="aiNow" role="status"></p><button id="seeSignal">Review analyzed passages</button> <button id="stopLive">Stop both</button></details>
 <details><summary>Writing and language tools</summary><div class="format" role="group" aria-label="Insert Markdown"><button id="bold">Bold</button> <button id="italic">Italic</button> <button id="heading">Heading</button> <button id="quote">Quote</button></div>
 <button id="detect">Suggest language</button></details>
 </section>
@@ -52,7 +52,7 @@
 <label class="file" id="sourceDrop">＋ Add files<input id="rf" type="file" multiple accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Add reference files"></label></div>
 <div id="researchBox">
 <strong>Find public sources</strong>
-<p>Review the keywords below. Search sends only these terms to public indexes via this site. It compares returned titles, abstracts and excerpts, never an entire database.</p>
+<p>Review the keywords below. Search sends only these terms to public indexes via this site. Sources include academic indexes, Wikipedia and web search. When Europe PMC search is offline, we check its reference lists using PubMed IDs. Only returned titles and excerpts are compared.</p>
 <label for="keywords">Topic or keywords</label>
 <input id="keywords" maxlength="120" placeholder="e.g. artificial intelligence education">
 <div class="researchActions"><button id="suggestTerms">Suggest from paper</button><button id="autoResearch">Search &amp; compare</button></div>
@@ -73,8 +73,8 @@
 <label>Excerpt<textarea id="excerpt"></textarea></label><button id="attach">Attach text and URL</button>
 <p>Only the excerpt is compared. Links open on request.</p></details>
 <button id="removeRefs">Clear attached sources</button>
-<details><summary>Search articles, books or Wikipedia</summary>
-<p>Only your search terms go to the source provider. Add selected excerpts to your check.</p><select id="provider" aria-label="Research provider"><option value="journal">Europe PMC · abstracts</option><option value="book">Google Books · descriptions</option><option value="web">English Wikipedia · introductions</option></select>
+<details><summary>Search one collection</summary>
+<p>Only your search terms go to the source provider. Add selected excerpts to your check.</p><select id="provider" aria-label="Research provider"><option value="journal">Europe PMC and PubMed</option><option id="webOption" value="general">General web · snippets</option><option value="book">Google Books · descriptions</option><option value="web">English Wikipedia · introductions</option></select>
 <input id="topic" aria-label="Public search terms" placeholder="Topic or publication title"><button id="discover">Search external provider</button><div id="found"></div></details>
 <details class="localOnly"><summary>Search your private library</summary><input id="query" aria-label="Library search" placeholder="Search words"><button id="search">Find sources</button><div id="library"></div></details>
 </section>
@@ -219,11 +219,15 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <button id="snapshot">Save revision</button> <button id="replay">Replay ▷</button> <button id="clearHistory">Clear history</button>
 <pre id="history"></pre><pre id="playback" dir="auto"></pre>
 </section>
-<section id="lab"><h2>AI writing lab</h2><p>The public site runs a historical English GPT-2 detector on your device. First use downloads about 126 MB of model weights from Hugging Face and runtime files from jsDelivr. Use 400–12,000 characters. For custom classifiers start the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">model service</a>. Use the browser paraphrase review to compare related wording against your sources.</p><label><input type="checkbox" id="liveAI"> Run automatically after I pause typing</label><p>Experimental only. It can flag human writing and miss AI rewrites. Never use these results to grade or discipline a student.</p>
+<section id="lab"><h2>AI writing review</h2>
+<p>On the public site, TMR RoBERTa checks English passages in your browser. The first check downloads the model and runtime from this site. Use at least 400 characters. Longer papers may be sampled. For private deployments see the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">model service guide</a>.</p>
+<label><input type="checkbox" id="liveAI"> Update after I pause typing</label>
+<p>A stronger signal means the text more closely resembles AI examples in the model’s training. Human writing can score high. Never use a score alone for grading or misconduct decisions.</p>
 <select id="aiLang" aria-label="AI model language"></select>
 <label class="privateModel"><input type="checkbox" id="para"> English paraphrase model</label>
 <label class="privateModel"><input type="checkbox" id="pretrained"> Use optional English GPT-2 research baseline (downloads weights on first run). Unsuitable for modern authorship judgments.</label>
-<label class="privateModel"><input type="checkbox" id="useCustom"> Use a locally fine-tuned transformer with explicit class labels</label><button id="ai">Check model signal</button> <button id="stopAi" hidden>Stop and free memory</button><p id="signal" role="status"></p><details><summary>Sentence signals</summary><p>Mean model scores from overlapping windows. Scores are uncalibrated and cannot establish authorship.</p><ol id="segments"></ol></details></section>
+<label class="privateModel"><input type="checkbox" id="useCustom"> Use a locally fine-tuned transformer with explicit class labels</label><button id="ai">Analyze writing</button> <button id="stopAi" hidden>Stop and free memory</button><p id="signal" role="status"></p><div id="writingMeter" hidden><div class="row"><strong>Mean writing signal</strong><strong id="writingValue"></strong></div><progress id="writingBar" max="1" value="0" aria-label="Mean writing signal"></progress><p>Each analyzed character counts once. Overlapping passage scores are averaged. The number does not tell you what percentage of the paper was written by AI.</p></div>
+<details><summary>Passage signals</summary><p>The browser model checks up to 29 passages of 800 characters. Adjacent passages may overlap. Unchecked passages have no score.</p><ol id="segments"></ol></details></section>
 <section id="practice"><details><summary>Timed practice exam</summary>
 <p>Open the downloaded app offline. Start a timer on a private device. Your answers stay in this browser’s local storage until you clear them. The timer and tab changes are self-reported. This practice mode cannot lock the device.</p>
 <label>Minutes <input type="number" min="1" max="240" id="duration" value="30"></label>

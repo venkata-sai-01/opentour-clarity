@@ -7,7 +7,7 @@
     references=rows;$('fileList').textContent=rows.map(r=>r.name).join(' · ');input($('r'));
   };
   if(!deviceModels){
-    $('ocrChoice').hidden=$('researchBox').hidden=$('liveBox').hidden=true;
+    $('webOption').hidden=$('ocrChoice').hidden=$('researchBox').hidden=$('liveBox').hidden=true;
   }
   function sync(){
     $('quickSemantic').checked=$('liveRelated').checked&&$('engine').value==='mini';
@@ -35,6 +35,7 @@
     keywords.value=[...terms].sort((a,b)=>b[1]-a[1]).slice(0,4).map(x=>x[0]).join(' ');
     progress.textContent=keywords.value?'Review the terms and remove any names or sensitive details before searching.':'Type a topic to search.';
   };
+  const describe=p=>p.provider+(p.via?' ('+p.via+')':'')+' · '+(p.status==='ok'?p.count:p.status)+(p.direct?' · direct search '+p.direct:'');
   let current=[],scope='';
   // Only public bibliographic records are persisted, and only on a user action.
   let database;
@@ -101,7 +102,7 @@
       const data=await r.json();
       if(!r.ok)throw Error(data.error||'Search is unavailable.');
       for(const p of data.providers){
-        const item=make('span',p.provider+' · '+(p.status==='ok'?p.count:p.status));
+        const item=make('span',describe(p));
         item.className=p.status==='ok'?'available':'missing';$('providers').append(item);
       }
       current=data.rows;showRows();
@@ -116,8 +117,8 @@
       if(!picked.length){
         progress.textContent='No eligible new text. Previous attachments are unchanged. Try another topic or a smaller phrase length.';return;
       }
-      scope=data.providers.map(p=>p.provider+' '+(p.status==='ok'?p.count:p.status)).join(' · ');
-      setRefs(keep.concat(picked.map(x=>({text:x.text,url:x.url,publicSearch:true,name:x.name+' · '+x.provider+' · '+x.rights,rights:x.rights}))));
+      scope=data.providers.map(describe).join(' | ');
+      setRefs(keep.concat(picked.map(x=>({text:x.text,url:x.url,publicSearch:true,name:x.name+' · '+x.provider+(x.via?' '+x.via:'')+' · '+x.rights,rights:x.rights}))));
       progress.textContent=picked.length+' sources attached. A new search replaces these public results only.';
       if(paper.value.trim()&&!$('check').disabled)$('check').click();
     }catch(e){progress.textContent=e instanceof SyntaxError?'Search needs the hosted version of this site.':e.message;}
