@@ -99,6 +99,8 @@ $('check').onclick = async () => {
   const lang=english?'en':originalLang;
   let s=$('s').value;
   if (!s.trim() || (!$('autoScan').checked && !refs.length)) {
+    const missing=s.trim()?'Add a comparison source below or use Revise to edit without sources.':'Add your paper to start a comparison.';
+    $(s.trim()?'refStatus':'draftStatus').textContent=missing;
     $(s.trim()?'r':'s').focus?.();
     $('status').textContent='Add your draft and a source of at least '+n+' words.';
     return;
@@ -364,12 +366,13 @@ $('aiLang').onchange=$('para').onchange=$('pretrained').onchange=()=>{
 };
 $('ai').onclick=async()=>{
   const lang=$('aiLang').value, request=version, draft=$('s').value;
-  const current=()=>deviceModels?draft===$('s').value:request===version;
+  const model=$('writingChoice').value||'ai';
+  const current=()=>deviceModels?draft===$('s').value&&model===($('writingChoice').value||'ai'):request===version;
   checkedWriting=null;$('writingMeter').hidden=true;
   $('ai').disabled=true;
   $('segments').replaceChildren();$('signal').textContent='Checking local model…';
   try {
-    const data=deviceModels?await onDevice({model:'ai',text:$('s').value},$('signal')):await local('classify',{lang,text:$('s').value,paraphrase:$('para').checked,baseline:$('pretrained').checked,custom:$('useCustom').checked});
+    const data=deviceModels?await onDevice({model,classify:true,text:$('s').value},$('signal')):await local('classify',{lang,text:$('s').value,paraphrase:$('para').checked,baseline:$('pretrained').checked,custom:$('useCustom').checked});
     if(!current())return;
     checkedWriting=draft;
     for(const part of data.sentences){

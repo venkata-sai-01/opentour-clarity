@@ -1,6 +1,8 @@
 // The worker loads one quantized model at a time. Only model resources are fetched.
 import {env,AutoTokenizer,AutoModel,AutoModelForSeq2SeqLM,AutoModelForSequenceClassification} from './vendor/transformers.min.js';
+import {features,predict} from './writing-features.mjs';
 env.allowLocalModels=false;
+let heads;
 env.backends.onnx.wasm.numThreads=1;
 env.backends.onnx.wasm.wasmPaths=new URL('./vendor/',import.meta.url).href;
 const specs={
@@ -34,19 +36,28 @@ async function load(name){
     if(e.status==='progress'&&e.file?.endsWith('.onnx'))status('Loading '+(name==='ai'?'TMR RoBERTa':repo)+' · '+(Number.isFinite(e.progress)?Math.round(e.progress)+'%':Math.round(e.loaded/1000000)+' MB'));
   };
   tokenizer=await AutoTokenizer.from_pretrained(repo,{revision,progress_callback});
-  const type=['54','230'].includes(name)?AutoModelForSeq2SeqLM:name==='rank'||name==='ai'?AutoModelForSequenceClassification:AutoModel;
+  const type=['53','54','230','232'].includes(name)?AutoModelForSeq2SeqLM:name==='rank'||name==='ai'?AutoModelForSequenceClassification:AutoModel;
   network=await type.from_pretrained(repo,{revision,progress_callback,device:'wasm',dtype:'q8'});
   loaded=name;
 }
 async function vector(text,query){
-  const prefix=loaded==='e5'?(query?'query: ':'passage: '):'';
+  let prefix=loaded==='e5'?(query?'query: ':'passage: '):'';
+  if(loaded==='22'&&query)prefix='Instruct: Retrieve passages discussing the same claim.\nQuery: ';
+  if(['27','28'].includes(loaded))prefix=query?'search_query: ':'search_document: ';
+  if(loaded==='33'&&query)prefix='Represent this sentence for searching relevant passages: ';
   const inputs=tokenizer(prefix+text,{truncation:true,max_length:256});
   const out=await network(inputs);
   const tensor=out.last_hidden_state||out.sentence_embedding;
+  if(!tensor)throw Error('This checkpoint does not expose text embeddings.');
   const [batch,n,size]=tensor.dims;
   const v=new Float32Array(size||n);
-  const count=loaded==='bge'||!size?1:n;
-  for(let i=0;i<count;i++)for(let j=0;j<v.length;j++)v[j]+=tensor.data[i*v.length+j];
+  const count=['bge','33','22'].includes(loaded)||!size?1:n;
+  const offset=loaded==='22'&&size?n-1:0;
+  for(let i=0;i<count;i++)for(let j=0;j<v.length;j++)v[j]+=tensor.data[(i+offset)*v.length+j];
+  if(loaded==='28'){
+    const mean=v.reduce((s,x)=>s+x,0)/v.length;
+    for(let i=0;i<v.length;i++)v[i]-=mean;
+  }
   const norm=Math.hypot(...v)||1;
   return v.map(x=>x/norm);
 }
@@ -85,29 +96,46 @@ async function search({model,text,refs,rerank}){
 // Keep only the most recent draft's windows in worker memory. No text is sent
 // to the model host. Each live edit reuses unchanged window scores.
 let previous=new Map();
-async function analyze({text}){
+async function analyze({text,model}){
   if(text.trim().length<400)throw Error('Use at least 400 characters of English prose.');
   if(text.length>1000000)throw Error('Split drafts over 1 million characters.');
-  await load('ai');
-  const labels=network.config.id2label;
-  if(labels?.[0]!=='human'||labels?.[1]!=='ai')throw Error('Unrecognized model labels.');
-  const count=Math.min(29,Math.ceil(Math.max(0,text.length-800)/400)+1);
+  const experiment=model!=='ai';
+  let head;
+  if(experiment){
+    heads??=await fetch('./writing-heads.json').then(r=>r.json());
+    head=heads[model];
+    if(!head)throw Error('Select a trained model.');
+  }
+  await load(model);
+  if(experiment){
+    if(specs[model][0]!==head.repo||specs[model][1]!==head.revision)throw Error('Model and classifier versions differ.');
+  }else{
+    const labels=network.config.id2label;
+    if(labels?.[0]!=='human'||labels?.[1]!=='ai')throw Error('Unrecognized model labels.');
+  }
+  const width=experiment?400:800;
+  const count=Math.min(experiment?10:29,Math.ceil(Math.max(0,text.length-width)/400)+1);
   const next=new Map(),spans=[];
   const sums=new Float32Array(text.length),counts=new Uint8Array(text.length);
   for(let i=0;i<count;i++){
-    const start=count===1?0:Math.floor(i*(text.length-800)/(count-1));
-    const part=text.slice(start,start+800);
+    const start=count===1?0:Math.floor(i*(text.length-width)/(count-1));
+    const part=text.slice(start,start+width);
     if(!part.trim())continue;
-    let score=previous.get(part)??next.get(part);
+    const cacheKey=model+'|'+part;
+    let score=previous.get(cacheKey)??next.get(cacheKey);
     if(score===undefined){
       status('Analyzing passage '+(i+1)+' of '+count+' on this device…');
-      const encoded=tokenizer(part);
-      if(encoded.input_ids.dims[1]>512)continue;
-      const {logits}=await network(encoded);
-      score=1/(1+Math.exp(logits.data[0]-logits.data[1]));
+      if(experiment){
+        score=predict(head,await features(model,network,tokenizer,part));
+      }else{
+        const encoded=tokenizer(part);
+        if(encoded.input_ids.dims[1]>512)continue;
+        const {logits}=await network(encoded);
+        score=1/(1+Math.exp(logits.data[0]-logits.data[1]));
+      }
       if(!Number.isFinite(score))throw Error('Invalid model output.');
     }
-    next.set(part,score);
+    next.set(cacheKey,score);
     spans.push({start,end:start+part.length,score,text:part});
     for(let k=start;k<start+part.length;k++){sums[k]+=score;counts[k]++;}
   }
@@ -119,7 +147,8 @@ async function analyze({text}){
     if(mean>=.5)flagged++;
   }
   if(!assessed)throw Error('No suitable passages. Use English prose with fewer symbols.');
-  return {label:'TMR RoBERTa',sentences:spans,assessed,total:text.length,flagged:flagged/assessed,
+  const label=experiment?'HC3 pilot · '+({92:'DeBERTa',93:'ELECTRA',94:'ModernBERT',95:'XLM-R'})[model]:'TMR RoBERTa';
+  return {label,sentences:spans,assessed,total:text.length,flagged:flagged/assessed,
     mean:totalScore/assessed,validation:null};
 }
 async function words({vocab}){
@@ -132,15 +161,32 @@ async function words({vocab}){
   return entries;
 }
 async function edit({model,text}){
-  if(!['54','230'].includes(model))throw Error('Select a browser editor.');
+  if(!['53','54','230','232'].includes(model))throw Error('Select a browser editor.');
   await load(model);
-  const inputs=tokenizer((model==='230'?'grammar: ':'Correct the grammar of this sentence: ')+text);
+  const inputs=tokenizer(({53:'summarize: ',54:'Correct the grammar of this sentence: ',230:'grammar: ',232:'Make this text more fluent: '})[model]+text);
   if(inputs.input_ids.dims[1]>256)throw Error('Use a shorter passage.');
   const result=await network.generate({...inputs,max_new_tokens:320,do_sample:false});
   if(result.dims[1]>=321)throw Error('Output reached the limit. Use a shorter passage.');
   return {text:tokenizer.batch_decode(result,{skip_special_tokens:true})[0].trim()};
 }
+async function complete({model,text}){
+  await load(model);
+  const inputs=tokenizer(text);
+  if(inputs.input_ids.dims[1]>96)throw Error('Shorten the sentence to 96 tokens.');
+  const index=Array.from(inputs.input_ids.data,Number).indexOf(tokenizer.mask_token_id);
+  if(index<0)throw Error('Include [MASK] once.');
+  const {logits}=await network(inputs);
+  const width=logits.dims.at(-1);
+  const scores=logits.data.subarray(index*width,(index+1)*width);
+  const best=[];
+  scores.forEach((x,i)=>{
+    if(best.length<5||scores[best[4]]<x){
+      best.push(i);best.sort((a,b)=>scores[b]-scores[a]);best.length=Math.min(5,best.length);
+    }
+  });
+  return {suggestions:best.map(i=>tokenizer.decode([i],{skip_special_tokens:true}).trim())};
+}
 self.onmessage=async({data})=>{
-  try{postMessage({result:await(data.vocab?words(data):data.edit?edit(data):data.model==='ai'?analyze(data):search(data))});}
+  try{postMessage({result:await(data.mask?complete(data):data.vocab?words(data):data.edit?edit(data):data.model==='ai'||data.classify?analyze(data):search(data))});}
   catch(e){postMessage({error:String(e.message).slice(0,230)});}
 };

@@ -188,3 +188,79 @@ section{padding:23px;border-radius:10px;box-shadow:0 2px 4px #1a466005;border-co
 #evidenceOutput article,#editPreview{padding:16px;margin:0;border:1px solid var(--line);border-radius:12px;background:#f7f9ff;overflow-wrap:anywhere}
 #evidenceOutput p{margin:7px 0 0}
 #editorChoice,#modelFilter,#engine{max-width:100%}
+
+/* Paper desk */
+@media screen{
+:root{--navy:#173633;--muted:#506765;--line:#d9e3df;--purple:#006959}
+body{background:#f5f7f4;color:var(--navy)}
+.wrap{width:min(1140px,93%)}
+header{background:#112e2b;box-shadow:none}
+.brand span{color:#9ce5cd}.brand path+path{fill:#82dbb7}
+nav a{color:#d9e9e6}nav a:hover,nav a[aria-current]{border-color:#96edc6}
+.intro{margin:32px 0 24px}.intro small,small{color:#087060;letter-spacing:1.8px}
+.intro h1,.desk h1{font:normal clamp(32px,4vw,46px)/1.13 Georgia,serif;letter-spacing:-1.5px}
+.intro p{color:#4a6460}.demo label{color:var(--muted)}
+body section{border-radius:16px;border-color:var(--line);box-shadow:0 3px 8px #0c332006}
+.layout{grid-template-columns:minmax(0,1.9fr) minmax(295px,1fr);gap:22px}
+.layout>*{min-width:0}
+h2{font-size:20px;letter-spacing:-.55px}
+i{background:#dff4eb;color:#006452}
+button,.file,.demo button,a,summary{color:#066956}
+button,.file,.demo button,.demo select,input:not([type=checkbox]),select,textarea,#check,.desk button{border-color:#c6d9d3;border-radius:9px}
+button:hover,.file:hover,.demo button:hover{background:#edf7f1}
+#check,button.primary,button[aria-pressed=true],#extras [aria-pressed=true],#autoResearch{background:#006955;border-color:#006955;color:white}
+#check:hover,button.primary:hover,#autoResearch:hover{background:#004d40}
+input,progress{accent-color:#007461}
+:focus-visible,.file:focus-within{outline:3px solid #29a383;outline-offset:3px}
+.drop{background:#f2faf6;border:1.5px dashed #77b69e;border-radius:12px;color:#006956;padding:20px}
+.drop svg{background:none;width:34px;height:34px}.drop span{color:#506b66}
+.draft #s{font:17px/1.6 Georgia,serif;min-height:140px;border-color:#ceded8;background:white}
+.line input,.line select,select,input:not([type=checkbox]){background:white}
+#draftStatus,#ocrChoice,#stats,.rail p{font-size:13px;color:#506765}
+#ocrChoice{margin-top:6px}
+.direct,.shortcuts,.studioActions{display:flex;flex-wrap:wrap;gap:8px}
+.direct{border-top:1px solid var(--line);padding:11px 0 5px;margin-top:6px;justify-content:space-between}
+.direct button,.shortcuts button,#download{border:none;min-height:38px;margin:0;padding:6px 0;text-align:left}
+.shortcuts{border-top:1px solid var(--line);padding-top:9px;gap:0;margin-top:7px}
+.shortcuts button,.fullButton{width:100%}
+.settings{border-top:4px solid #007461}
+.settings details{margin:5px 0 0}
+.reviewSummary{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 12px;border-radius:11px;background:#f0f6f3;text-align:center;padding:15px 0}
+.reviewSummary div+div{border-left:1px solid #cdded7}
+.reviewSummary b,.reviewSummary span{display:block}
+.reviewSummary b{font-size:26px;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1.2}
+.reviewSummary span{font-size:13px;color:#4c6761}
+#check{margin:3px 0 6px;padding:13px;font-weight:600;font-size:16px}
+#readyNote{line-height:1.5}#status:empty{display:none}
+#researchBox,#origin,#editPreview,#writingMeter,#evidenceOutput article{background:#f2f8f5;border-color:#cce5d9}
+#researchBox>strong,#writingValue,#editStatus{color:#006350}
+#paperStudio{margin:18px 0 24px;border-top:4px solid #007461}
+.studioActions{align-items:end}.studioActions label{min-width:0;flex:1 1 260px;margin-top:8px}
+.studioActions select{margin-bottom:4px;min-height:44px}
+#paperProgress{width:100%;height:8px}#paperStatus{font-weight:600;color:#086453}
+#suggestions{max-height:52vh;overflow:auto}
+#suggestions label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;cursor:pointer;padding:12px;border:1px solid var(--line);border-radius:10px;background:white}
+#suggestions label:has(:checked){border-color:#007461;background:#f9fdfb}
+#suggestions input{grid-row:span 2;width:18px;height:18px}
+#suggestions del,#suggestions ins{font:16px/1.5 Georgia,serif;white-space:pre-wrap}
+#suggestions del{color:#89443e;text-decoration-color:#d4a49c}
+#suggestions ins{color:#075a48;text-decoration:none}
+#batchBar{margin-top:12px}#batchBar label{margin:0}#modelRows p{border-bottom:1px solid var(--line);padding:7px 0}
+#modelRows button{font-size:13px;min-height:36px}
+#extraRun,#privateRun{margin-top:1rem}
+@media(max-width:880px){
+ .layout{grid-template-columns:minmax(0,1fr)}
+ .intro{margin:20px 0 15px;gap:13px}
+ .intro h1{font-size:33px}
+ .demo{grid-template-columns:minmax(0,1fr) auto;align-items:center;width:100%}
+ .demo label{display:none}
+ .demo button,.demo select{font-size:14px;min-height:42px}
+ .draft .row:first-child,.direct{gap:3px}
+ .settings,.draft,#reference,#paperStudio{padding:16px}
+ .drop{padding:14px 9px}.drop span{font-size:12px}
+ .direct button{font-size:13px}.line{gap:6px}.line input,.line select{font-size:14px;padding:9px}
+ .studioActions button{flex:1}.deskGrid{grid-template-columns:minmax(0,1fr)}
+ .draft #s{min-height:112px}.reviewSummary{margin-top:13px}
+ #modelRows p{display:grid;gap:3px}
+}
+}

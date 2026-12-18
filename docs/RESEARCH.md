@@ -2,14 +2,14 @@
 
 [Open the site](https://opentour-clarity.vercel.app) · [Model registry](../research-models.json) · [Private setup](LOCAL.md)
 
-The directory includes 66 entries. Its numbers refer to model families or selected checkpoints. A directory entry does not imply a downloaded model, a trained detector or a license for commercial use. Check the linked model cards and dataset terms. The repository contains code and configuration. Keep documents, weights and training data outside Git.
+See [browser additions, Windows setup and classifier results](PILOT.md) for the latest release. The directory includes 66 entries. Its numbers refer to model families or selected checkpoints. A directory entry does not imply a downloaded model, a trained detector or a license for commercial use. Check the linked model cards and dataset terms. The repository contains code and configuration. Keep documents, weights and training data outside Git.
 
 ## Try it in the browser
 
 1. In **My paper**, run a sample or enter a draft and one or more comparison sources.
 2. Open **Writing tools → Source evidence** and choose **Compare sources**. The first five sources are ranked by BM25 over this comparison set. Inspect matched wording in **Similarity** before deciding whether a citation is needed.
 3. For semantic search choose **Writing tools → Paraphrase review**, select a model and click **Find passages**. Use **Stop** to free the worker. On a phone, start with MiniLM. Browser search can sample up to 24 draft passages and 80 source passages.
-4. Choose **Revise → Model-assisted revision**. Try a short English passage and review the suggestion. Editing models may repeat text, introduce new errors or change the meaning. The preview checks some numbers, links, formulas and citation markers. Verify the sources yourself. Edit quoted language only when it is no longer presented as a direct quotation.
+4. Choose **Revise → Whole-paper review** to select multiple changes, or use **Passage editor → Model-assisted revision** for one edit. Try a short English passage and review the suggestion. Editing models may repeat text, introduce new errors or change the meaning. The preview checks some numbers, links, formulas and citation markers. Verify the sources yourself. Edit quoted language only when it is no longer presented as a direct quotation.
 5. Use **Use suggestion in editor**, then **Apply & recheck**. **Downloads** exports the current paper. The editor does not preserve arbitrary PDF or conference layouts.
 
 The browser requests public model assets from Hugging Face on first use. These comparisons and suggestions run on the device. They do not send the draft to the model host. Public source searches are separate and transmit the chosen search terms. For a managed device, verify local storage and network permissions.
@@ -21,6 +21,10 @@ The browser requests public model assets from Hugging Face on first use. These c
 | 29 | Jina v2 base English | 132 MiB |
 | 70 / 71 | Multilingual paraphrase MiniLM / MPNet | 113 / 266 MiB |
 | 54 / 230 | FLAN-T5 Small / T5 Grammar Correction | 92 / 240 MiB |
+| 22 / 27 / 28 / 33 / 219 | Qwen3, Nomic v1 and v1.5, Arctic, CodeBERT | 585 / 132 / 131 / 32 / 119 MiB |
+| 45 / 75 / 210 | ModernBERT, IndicBERT and ClinicalBERT word completion | 144 / 267 / 105 MiB |
+| 53 / 232 | T5 summary and CoEdIT Large revision | 74 / 782 MiB |
+| 92–95 | Experimental classifiers with frozen encoders | 233 / 105 / 144 / 268 MiB |
 
 Sizes exclude tokenizers, runtime and extra working memory. Model 230 has noncommercial terms. A pinned browser conversion has its own repository and revision, separate from the Python model.
 

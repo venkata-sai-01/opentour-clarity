@@ -1,5 +1,7 @@
 ![OpenTour Clarity — multilingual writing studio](docs/cover.svg)
 
+**[Whole-paper revision and writing classifiers](docs/PILOT.md)** · Select sentence edits, recheck your sources and download a clean copy. Includes a Windows launcher for larger models.
+
 **[Source evidence and research models](docs/RESEARCH.md)** · Seven comparison methods, browser revision suggestions, local runners, classifier training and dataset conversion.
 
 [![Tests](https://github.com/venkata-sai-01/opentour-clarity/actions/workflows/test.yml/badge.svg)](https://github.com/venkata-sai-01/opentour-clarity/actions/workflows/test.yml)

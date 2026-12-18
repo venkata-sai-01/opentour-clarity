@@ -22,7 +22,7 @@
     $('liveRelated').checked=$('quickSemantic').checked;input($('liveRelated'));sync();
     if(!paper.value.trim()&&$('liveRelated').checked)$('semanticNow').textContent='Add a draft and a source to begin.';
   };
-  $('quickAI').onchange=()=>{$('liveAI').checked=$('quickAI').checked;input($('liveAI'));sync();};
+  $('quickAI').onchange=()=>{if($('quickAI').checked){$('writingChoice').value='ai';$('writingChoice').dispatchEvent(new Event('change'));}$('liveAI').checked=$('quickAI').checked;input($('liveAI'));sync();};
   $('seeRelated').onclick=()=>openTool('discovery',true);
   $('seeSignal').onclick=()=>openTool('lab',true);
   $('stopLive').onclick=()=>{stopModel();sync();};

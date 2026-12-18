@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 HERE = Path(__file__).resolve().parent
 DATA = Path.home()/'.opentour-clarity'
-PUBLIC = {'index.html','app.js','writing.js','style.css','checker.js','languages.js','metric.js','review.js','workspace.js','discovery.js','interface.js','desk.js','research.js','fingerprints.js','research-models.json','evidence.js','evidence-ui.js','models-ui.js','imports.js','compare-worker.js','studio.css','coach.js'}
+PUBLIC = {'index.html','app.js','writing.js','style.css','checker.js','languages.js','metric.js','review.js','workspace.js','discovery.js','interface.js','desk.js','research.js','fingerprints.js','research-models.json','evidence.js','paper-review.js','evidence-ui.js','models-ui.js','imports.js','compare-worker.js','studio.css','coach.js'}
 LANGS = 'en es ja ar de nl tr fr el'.split()
 
 
@@ -228,6 +228,15 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<=(5500000 if self.path=='/api/extract' else 900000):
                 raise ValueError('Invalid input size.')
             data=json.loads(self.rfile.read(n))
+            if self.path=='/api/model-run':
+                from research_models import run,MODELS
+                key=data.get('model')
+                text=data.get('text')
+                if not isinstance(key,str) or key not in MODELS or not isinstance(text,str) or not 1<=len(text.strip())<=5000:
+                    raise ValueError('Choose a listed model and enter 1–5,000 characters.')
+                if MODELS[key]['task'] in ('embed','laser') and '\n---\n' not in text:
+                    raise ValueError('Separate two passages with --- on its own line.')
+                return self.send(run(key,text.strip(),data.get('source')))
             if self.path=='/api/revise':
                 from research_models import revise
                 return self.send(dict(text=revise(data['model'],data['text'])))

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenTour Clarity | Free multilingual similarity checker and writing studio</title>
 <link rel="canonical" href="https://opentour-clarity.vercel.app/">
-<meta name="theme-color" content="#123452">
+<meta name="theme-color" content="#112d2c">
 <meta property="og:type" content="website">
 <meta property="og:title" content="OpenTour Clarity · Free writing studio">
 <meta property="og:description" content="Compare passages, check citations and review drafts in your browser. No signup required.">
@@ -19,40 +19,41 @@
 
 <nav aria-label="Workspace"><a href="#workspace" data-view="workspace">My paper</a><a href="#report" data-view="report">Similarity</a><a href="#revise" data-view="revise">Revise</a><a href="#extras" data-view="extras">Writing tools</a><a href="#classes" data-view="classes">Classroom</a><a href="#downloads" data-view="downloads">Downloads</a></nav></div></header>
 <main class="wrap">
-<div class="intro row"><div><small>WRITING STUDIO &nbsp; / &nbsp; NEW CHECK</small>
+<div class="intro row"><div><small>MANUSCRIPT REVIEW</small>
 <h1>Review your paper</h1>
-<p>Add your paper, then search for sources or supply your own.</p></div>
-<div class="demo"><label for="demoLang">Try a sample paper</label>
+<p>Compare sources, review suggested edits and save a revised copy.</p></div>
+<div class="demo"><label for="demoLang">Explore a sample</label>
 <select id="demoLang"><option value="en">English</option><option value="thousand">1,000 words · 25%</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
-<button id="example">Run demo →</button></div></div>
+<button id="example">Try demo →</button></div></div>
 <div class="layout" id="workspace">
 <div class="editor">
-<section class="draft"><div class="row"><h2><i>1</i> Your paper</h2><span class="privacy">● &nbsp; On this device</span></div>
+<section class="draft"><div class="row"><h2><i>1</i> Add your paper</h2><span class="privacy">● &nbsp; On this device</span></div>
 <label class="drop" id="draftDrop">
 <svg viewBox="0 0 40 40" width="42" height="42" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 25v6q0 3 3 3h22q3 0 3-3v-6M20 25V6M12 14l8-8 8 8"/></svg>
-<strong>Choose a file or drop it here</strong>
+<strong>Upload your paper</strong>
 <span>PDF, DOCX, XLSX, PPTX, ODT, TXT, MD, CSV or TeX · Up to 50 MiB</span>
 <input id="sf" type="file" accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Upload your paper"></label>
-<p id="draftStatus" role="status">Up to 500 PDF pages and 1 million characters. Choose cloud files through your device’s file picker.</p>
+<p id="draftStatus" role="status">Up to 500 PDF pages or 1 million characters.</p>
 <label id="ocrChoice"><input type="checkbox" id="ocr">Read scanned PDF pages with English OCR · up to 15 per file</label>
 <button id="cancelImport" hidden>Cancel import</button>
 <div class="line"><input id="title" placeholder="Paper title (optional)" aria-label="Assignment title"><select id="lang" aria-label="Draft language"></select></div>
 <textarea id="s" dir="auto" aria-label="Submission text" placeholder="Or paste your paper here…"></textarea>
 <div class="row"><span id="stats"></span><button id="download">Save text ↓</button></div>
+<div class="direct"><button id="toSource">Add sources ↓</button><button data-review>Revise your draft →</button></div>
 <details id="liveBox"><summary>Live checks while you write</summary>
 <p>Checks run on this device after a pause. MiniLM compares meaning. The English writing model needs 400 characters and can misclassify human writing.</p>
 <label><input type="checkbox" id="quickSemantic">Compare meaning with sources · MiniLM</label>
 <p id="semanticNow" role="status"></p><button id="seeRelated">View passages and change model</button>
-<label><input type="checkbox" id="quickAI">Live AI writing signals · 126 MB model</label>
+<label><input type="checkbox" id="quickAI">Live AI writing signals · TMR, 126 MB</label>
 <p id="aiNow" role="status"></p><button id="seeSignal">Review analyzed passages</button> <button id="stopLive">Stop both</button></details>
 <details><summary>Writing and language tools</summary><div class="format" role="group" aria-label="Insert Markdown"><button id="bold">Bold</button> <button id="italic">Italic</button> <button id="heading">Heading</button> <button id="quote">Quote</button></div>
 <button id="detect">Suggest language</button></details>
 </section>
-<section id="reference"><div class="row"><h2><i>2</i> Your sources</h2>
+<section id="reference"><div class="row"><h2><i>2</i> Compare sources</h2>
 <label class="file" id="sourceDrop">＋ Add files<input id="rf" type="file" multiple accept=".pdf,.docx,.xlsx,.pptx,.odt,.txt,.md,.csv,.tex" aria-label="Add reference files"></label></div>
 <div id="researchBox">
 <strong>Find public sources</strong>
-<p>Review the keywords below. Search sends only these terms to public indexes via this site. Sources include academic indexes, Wikipedia and web search. When Europe PMC search is offline, we check its reference lists using PubMed IDs. Only returned titles and excerpts are compared.</p>
+<p>Only your keywords go to public search providers. Checks cover returned titles and excerpts.</p>
 <label for="keywords">Topic or keywords</label>
 <input id="keywords" maxlength="120" placeholder="e.g. artificial intelligence education">
 <div class="researchActions"><button id="suggestTerms">Suggest from paper</button><button id="autoResearch">Search &amp; compare</button></div>
@@ -80,8 +81,12 @@
 </section>
 </div>
 <aside class="rail">
-<section class="settings"><h2><i>3</i> Run your check</h2>
-<p>Count repeated phrases and review where they appear.</p>
+<section class="settings"><h2><i>3</i> Review your paper</h2>
+<div class="reviewSummary"><div><b id="paperSize">0</b><span>Words</span></div><div><b id="sourceSize">0</b><span>Sources</span></div></div>
+<button id="check">Check similarity &nbsp; →</button><button id="cancelCheck" hidden>Cancel check</button><p id="status" role="status"></p>
+<button data-review class="fullButton">Revise whole paper</button>
+<p id="readyNote" aria-live="polite"></p>
+<details id="matching"><summary>Matching settings</summary>
 <label>Minimum phrase<select id="length"><option value="3">3 words</option><option value="4">4 words</option><option value="5" selected>5 words</option><option value="8">8 words</option><option value="12">12 words</option><option value="20">20 words</option></select></label>
 <label><input id="quotes" type="checkbox"> Exclude quoted passages</label>
 <label><input type="checkbox" id="abstract"> Exclude abstract through first blank line or Introduction</label>
@@ -93,8 +98,8 @@
 <label><input type="checkbox" id="overlaps" checked> Show all overlapping source links</label>
 <button id="manuscript">Use research paper settings</button>
 <label class="localOnly"><input id="autoScan" type="checkbox"> Search private library</label>
-</details><button id="check">Check similarity &nbsp; →</button>
-<button id="cancelCheck" hidden>Cancel check</button><p id="status" role="status"></p>
+</details></details>
+<div class="shortcuts"><button data-tool="lab">Check AI writing signals ↗</button><button data-tool="discovery">Compare meaning ↗</button><button id="toModels">Browse models ↗</button></div>
 </section>
 <section class="legend"><h3>Reading your score</h3>
 <div class="scale" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></div>
@@ -115,7 +120,7 @@
 <div class="reviewLegend"><span id="uniqueCount"></span><span id="sharedCount"></span><span id="otherCount"></span></div>
 <p id="changes" role="status"></p>
 </div>
-<div class="row" id="actionStrip"><div class="row"><button id="reviseHit" class="primary">Revise passage</button><button id="showCoach">Citation check</button></div><button id="showGrade">Feedback &amp; grading</button></div>
+<div class="row" id="actionStrip"><div class="row"><button id="reviseHit" class="primary">Revise passage</button><button data-review>Review whole paper</button><button id="showCoach">Citation check</button></div><button id="showGrade">Feedback &amp; grading</button></div>
 <div class="results"><div><div class="row"><strong>Highlighted text</strong><div><button id="prevHit" aria-label="Previous match">↑</button> <span id="position">0 / 0</span> <button id="nextHit" aria-label="Next match">↓</button></div></div>
 <button id="skipHit" hidden>Exclude selected highlight</button>
 <div id="passages" dir="auto"></div></div><aside class="matches">
@@ -124,6 +129,18 @@
 <p>Each matching word counts once. Select a highlight to see its sources. Exclusions apply to this report until your next check. A match alone cannot establish plagiarism.</p></section>
 <div id="revise" class="desk">
 <div class="row"><h1>Revise your writing</h1><button id="undoEdit">Undo last revision</button></div>
+<section id="paperStudio">
+<div class="row"><h2>Whole-paper review</h2><span class="privacy" id="reviewCount"></span></div>
+<p>Check English prose sentence by sentence. Pick the edits you want to keep. Review meaning, names and citations before applying.</p>
+<div class="studioActions"><label>Revision method<select id="batchMethod"><option value="rules">Clearer phrasing · instant</option></select></label>
+<button class="primary" id="startReview">Find suggestions</button><button id="stopReview" hidden>Stop</button></div>
+<p id="methodNote">Runs offline. Skips marked quotations, numbered citations, formulas and reference sections it recognizes.</p>
+<progress hidden id="paperProgress" aria-label="Review progress"></progress>
+<p role="status" id="paperStatus"></p>
+<div id="suggestions"></div>
+<div class="row" id="batchBar" hidden><label><input type="checkbox" id="allChanges"> Select all suggestions</label><button id="applyBatch" class="primary" disabled>Apply selected edits</button></div>
+</section>
+<h2>Passage editor</h2>
 <p>Compare the passage with the original, explain the idea in your own words and credit its author.</p>
 <div class="deskGrid">
 <section><div class="row"><h2 id="revTitle">Passage</h2><div><button id="revPrev" aria-label="Previous passage">←</button> <button id="revNext" aria-label="Next passage">→</button></div></div>
@@ -195,10 +212,18 @@
 <p>Winnowing counts shared fingerprint hashes. Aho–Corasick counts overlapping 3–5 word phrases. Local and global alignment score equal words +2, mismatches and gaps −1. Compare similar lengths. Smaller transport distances mean closer word embeddings.</p>
 <p>Style shows words per sentence, distinct word fraction and characters per word. Style varies by language and genre. None of these measurements can establish who wrote a passage.</p></details>
 <details id="modelList"><summary>Model directory and dataset tools</summary>
-<p>Browser models load on demand. Private models run separately using Python. Classifiers require labeled data and training. Check each license and access requirement.</p>
+<p>Select a browser model to open its tool. Python models need a separate computer. Check license and access requirements before use.</p>
 <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/RESEARCH.md">Setup, JFLEG, SciFact, FEVER, S2ORC and arXiv ↗</a>
+<p><a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/PILOT.md">Browser models, test results and Windows setup ↗</a></p>
 <label>Filter by name, number or task<input type="search" id="modelFilter"></label>
-<div id="modelRows"></div></details>
+<div id="modelRows"></div>
+<div id="extraRun" hidden><h3>Text experiments</h3><label>Model<select id="extraID"></select></label>
+<label id="extraHint" for="extraInput">Short passage</label><textarea id="extraInput" maxlength="900"></textarea>
+<button id="extraAction">Run model</button> <button id="extraStop">Stop model</button><p id="extraResult" role="status"></p></div>
+<div id="privateRun" hidden><h3>Run a Python model</h3><p>First use downloads the selected weights. Check memory, disk space and model terms first.</p>
+<label>Model<select id="runnerID"></select></label><label>Input<textarea id="runnerInput" placeholder="Enter a short passage"></textarea></label>
+<label hidden id="runnerLang">Source language code<input id="runnerCode"></label>
+<button id="runPrivate">Run selected model</button><p id="runnerResult" role="status"></p></div></details>
 </section>
 <section id="coach"><h2>Draft coach</h2>
 <p>Check English grammar patterns and citation cues while you type. Review each suggestion in context.</p>
@@ -241,14 +266,16 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <pre id="history"></pre><pre id="playback" dir="auto"></pre>
 </section>
 <section id="lab"><h2>AI writing review</h2>
-<p>On the public site, TMR RoBERTa checks English passages in your browser. The first check downloads the model and runtime from this site. Use at least 400 characters. Longer papers may be sampled. For private deployments see the <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/SEARCH.md">model service guide</a>.</p>
+<p>Use at least 400 characters of English prose. Models run on your device and may sample longer papers. Use Wi-Fi for the first download.</p>
+<label id="writingPicker" hidden>Writing model<select id="writingChoice"><option value="ai">TMR RoBERTa · 126 MB</option></select></label>
+<p id="pilotText" hidden>These experimental classifiers learned from paired human and ChatGPT answers about computer science. They have not been validated on conference papers. <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/PILOT.md">See test results</a></p>
 <label><input type="checkbox" id="liveAI"> Update after I pause typing</label>
 <p>A stronger signal means the text more closely resembles AI examples in the model’s training. Human writing can score high. Never use a score alone for grading or misconduct decisions.</p>
 <select id="aiLang" aria-label="AI model language"></select>
 <label class="privateModel"><input type="checkbox" id="para"> English paraphrase model</label>
 <label class="privateModel"><input type="checkbox" id="pretrained"> Use optional English GPT-2 research baseline (downloads weights on first run). Unsuitable for modern authorship judgments.</label>
 <label class="privateModel"><input type="checkbox" id="useCustom"> Use a locally fine-tuned transformer with explicit class labels</label><button id="ai">Analyze writing</button> <button id="stopAi" hidden>Stop and free memory</button><p id="signal" role="status"></p><div id="writingMeter" hidden><div class="row"><strong>Mean writing signal</strong><strong id="writingValue"></strong></div><progress id="writingBar" max="1" value="0" aria-label="Mean writing signal"></progress><p>Each analyzed character counts once. Overlapping passage scores are averaged. The number does not tell you what percentage of the paper was written by AI.</p></div>
-<details><summary>Passage signals</summary><p>The browser model checks up to 29 passages of 800 characters. Adjacent passages may overlap. Unchecked passages have no score.</p><ol id="segments"></ol></details></section>
+<details><summary>Passage signals</summary><p>TMR samples up to 29 passages of 800 characters. The pilot models sample up to ten passages of 400 characters. Adjacent passages may overlap. Unchecked passages have no score.</p><ol id="segments"></ol></details></section>
 <section id="practice"><details><summary>Timed practice exam</summary>
 <p>Open the downloaded app offline. Start a timer on a private device. Your answers stay in this browser’s local storage until you clear them. The timer and tab changes are self-reported. This practice mode cannot lock the device.</p>
 <label>Minutes <input type="number" min="1" max="240" id="duration" value="30"></label>
@@ -261,5 +288,5 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <footer>OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
 <script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script><script src="research.js"></script>
-<script src="fingerprints.js"></script><script src="evidence.js"></script><script src="evidence-ui.js"></script><script src="models-ui.js"></script>
+<script src="fingerprints.js"></script><script src="evidence.js"></script><script src="evidence-ui.js"></script><script src="paper-review.js"></script><script src="models-ui.js"></script>
 </body></html>

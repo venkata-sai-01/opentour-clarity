@@ -57,3 +57,4 @@ assert.deepEqual(reviewMatches(original),both);
 console.log('Reversible exclusions and overlapping source counts passed');
 require('./research.js');
 require("./evidence.js");
+require('./whole_paper.js');

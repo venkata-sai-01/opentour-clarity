@@ -1,0 +1,18 @@
+{
+  "92": [
+    "Xenova/nli-deberta-v3-base",
+    "80a99030ce45a69a39ea2a6f50756d03859ff521"
+  ],
+  "93": [
+    "Xenova/electra-base-discriminator",
+    "7963634b67fb6e752f63e93103adde019e1198b6"
+  ],
+  "94": [
+    "onnx-community/modernbert-base-ONNX",
+    "bfb7a538de648ffdcea71015ed4ce46f43b60213"
+  ],
+  "95": [
+    "Xenova/xlm-roberta-base",
+    "84bead0eb70f8445a827edba1736f9182c49aab6"
+  ]
+}

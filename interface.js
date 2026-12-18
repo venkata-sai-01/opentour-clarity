@@ -114,7 +114,7 @@ function onDevice(data,box){
     machine.onmessage=({data})=>{
       if(!job)return;
       if(data.progress){
-        if(job.text===$('s').value)job.box.textContent=data.progress;
+        if(job.text===$('s').value||job.edit)job.box.textContent=data.progress;
         return;
       }
       if(data.error)job.reject(Error('Model unavailable · '+data.error));
@@ -127,7 +127,7 @@ function onDevice(data,box){
     };
   }
   for(const key of ['stopAi','stopSearch'])$(key).hidden=false;
-  return new Promise((resolve,reject)=>{job={resolve,reject,box,text:data.text};machine.postMessage(data);});
+  return new Promise((resolve,reject)=>{job={resolve,reject,box,text:data.text,edit:data.edit};machine.postMessage(data);});
 }
 if(deviceModels){
   document.body.classList.add('device');

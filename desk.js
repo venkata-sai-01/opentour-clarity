@@ -65,12 +65,12 @@
     if(id==='practice')$('practice').querySelector('details').open=true;
   }
   all('[data-tool]').forEach(b=>b.onclick=()=>tool(b.dataset.tool));
-  $('editFilters').onclick=()=>{show('workspace');$('length').focus();$('length').scrollIntoView({block:'center'})};
+  $('editFilters').onclick=()=>{show('workspace');$('matching').open=true;$('length').focus();$('length').scrollIntoView({block:'center'})};
   $('toAI').onclick=()=>tool('lab');
   $('showCoach').onclick=()=>tool('coach');
   $('showGrade').onclick=()=>tool('studio');
   $('fromDemo').onclick=()=>$('example').click();
-  $('reviseHit').onclick=()=>show('revise');
+  $('reviseHit').onclick=()=>{show('revise');$('newWords').scrollIntoView({block:'center'});};
   $('manu').onclick=()=>{$('manuscript').click();$('editFilters').click()};
   $('check').addEventListener('click',()=>log('Requested comparison'));
   function update(){
@@ -178,11 +178,21 @@
     paper.dispatchEvent(new InputEvent('input',{inputType:'format'}));
     $('snapshot').click();
     log('Updated draft');show('workspace');
+    if(!$('r').value.trim()&&!references.length&&!$('autoScan').checked){
+      show('downloads');return true;
+    }
     await $('check').onclick();
     if(!report)$('status').scrollIntoView({block:'center'});
     else if(previous)$('detail').textContent+=' Previous view '+previous+'.';
     return true;
   }
+  window.applyPaperReview=async(base,after)=>{
+    if(base!==paper.value||activeView!=='revise'||range?.base!==base||$('newWords').value!==range.part)
+      throw Error('Finish or discard any open passage edit and review the current paper again.');
+    if(!after.trim()||base===after)throw Error('Select at least one change.');
+    edits.push({time:now(),start:0,before:base,after});
+    if(!await replace(0,base.length,after))edits.pop();
+  };
   $('applyEdit').onclick=async()=>{
     if(range.base!==paper.value){loadPassage();$('editStatus').textContent='The paper changed. Review the current version.';return}
     const after=$('newWords').value;

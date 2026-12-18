@@ -8,7 +8,7 @@ from train_research import validate
 
 expected={str(i) for a,b in [(18,35),(45,55),(66,75),(92,95),(206,220),(228,235)] for i in range(a,b+1)}
 assert set(rm.MODELS)==expected and len(expected)==66
-assert {k for k,m in rm.MODELS.items() if m.get("browser")}==set("18 19 29 52 54 70 71 230".split())
+assert {k for k,m in rm.MODELS.items() if m.get("browser")}==set("18 19 22 27 28 29 33 45 52 53 54 70 71 75 92 93 94 95 210 219 230 232".split())
 for k,m in rm.MODELS.items():
     assert k=="66" or len(m["revision"])==40
     if "browser" in m:
@@ -48,3 +48,10 @@ with tempfile.TemporaryDirectory() as d:
     transform("arxiv",src,out,1)
     assert [r["url"] for r in json.loads(out.read_text())]==["https://arxiv.org/abs/1"]
 print("66 registry entries, dataset formats, training boundaries and routing passed")
+
+from weights import files_for
+from types import SimpleNamespace
+files=[SimpleNamespace(rfilename=f,size=100) for f in
+       ("model.safetensors","pytorch_model.bin","onnx/model.onnx","config.json","tf_model.h5")]
+assert files_for(files)==[("model.safetensors",100),("config.json",100)]
+assert sum(bool(m.get("weightMB")) for m in rm.MODELS.values())==43
