@@ -10,7 +10,25 @@
 <meta property="og:title" content="OpenTour Clarity · Free writing studio">
 <meta property="og:description" content="Compare passages, check citations and review drafts in your browser. No signup required.">
 <meta property="og:url" content="https://opentour-clarity.vercel.app/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://opentour-clarity.vercel.app/clarity.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="OpenTour Clarity sample report highlighting matching words from three sources">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://opentour-clarity.vercel.app/clarity.jpg">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebApplication",
+  "name":"OpenTour Clarity",
+  "url":"https://opentour-clarity.vercel.app/",
+  "applicationCategory":"EducationalApplication",
+  "operatingSystem":"Any",
+  "isAccessibleForFree":true,
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},
+  "description":"Compare your paper with sources you provide, review highlighted passages and download a revised copy."
+}
+</script>
 <meta name="description" content="Compare drafts and sources with multilingual highlighting, revision playback and transparent similarity reports.">
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="studio.css">
 </head>
@@ -23,7 +41,7 @@
 <h1>Review your paper</h1>
 <p>Compare sources, review suggested edits and save a revised copy.</p></div>
 <div class="demo"><label for="demoLang">Explore a sample</label>
-<select id="demoLang"><option value="en">English</option><option value="thousand">1,000 words · 25%</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+<select id="demoLang"><option value="en">English</option><option value="thousand">1,000 words · 25%</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option><option value="es">Español</option><option value="pt">Português</option></select>
 <button id="example">Try demo →</button></div></div>
 <div class="layout" id="workspace">
 <div class="editor">
@@ -283,8 +301,9 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <div id="attempt" hidden><strong id="remaining"></strong><textarea id="answer" aria-label="Exam answer" placeholder="Write your answer or code here"></textarea>
 <button id="finish">Finish and download answers</button></div><p id="examStatus" role="status"></p>
 </details></section>
-</div><div class="row actions"><div><button id="shareApp">Share app</button> <span id="shareLink" role="status"></span></div>
+</div><div class="row actions"><div><button id="shareApp">Share app</button> <button id="shareSample">Share sample</button> <span id="shareLink" role="status"></span></div>
 <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/CONTRIBUTING.md">Contribute on GitHub ↗</a></div>
+<div class="guides" aria-label="Getting started guides">Quick guides &nbsp; <a lang="en" href="https://opentour-clarity.vercel.app/guide-en.html">English</a> · <a lang="te" href="https://opentour-clarity.vercel.app/guide-te.html">తెలుగు</a> · <a lang="hi" href="https://opentour-clarity.vercel.app/guide-hi.html">हिन्दी</a> · <a lang="es" href="https://opentour-clarity.vercel.app/guide-es.html">Español</a> · <a lang="pt" href="https://opentour-clarity.vercel.app/guide-pt.html">Português</a></div>
 <footer>OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
 <script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script><script src="research.js"></script>

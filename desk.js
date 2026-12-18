@@ -290,4 +290,17 @@
   };
   $('auditOut').onclick=()=>json('session-activity',events);
   show(views.includes(location.hash.slice(1))?location.hash.slice(1):$('classroom')?'classes':'workspace',false);
+
+  // Share only built-in examples. A link must never replace an existing draft.
+  const demo=new URLSearchParams(location.search).get('demo');
+  if(['campus','en','hi','te','es','pt','thousand'].includes(demo)&&!$('classroom')&&!location.hash){
+    window.addEventListener('DOMContentLoaded',()=>{
+      if(paper.value||$('r').value||references.length||$('title').value)return;
+      const url=new URL(location.href);
+      url.searchParams.delete('demo');
+      history.replaceState(history.state,'',url.href);
+      $('demoLang').value=demo;
+      $('example').click();
+    },{once:true});
+  }
 })();

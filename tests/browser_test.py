@@ -76,6 +76,29 @@ def check(browser,teacher,student):
         p.set_default_timeout(3500)
         p.on('pageerror',lambda e: errors.append(str(e)))
         return p
+    demo=page(360)
+    origin=(s.ROOT/'index.html').as_uri()
+    demo.add_init_script("Object.defineProperty(navigator,'share',{value:args=>window.shared=args})")
+    for sample in ('campus','te','hi','es','pt'):
+        demo.goto(origin+'?demo='+sample)
+        demo.locator('#report').wait_for(state='visible')
+        assert demo.inner_text('#score').endswith('%')
+        assert demo.input_value('#lang')==('en' if sample=='campus' else sample)
+        assert 'demo=' not in demo.url
+        assert demo.evaluate('document.documentElement.scrollWidth')<=360
+        if sample=='campus':
+            assert demo.inner_text('#score')=='38.2%'
+        demo.click('#shareSample')
+        assert demo.evaluate('window.shared')==dict(title='OpenTour Clarity',
+            url='https://opentour-clarity.vercel.app/?demo='+sample)
+    demo.goto(origin+'?demo=unknown')
+    assert not demo.input_value('#s')
+    demo.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{
+      document.getElementById('s').value='Existing draft'
+    })""")
+    demo.goto(origin+'?demo=campus')
+    assert demo.input_value('#s')=='Existing draft'
+    demo.close()
     mobile=page(360)
     mobile.goto((s.ROOT/'index.html').as_uri())
     mobile.fill('#s','We make use of data in order to compare results.\nThe finding is cited [2].')

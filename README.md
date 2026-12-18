@@ -1,4 +1,12 @@
-![OpenTour Clarity — multilingual writing studio](docs/cover.svg)
+# OpenTour Clarity
+
+**Which words in your paper match a source?** Try a short sample, follow each highlight back to its source and decide what needs a citation. Free and open source. No account or file upload needed for the demo.
+
+**[Open the three-source demo](https://opentour-clarity.vercel.app/?demo=campus)** · [తెలుగు](https://opentour-clarity.vercel.app/?demo=te) · [हिन्दी](https://opentour-clarity.vercel.app/?demo=hi) · [Español](https://opentour-clarity.vercel.app/?demo=es) · [Português](https://opentour-clarity.vercel.app/?demo=pt)
+
+[![OpenTour Clarity sample report](clarity.jpg)](https://opentour-clarity.vercel.app/?demo=campus)
+
+[Share the demo with your study group](docs/LAUNCH.md) · [Help test another language](https://github.com/venkata-sai-01/opentour-clarity/issues)
 
 **[Whole-paper revision and writing classifiers](docs/PILOT.md)** · Select sentence edits, recheck your sources and download a clean copy. Includes a Windows launcher for larger models.
 
@@ -28,7 +36,7 @@
 
 The hosted editor processes uploaded documents on your device. Optional browser models download on first use. Classroom records and the private source database stay on a separate Python service.
 
-Compare a draft with texts you have permission to use. Start with **Run demo**, inspect the shared words and check whether the passage needs attribution. The editor also records manual snapshots and lets you replay revisions.
+Compare a draft with texts you have permission to use. Start with **Try demo**, inspect the shared words and check whether the passage needs attribution. The editor also records manual snapshots and lets you replay revisions.
 
 | Tool | What runs today | Scope |
 | --- | --- | --- |
@@ -44,7 +52,7 @@ Compare a draft with texts you have permission to use. Start with **Run demo**, 
 
 ### Review overlapping matches
 
-Choose **3 sources · EN** and **Run demo**. The Campus walk sample has 34 matched words out of 89 (38.2%). Eight words match two sources. Exclude Campus field notes to see the other source retain those eight words. Select any highlight and use **Exclude selected highlight** to ignore that exact part across all its sources. Use **Restore all** to start over. At least one source stays active.
+Choose **3 sources · EN** and **Try demo**. The Campus walk sample has 34 matched words out of 89 (38.2%). Eight words match two sources. Exclude Campus field notes to see the other source retain those eight words. Select any highlight and use **Exclude selected highlight** to ignore that exact part across all its sources. Use **Restore all** to start over. At least one source stays active.
 
 The phrase threshold applies before highlighting. A phrase can split into shorter highlights when the set of matching sources changes. Review exclusions update the matched count while keeping the eligible word count fixed. Vocabulary and pair metrics still compare complete eligible texts. A fresh check clears review exclusions. JSON exports include the draft, active source flags, removed highlight offsets and the original score.
 

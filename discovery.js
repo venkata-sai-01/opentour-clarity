@@ -97,12 +97,20 @@ else (()=>{
     $('viewMode').textContent=quick?'Full studio':'Quick check';
     $('viewMode').setAttribute('aria-pressed',String(quick));
   };
-  $('shareApp').onclick=async()=>{
-    const url='https://opentour-clarity.vercel.app/';
+  // Construct a public URL from an allowlist, never from the current paper or location.
+  const publicHome='https://opentour-clarity.vercel.app/';
+  async function share(url){
+    $('shareLink').textContent='';
     try{
       if(navigator.share)await navigator.share({title:'OpenTour Clarity',url});
-      else {await navigator.clipboard.writeText(url);$('shareApp').textContent='Link copied';}
+      else {await navigator.clipboard.writeText(url);$('shareLink').textContent='Link copied';}
     }catch(e){if(e.name!=='AbortError')$('shareLink').textContent=url;}
+  }
+  $('shareApp').onclick=()=>share(publicHome);
+  $('shareSample').onclick=()=>{
+    const choice=$('demoLang').value;
+    const sample=['campus','en','hi','te','es','pt','thousand'].includes(choice)?choice:'campus';
+    return share(publicHome+'?demo='+sample);
   };
   $('useCustom').onchange=()=>{
     if($('useCustom').checked)$('pretrained').checked=false;

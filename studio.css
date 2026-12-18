@@ -264,3 +264,7 @@ input,progress{accent-color:#007461}
  #modelRows p{display:grid;gap:3px}
 }
 }
+
+.guides {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 0;font-size:15px}
+.guides a {color:#106455;padding:6px 2px}
+@media print {.guides {display:none}}

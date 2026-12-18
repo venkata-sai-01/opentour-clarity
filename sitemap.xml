@@ -1,2 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://opentour-clarity.vercel.app/</loc></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://opentour-clarity.vercel.app/</loc></url>
+  <url><loc>https://opentour-clarity.vercel.app/guide-en.html</loc></url>
+  <url><loc>https://opentour-clarity.vercel.app/guide-te.html</loc></url>
+  <url><loc>https://opentour-clarity.vercel.app/guide-hi.html</loc></url>
+  <url><loc>https://opentour-clarity.vercel.app/guide-es.html</loc></url>
+  <url><loc>https://opentour-clarity.vercel.app/guide-pt.html</loc></url>
+</urlset>

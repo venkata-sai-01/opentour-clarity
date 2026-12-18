@@ -280,6 +280,12 @@ $('example').onclick = () => {
   if(demo==='te'){
     $('r').value='పట్టణాల్లో చెట్లు నీడను అందించి వీధులను చల్లగా ఉంచుతాయి.';
     $('s').value='పట్టణాల్లో చెట్లు నీడను అందించి వీధులను చల్లగా ఉంచుతాయి. మా బృందం మధ్యాహ్నం ఉష్ణోగ్రతలను కొలిచింది.';
+  }else if(demo==='es'){
+    $('r').value='Los árboles dan sombra y refrescan las calles de la ciudad.';
+    $('s').value='Los árboles dan sombra y refrescan las calles de la ciudad. Nuestro equipo midió la temperatura al mediodía.';
+  }else if(demo==='pt'){
+    $('r').value='As árvores fazem sombra e refrescam as ruas da cidade.';
+    $('s').value='As árvores fazem sombra e refrescam as ruas da cidade. Nossa equipe mediu a temperatura ao meio-dia.';
   }else if(demo==='hi'){
     $('r').value='शहरों में पेड़ छाया देकर सड़कों को ठंडा रखते हैं।';
     $('s').value='शहरों में पेड़ छाया देकर सड़कों को ठंडा रखते हैं। हमारी टीम ने दोपहर में तापमान मापा।';
