@@ -55,6 +55,8 @@ def imports(p):
         expect(p.locator('#score')).to_have_text('100.0%',timeout=20000)
         navigate(p,'workspace')
         p.fill('#s','We restored the urban tree canopy. '+'abc '*700)
+        p.click('#matching > summary')
+        assert p.is_visible('#small')
         p.check('#small')
         p.click('#check')
         expect(p.locator('#score')).to_have_text('0.0%')
@@ -76,6 +78,18 @@ def check(browser,teacher,student):
         return p
     mobile=page(360)
     mobile.goto((s.ROOT/'index.html').as_uri())
+    mobile.fill('#s','We make use of data in order to compare results.\nThe finding is cited [2].')
+    mobile.click('.direct [data-review]')
+    mobile.click('#startReview')
+    mobile.check('#allChanges')
+    mobile.click('#applyBatch')
+    mobile.wait_for_selector('#downloads')
+    assert mobile.input_value('#s')=='We use data to compare results.\nThe finding is cited [2].'
+    navigate(mobile,'revise')
+    mobile.click('#undoEdit')
+    assert mobile.input_value('#s').startswith('We make use of data')
+    navigate(mobile,'workspace')
+    mobile.once('dialog',lambda d:d.accept())
     mobile.click('#example')
     assert mobile.inner_text('#score')=='53.3%'
     assert mobile.evaluate('document.documentElement.scrollWidth')<=360
