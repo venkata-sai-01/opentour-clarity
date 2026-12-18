@@ -17,3 +17,4 @@ copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-L
 const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g),m=>m[1]);
 for(const file of [...scripts,'index.html','robots.txt','sitemap.xml','style.css','studio.css','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
+copyFileSync('examples/sample_report.html','dist/public/sample_report.html');

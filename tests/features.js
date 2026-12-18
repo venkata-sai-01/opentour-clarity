@@ -36,3 +36,22 @@ const six='one two three four five six';
 assert.equal(compare(six+' word'.repeat(594),[six],5,false,'en',false,{small:true}).matched,6);
 assert.equal(compare(six+' word'.repeat(595),[six],5,false,'en',false,{small:true}).matched,0);
 console.log('Color thresholds and exact 1% boundary passed');
+
+const {reviewMatches}=require('../checker');
+const original=compare('one two three four five six seven',
+  ['one two three four', 'three four five six'],3);
+assert.deepEqual(original.spanWords,[2,2,2]);
+const both=reviewMatches(original);
+assert.equal(both.matched,6);
+assert.equal(both.shared,2);
+const secondOnly=reviewMatches(original,new Set([0]));
+assert.equal(secondOnly.matched,4);
+assert.equal(secondOnly.shared,0);
+assert.deepEqual(secondOnly.originalIds,[1,2]);
+assert.deepEqual(secondOnly.sources.map(x=>x.matched),[0,4]);
+const split=reviewMatches(original,new Set(),new Set([1]));
+assert.deepEqual(split.excludedHighlights,[original.spans[1]]);
+assert.deepEqual(split.sources.map(x=>x.matched),[2,2]);
+assert.equal(split.matched,4);
+assert.deepEqual(reviewMatches(original),both);
+console.log('Reversible exclusions and overlapping source counts passed');

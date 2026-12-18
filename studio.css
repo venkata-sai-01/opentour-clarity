@@ -61,3 +61,23 @@ source-metric details{max-height:200px;white-space:pre-wrap;overflow:auto}
  .matches{padding:0;border:0}#score{print-color-adjust:exact}#position{display:none}
 }
 .device .privateModel{display:none}
+
+/* Review controls use the same denominator as the main score. */
+#reviewBar{padding:16px 18px;border:1px solid var(--line);background:#f8faff;border-radius:14px;margin-bottom:22px}
+#breakdown{display:flex;height:9px;border-radius:8px;background:#d7dfef;overflow:hidden;margin:10px 0}
+#breakdown span:first-child,#uniqueCount:before{background:#edb83e}
+#breakdown span+span,#sharedCount:before{background:#139982}
+.reviewLegend{display:flex;flex-wrap:wrap;gap:5px 20px;font-size:13px;color:#354361;font-weight:550}
+.reviewLegend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:#d7dfef}
+#changes:empty{display:none}
+#passages mark.sharedMatch{background:#baf1e4}
+#passages mark.current{background:#ffe89b;outline:2px solid #6043ce;border:0;outline-offset:1px}
+#passages mark.sharedMatch.current{background:#baf1e4}
+#skipHit{font-size:13px}
+#sources strong{display:block}
+#sources button{margin-right:10px}
+#sources .mutedSource{background:#f2f5fa;color:#506078}
+@media print{#reviewBar,#breakdown,.reviewLegend{print-color-adjust:exact}#passages mark.current{outline:none}}
+#report:has(#reviewBar:not([hidden])) #bar{display:none}
+#reportTitle{overflow-wrap:anywhere}
+#changes{margin-bottom:0}

@@ -23,7 +23,7 @@
 <h1>Check your similarity</h1>
 <p>Upload your paper, add sources and review the passages they share.</p></div>
 <div class="demo"><label for="demoLang">Try a sample</label>
-<select id="demoLang"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
+<select id="demoLang"><option value="en">English</option><option value="campus">3 sources · EN</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select>
 <button id="example">Run demo →</button></div></div>
 <div class="layout" id="workspace">
 <div class="editor">
@@ -84,11 +84,18 @@
 <div class="reportTop"><div id="score">—</div><div class="meter"><h3 id="reportTitle"></h3>
 <progress id="bar" max="100" value="0" aria-label="Percentage of matching words"></progress>
 <p id="detail" aria-live="polite">Add your draft and sources to generate a report.</p></div></div>
+<div id="reviewBar" hidden>
+<div class="row"><strong id="coverage"></strong><button id="restoreReview">Restore all</button></div>
+<div id="breakdown" aria-hidden="true"><span></span><span></span></div>
+<div class="reviewLegend"><span id="uniqueCount"></span><span id="sharedCount"></span><span id="otherCount"></span></div>
+<p id="changes" role="status"></p>
+</div>
 <div class="results"><div><div class="row"><strong>Highlighted text</strong><div><button id="prevHit" aria-label="Previous match">↑</button> <span id="position">0 / 0</span> <button id="nextHit" aria-label="Next match">↓</button></div></div>
+<button id="skipHit" hidden>Exclude selected highlight</button>
 <div id="passages" dir="auto"></div></div><aside class="matches">
 <div role="group" aria-label="Report view"><button id="showSources" aria-pressed="true">Sources</button> <button id="showMatches" aria-pressed="false">Match categories</button></div>
 <ol id="categories" hidden></ol><div id="sources"></div></aside></div>
-<p>Each matching word counts once. Select a highlight to see its sources. A match alone cannot establish plagiarism.</p></section>
+<p>Each matching word counts once. Select a highlight to see its sources. Exclusions apply to this report until your next check. A match alone cannot establish plagiarism.</p></section>
 <div id="extras"><div class="row"><h2>Writing tools</h2><button id="viewMode" aria-pressed="false">Quick check</button></div>
 <div class="tools"><button data-panel="discovery" aria-pressed="true">Paraphrase review</button><button data-panel="coach">Draft coach</button><button data-panel="lab">AI writing</button><button data-panel="studio">Grading</button><button data-panel="historyPanel">History</button><button data-panel="practice">Practice exam</button></div>
 <section id="discovery"><h2>Review possible paraphrases</h2>

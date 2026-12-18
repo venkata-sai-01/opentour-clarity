@@ -28,6 +28,16 @@ Compare a draft with texts you have permission to use. Start with **Run demo**, 
 | Integrity review | PDF/DOCX flags, visible metadata, OCR import and style changes | Compare two samples privately, no cheating verdict |
 | Classroom pilot | Receipts, extensions, anonymous multi-grader release, class matching, CSV and ZIP exports | Python service, separate from the static demo |
 
+### Review overlapping matches
+
+Choose **3 sources · EN** and **Run demo**. The Campus walk sample has 34 matched words out of 89 (38.2%). Eight words match two sources. Exclude Campus field notes to see the other source retain those eight words. Select any highlight and use **Exclude selected highlight** to ignore that exact part across all its sources. Use **Restore all** to start over. At least one source stays active.
+
+The phrase threshold applies before highlighting. A phrase can split into shorter highlights when the set of matching sources changes. Review exclusions update the matched count while keeping the eligible word count fixed. Vocabulary and pair metrics still compare complete eligible texts. A fresh check clears review exclusions. JSON exports include the draft, active source flags, removed highlight offsets and the original score.
+
+[Standalone sample report](https://opentour-clarity.vercel.app/sample_report.html) · [Offline Python tool](tools/similarity_lab.py)
+
+Run `python tools/similarity_lab.py` for a local example. Install `pypdf` and `python-docx` for file imports. The standalone version uses English-oriented tokenization and a fixed all-word denominator. The web studio uses language-aware segmentation and omits filtered words from its denominator.
+
 ### Pick a starting point
 
 - **Student** — open index.html or [build the side panel](docs/COACH.md) for use beside Google Docs or Word Online.

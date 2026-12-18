@@ -37,7 +37,7 @@ function overlap(a,b) {
 
 function compare(text, refs, n=5, excludeQuotes=false, language='en', bibliography=false, filters={}) {
   if (!Number.isInteger(n) || n < 1) throw RangeError('Invalid phrase length');
-  const list = tokens(text,language), covered = new Set(), spans = [], attribution = [];
+  const list = tokens(text,language), covered = new Set(), spans = [], attribution = [], spanWords = [];
   if (excludeQuotes) {
     let i = 0;
     for (const m of text.matchAll(/"[^"]*"|“[^”]*”|«[^»]*»|「[^」]*」|『[^』]*』/gu)) {
@@ -94,14 +94,42 @@ function compare(text, refs, n=5, excludeQuotes=false, language='en', bibliograp
   });
   for (let i=0; i<list.length; i++) {
     if (!covered.has(i)) continue;
-    const start = list[i].start;
+    const start = list[i].start, first=i;
     while (covered.has(i+1) && origin[i].join()===origin[i+1].join()) i++;
     attribution.push(origin[i]);
+    spanWords.push(i-first+1);
     spans.push([start,list[i].end]);
   }
   return {score:100*covered.size/(total||1), total, minimum, ignored, matched:covered.size,
-    excluded:list.length-total, spans, attribution, bibliography, sources, language, n, excludeQuotes};
+    excluded:list.length-total, spans, spanWords, attribution, bibliography, sources, language, n, excludeQuotes};
 }
+// The original spans partition all matching words by their source set.
+// Keep the original offsets stable for undo, navigation and JSON exports.
+function reviewMatches(base, offSources=new Set(), offSpans=new Set()) {
+  const sources=base.sources.map((source,id)=>({
+    ...source, included:!offSources.has(id), matched:0, exact:0
+  }));
+  const spans=[], attribution=[], spanWords=[], originalIds=[];
+  let matched=0, shared=0;
+  for(let i=0;i<base.spans.length;i++){
+    if(offSpans.has(i))continue;
+    const ids=base.attribution[i].filter(id=>sources[id].included);
+    if(!ids.length)continue;
+    const count=base.spanWords[i];
+    matched+=count;
+    if(ids.length>1)shared+=count;
+    for(const id of ids)sources[id].matched+=count;
+    spans.push(base.spans[i]);
+    originalIds.push(i);
+    attribution.push(ids);
+    spanWords.push(count);
+  }
+  for(const source of sources)source.exact=100*source.matched/(base.total||1);
+  return {...base, sources, spans, attribution, spanWords, originalIds, shared, matched,
+    score:100*matched/(base.total||1), initialScore:base.score,
+    excludedHighlights:[...offSpans].map(i=>base.spans[i])};
+}
+
 function scoreBand(score){
   if(score===0)return 'blue';
   if(score<25)return 'green';
@@ -109,4 +137,4 @@ function scoreBand(score){
   if(score<75)return 'orange';
   return 'red';
 }
-if (typeof module !== 'undefined') module.exports = { compare, tokens, scoreBand };
+if (typeof module !== 'undefined') module.exports = { compare, tokens, scoreBand, reviewMatches };

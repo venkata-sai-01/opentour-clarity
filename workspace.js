@@ -81,7 +81,7 @@ const Workspace=(()=>{
     if(pasted)alerts.push('Pasted text');
     return ['Observed '+Math.round(active/1000)+'s',changed+' edits',pasted+' pastes',
       'Grammar hints on','Citations '+$('citationStyle').value,'Coach '+$('skill').value,
-      report?percent(report.score)+' similarity, '+report.sources.length+' sources, '+report.n+' word phrases, '+report.excluded+' excluded, '+report.language:'No report',
+      report?percent(report.score)+' similarity, '+report.sources.filter(x=>x.included).length+' included sources, '+report.n+' word phrases, '+report.excluded+' excluded, '+report.language:'No report',
       alerts.length?'Flags: '+alerts.join(', ').slice(0,1300):''].filter(Boolean).join(' · ');
   }
   return {summary,imported(flags,meta){fileFlags=flags;metadata=meta;update();}};

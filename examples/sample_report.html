@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Similarity Lab · Local review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f1;color:#193337;font:16px/1.5 system-ui,sans-serif}
+header,main,footer{max-width:1080px;margin:auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px;letter-spacing:-.7px}button{background:#154f49;color:white;padding:10px 16px;border:0;border-radius:8px;cursor:pointer}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;padding-top:0}
+article,aside{background:white;border:1px solid #d7e1db;border-radius:16px;padding:26px;overflow-wrap:anywhere}
+aside{align-self:start}h1{font-size:24px;line-height:1.2;margin:8px 0 24px}h2,small{font:700 12px system-ui;letter-spacing:1.2px;text-transform:uppercase;color:#456660}
+#body{white-space:pre-wrap;font:18px/1.85 Georgia,serif}mark{background:#ffe7a0;color:inherit}mark.shared{background:#b1e7de}
+#score{font:bold 52px system-ui;color:#10584e;letter-spacing:-2px}#counts,footer,p{font-size:14px;color:#48605e}
+hr{border:0;border-top:1px solid #dde6e2;margin:20px 0}label{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:14px;cursor:pointer}
+input{accent-color:#10584e;width:17px;height:17px;flex:none}select{margin-left:auto;font:inherit;padding:4px}
+label b{margin-left:auto;white-space:nowrap}footer{padding-top:0}#legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;font-size:13px}
+#legend mark{padding:2px 8px;border-radius:5px}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{grid-row:1}main,header,footer{padding:14px}article,aside{padding:18px}}
+@media print{button{display:none}main{display:block}aside{margin-top:16px}mark{print-color-adjust:exact}body{background:white}}
+</style>
+<header><b>Similarity Lab</b><button onclick="window.print()">Print / Save PDF</button></header>
+<main><article><small>Submission</small><h1>Campus walk · Sample report</h1>
+<div id="legend"><mark>One source</mark><mark class="shared">Multiple sources</mark></div>
+<div id="body"></div></article>
+<aside><small>Text overlap</small><div id="score" aria-live="polite"></div><div id="counts"></div>
+<hr><h2>Filters</h2>
+<label>Minimum words<select id="minimum"><option>4</option><option>6</option><option selected>8</option><option>10</option><option>12</option><option>16</option></select></label>
+<label><input type="checkbox" id="quotes">Exclude quotations</label>
+<label><input type="checkbox" id="refs">Exclude reference list</label>
+<hr><h2>Sources · matched words</h2><div id="sources"></div>
+<p>Toggle a source to see its effect. A word shared by several sources counts once toward the overall score.</p></aside></main>
+<footer>Only the listed references were compared. Highlights show exact word sequences after ignoring case and punctuation. Quote and reference filters are approximate. Review attribution before drawing conclusions.</footer>
+<script>
+const data={"words": [["", "A", 0], [" ", "cooler", 0], [" ", "walk", 0], [" ", "across", 0], [" ", "campus", 0], ["\n\n", "I", 0], [" ", "mapped", 0], [" ", "the", 0], [" ", "route", 0], [" ", "from", 0], [" ", "the", 0], [" ", "library", 0], [" ", "to", 0], [" ", "the", 0], [" ", "bus", 0], [" ", "stop", 0], [" ", "at", 0], [" ", "noon", 0], [". ", "The", 0], [" ", "shaded", 0], [" ", "stretch", 0], [" ", "felt", 0], [" ", "cooler", 0], [", ", "even", 0], [" ", "near", 0], [" ", "the", 0], [" ", "busy", 0], [" ", "gate", 0], [".\n\n", "Trees", 0], [" ", "reduce", 0], [" ", "surface", 0], [" ", "temperatures", 0], [" ", "by", 0], [" ", "blocking", 0], [" ", "direct", 0], [" ", "sunlight", 0], [" ", "from", 0], [" ", "reaching", 0], [" ", "the", 0], [" ", "pavement", 0], [". ", "I", 0], [" ", "found", 0], [" ", "the", 0], [" ", "biggest", 0], [" ", "difference", 0], [" ", "beside", 0], [" ", "the", 0], [" ", "library", 0], [". ", "Our", 0], [" ", "field", 0], [" ", "notes", 0], [" ", "add", 0], [" ", "that", 0], [" \u201c", "a", 1], [" ", "shaded", 1], [" ", "bench", 1], [" ", "can", 1], [" ", "make", 1], [" ", "the", 1], [" ", "wait", 1], [" ", "more", 1], [" ", "comfortable", 1], [" ", "for", 1], [" ", "commuters", 1], [".\u201d\n\n", "Next", 0], [" ", "week", 0], [" ", "I", 0], [" ", "will", 0], [" ", "repeat", 0], [" ", "the", 0], [" ", "walk", 0], [" ", "after", 0], [" ", "sunset", 0], [" ", "to", 0], [" ", "compare", 0], [" ", "the", 0], [" ", "two", 0], [" ", "routes", 0], [".\n\n", "References", 2], ["\n", "Campus", 2], [" ", "field", 2], [" ", "notes", 2], [" ", "on", 2], [" ", "shade", 2], [" ", "and", 2], [" ", "pedestrian", 2], [" ", "comfort", 2], [" ", "in", 2], [" ", "summer", 2]], "tail": ".", "sources": [["Campus field notes", [[28, 40], [79, 89]]], ["Commute diary", [[52, 64]]], ["Lecture notes", [[32, 40]]]]}, el=id=>document.getElementById(id);
+const choices=data.sources.map(([name])=>{
+ const label=document.createElement('label'), box=document.createElement('input'), count=document.createElement('b');
+ box.type='checkbox';box.checked=true;label.append(box,document.createTextNode(name),count);
+ el('sources').append(label);return {box,count};
+});
+function render(){
+ const mask=(el('quotes').checked?1:0)|(el('refs').checked?2:0), min=Number(el('minimum').value);
+ const hits=data.words.map(()=>[]);
+ data.sources.forEach(([,spans],id)=>{
+   const seen=new Set();
+   for(const [a,b] of spans){
+     let start=a;
+     for(let i=a;i<=b;i++){
+       if(i===b || (data.words[i][2]&mask)){
+         if(i-start>=min)for(let k=start;k<i;k++)seen.add(k);
+         start=i+1;
+       }
+     }
+   }
+   const {box,count}=choices[id];count.textContent=box.checked?seen.size:'Off';
+   if(box.checked)for(const k of seen)hits[k].push(id);
+ });
+ const total=hits.filter(x=>x.length).length;
+ el('score').textContent=choices.some(c=>c.box.checked)?(100*total/hits.length).toFixed(1)+'%':'—';
+ el('counts').textContent=choices.some(c=>c.box.checked)?total+' of '+hits.length+' words matched':'Select a source to compare.';
+ const result=document.createDocumentFragment();
+ let last=null,prev='';
+ data.words.forEach(([gap,text],i)=>{
+   const key=hits[i].join(',');
+   if(!last || key!==prev){
+     result.append(gap); last=document.createElement(key?'mark':'span');
+     if(key){last.title=hits[i].map(id=>data.sources[id][0]).join(' · ');if(hits[i].length>1)last.className='shared';}
+     result.append(last);prev=key;gap='';
+   }
+   last.append(gap+text);
+ });
+ result.append(data.tail);el('body').replaceChildren(result);
+}
+document.addEventListener('change',render);render();
+</script></html>

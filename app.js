@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let report, references = [];
+let report, reviewState, references = [];
 const names = new Intl.DisplayNames(['en'],{type:'language'});
 function populate(id,codes) {
   for (const code of [...codes].sort((a,b)=>names.of(a).localeCompare(names.of(b)))) {
@@ -15,7 +15,8 @@ function reset(message='Run a new comparison to update your report.') {
   if(running)cancelComparison();
   $('position').textContent='0 / 0';
   $('score').className='';$('bar').className='';
-  report = null;
+  report = reviewState = null;
+  $('reviewBar').hidden=$('skipHit').hidden=true;
   $('reportTitle').textContent = $('status').textContent = $('signal').textContent = '';
   $('detail').textContent = message;
   $('score').textContent = '—';
@@ -134,6 +135,36 @@ $('check').onclick = async () => {
   $('status').textContent=result.sources.length===1?'1 source checked.':result.sources.length+' sources checked.';
   if(result.spans.length>4000){$('status').textContent='Over 4,000 separate highlights. Increase the minimum phrase length or split the paper.';return;}
   if (result.total<n) { $('status').textContent='Use at least '+n+' eligible words in your draft.'; return; }
+  reviewState={base:result,entries,s,originalLang,english,offSources:new Set(),offSpans:new Set()};
+  renderReview();
+  $('report').focus?.({preventScroll:true});
+  $('score').scrollIntoView({block:'center'});
+};
+
+function renderReview(selected=0,focusSource=null){
+  const {base,entries,s,originalLang,english,offSources,offSpans}=reviewState;
+  const result=reviewMatches(base,offSources,offSpans);
+  const active=entries.length-offSources.size;
+  $('sources').replaceChildren();
+  $('passages').replaceChildren();
+  $('categories').replaceChildren();
+  $('showSources').click();
+  $('position').textContent='0 / 0';
+  $('reviewBar').hidden=false;
+  $('skipHit').hidden=!result.spans.length;
+  $('coverage').textContent=active+' of '+entries.length+' sources included';
+  const unique=result.matched-result.shared;
+  const bars=$('breakdown').children;
+  if(bars.length){
+    bars[0].style.width=(100*unique/result.total)+'%';
+    bars[1].style.width=(100*result.shared/result.total)+'%';
+  }
+  $('uniqueCount').textContent=unique+' words · one source';
+  $('sharedCount').textContent=result.shared+' words · multiple sources';
+  $('otherCount').textContent=(result.total-result.matched)+' words · unmatched';
+  $('restoreReview').disabled=!(offSpans.size||offSources.size);
+  $('changes').textContent=$('restoreReview').disabled?'':
+    'Before review '+percent(base.score)+' · '+offSources.size+' sources and '+offSpans.size+' highlights excluded.';
   $('reportTitle').textContent=[$('title').value,english?'English translation':''].filter(Boolean).join(' · ');
   $('score').className=$('bar').className=scoreBand(result.score);
   $('score').textContent=result.score>0&&result.score<0.1?'<0.1%':percent(result.score);
@@ -143,7 +174,25 @@ $('check').onclick = async () => {
     item.name=entries[i].name;
     const row=document.createElement('source-metric');
     row.id='source-'+i;row.tabIndex=-1;
-    row.show((i+1)+'. '+item.name,item);
+    if(item.included)row.show((i+1)+'. '+item.name,item);
+    else {
+      row.className='mutedSource';
+      const heading=document.createElement('strong');
+      heading.textContent=(i+1)+'. '+item.name+' · Excluded';
+      row.append(heading);
+    }
+    const toggle=document.createElement('button');
+    toggle.id='toggleSource-'+i;
+    toggle.textContent=item.included?'Exclude source':'Restore source';
+    toggle.disabled=item.included&&active===1;
+    toggle.setAttribute?.('aria-label',toggle.textContent+' '+(i+1));
+    if(toggle.disabled)toggle.title='Keep at least one source selected.';
+    toggle.onclick=()=>{
+      if(item.included)offSources.add(i);
+      else offSources.delete(i);
+      renderReview(0,i);
+    };
+    row.append(toggle);
     if (/^https?:\/\//i.test(entries[i].url||'')) {
       const link=document.createElement('a');
       link.href=item.url=entries[i].url;
@@ -163,6 +212,7 @@ $('check').onclick = async () => {
     const mark = document.createElement('mark');
     mark.textContent = s.slice(start,end);
     mark.id='match-'+k;mark.tabIndex=0;
+    if(result.attribution[k].length>1)mark.className='sharedMatch';
     mark.onclick=()=>{jumpTo(k,false);if(typeof matchMedia==='function'&&matchMedia('(max-width:800px)').matches)$('source-'+result.attribution[k][0]).focus();};
     mark.onkeydown=e=>{if(e.key==='Enter')mark.onclick();};
     $('passages').append(s.slice(pos,start),mark);
@@ -182,9 +232,19 @@ $('check').onclick = async () => {
   $('passages').append(s.slice(pos));
   report = {...result,excludeAbstract:!!$('abstract').checked,hasTemplate:!!$('template').value.trim(),originalLang,translatedToEnglish:english,submission:s};
   $('save').disabled = false;
-  if(result.spans.length)jumpTo(0,false);
-  $('report').focus?.({preventScroll:true});
-  $('score').scrollIntoView({block:'center'});
+  if(result.spans.length)jumpTo(Math.min(selected,result.spans.length-1),false);
+  if(focusSource!==null)$('toggleSource-'+focusSource)?.focus?.();
+}
+$('skipHit').onclick=()=>{
+  if(!report?.spans.length)return;
+  reviewState.offSpans.add(report.originalIds[hit]);
+  renderReview(hit);
+};
+$('restoreReview').onclick=()=>{
+  if(!reviewState)return;
+  reviewState.offSources.clear();
+  reviewState.offSpans.clear();
+  renderReview();
 };
 $('save').onclick = () => {
   if (!report) return;
@@ -213,14 +273,37 @@ $('example').onclick = () => {
     $('r').value='शहरों में पेड़ छाया देकर सड़कों को ठंडा रखते हैं।';
     $('s').value='शहरों में पेड़ छाया देकर सड़कों को ठंडा रखते हैं। हमारी टीम ने दोपहर में तापमान मापा।';
   }
-  $('lang').value=demo;
-  $('length').value='5';
+  const campus=demo==='campus';
+  $('lang').value=campus?'en':demo;
+  $('length').value=campus?'8':'5';
+  $('abstract').checked=$('bib').checked=$('quotes').checked=false;
+  $('overlaps').checked=true;
   $('small').checked=$('autoScan').checked=false;
   $('title').value='Urban shade';$('template').value='';
   $('mode').value='same';
   $('mode').onchange();
   $('rf').value=$('sf').value=$('fileList').textContent='';
   references=[];
+  if(campus){
+    $('title').value='Campus walk';
+    $('s').value="A cooler walk across campus\n\nI mapped the route from the library to the bus stop at noon. The shaded stretch felt cooler, even near the busy gate.\n\nTrees reduce surface temperatures by blocking direct sunlight from reaching the pavement. I found the biggest difference beside the library. Our field notes add that “a shaded bench can make the wait more comfortable for commuters.”\n\nNext week I will repeat the walk after sunset to compare the two routes.\n\nReferences\nCampus field notes on shade and pedestrian comfort in summer.";
+    $('r').value='';
+    references=[
+      {
+            "name": "Campus field notes",
+            "text": "Trees reduce surface temperatures by blocking direct sunlight from reaching the pavement. Measure at noon. Campus field notes on shade and pedestrian comfort in summer."
+      },
+      {
+            "name": "Commute diary",
+            "text": "I noticed that a shaded bench can make the wait more comfortable for commuters."
+      },
+      {
+            "name": "Lecture notes",
+            "text": "By blocking direct sunlight from reaching the pavement, trees help keep streets cool."
+      }
+];
+    $('fileList').textContent=references.map(x=>x.name).join(' · ');
+  }
   $('s').dispatchEvent(new Event('input'));
   $('check').click();
 };
