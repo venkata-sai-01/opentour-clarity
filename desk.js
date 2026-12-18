@@ -19,7 +19,10 @@
     for(const id of views)$(id).hidden=id!==view;
     document.querySelector('.intro').hidden=view!=='workspace';
     $('contextBar').hidden=view==='workspace';
-    if($('classroom'))$('classroom').hidden=view!=='classes';
+    if($('classroom')){
+      $('classes').hidden=true; // The authenticated classroom replaces the practice copy.
+      $('classroom').hidden=view!=='classes';
+    }
     all('[data-view]').forEach(a=>a.dataset.view===view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
     if(historyEntry&&location.hash!=='#'+view)history.pushState(null,'','#'+view);
     update();
@@ -275,5 +278,5 @@
     $('peerStatus').textContent='Feedback file prepared. The draft is not included.';
   };
   $('auditOut').onclick=()=>json('session-activity',events);
-  show($('classroom')?'classes':location.hash.slice(1),false);
+  show(views.includes(location.hash.slice(1))?location.hash.slice(1):$('classroom')?'classes':'workspace',false);
 })();

@@ -265,6 +265,7 @@
       el('summary','Read checkpoint',details);el('pre',p.body,details);
       button('Open in editor',()=>{
         if($('s').value&&!confirm('Replace the text in the editor?'))return;
+        window.showDesk('workspace');
         $('s').value=p.body;$('s').dispatchEvent(new Event('input'));$('s').focus();
       },box);
       if(room.teacher&&p.stage==='final'&&!room.policy.released){

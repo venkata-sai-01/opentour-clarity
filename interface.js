@@ -1,5 +1,6 @@
 function openTool(id,scroll=false){
   if(!document.querySelectorAll)return;
+  if(scroll&&$('extras').hidden)window.showDesk?.('extras');
   if(document.body.classList.contains('quick'))$('viewMode').click();
   for(const btn of document.querySelectorAll('[data-panel]')){
     const on=btn.dataset.panel===id;

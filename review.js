@@ -166,7 +166,7 @@ const ClarityReview=(()=>{
       if(++count>30)break;
       const link=node('button','');
       link.append(node('mark',m[0]),' · '+(m.index+1));
-      link.onclick=()=>{input.focus();input.setSelectionRange(m.index,m.index+m[0].length);};
+      link.onclick=()=>{window.showDesk?.('workspace');input.focus();input.setSelectionRange(m.index,m.index+m[0].length);};
       $('issues').append(link);
     }
     $('advice').replaceChildren(...list.map(t=>node('li',t)));

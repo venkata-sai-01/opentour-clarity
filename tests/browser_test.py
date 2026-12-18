@@ -7,6 +7,14 @@ from playwright.sync_api import sync_playwright
 import uvicorn
 
 
+def navigate(p, view):
+    tab=p.locator(f'nav [data-view="{view}"]')
+    tab.click()
+    assert tab.get_attribute('aria-current')=='page'
+    panel='#classroom' if view=='classes' and p.locator('#classroom').count() else '#'+view
+    p.locator(panel).wait_for(state='visible')
+
+
 def imports(p):
     from reportlab.pdfgen import canvas
     from docx import Document
@@ -29,6 +37,7 @@ def imports(p):
         with ZipFile(word,'a',compression=ZIP_STORED) as z:
             z.writestr('word/media/test-padding.bin',bytes(45*1024*1024))
         p.goto(s.ORIGIN)
+        navigate(p,'workspace')
         p.locator('#sf').set_input_files(pdf)
         expect(p.locator('#draftStatus')).to_contain_text('study.pdf ·',timeout=30000)
         assert p.input_value('#s').count('Street trees')==95,(p.input_value('#s')[:170],p.locator('#draftStatus').text_content())
@@ -39,14 +48,17 @@ def imports(p):
         assert p.locator('#score').get_attribute('class')=='red'
         assert 'Details from a table' in p.locator('#source-0').text_content()
         assert p.evaluate('document.documentElement.scrollWidth')<=390
+        navigate(p,'workspace')
         p.fill('#s','We restored the urban tree canopy. '*7500)
         p.fill('#r','We restored the urban tree canopy.')
         p.click('#check')
         expect(p.locator('#score')).to_have_text('100.0%',timeout=20000)
+        navigate(p,'workspace')
         p.fill('#s','We restored the urban tree canopy. '+'abc '*700)
         p.check('#small')
         p.click('#check')
         expect(p.locator('#score')).to_have_text('0.0%')
+        navigate(p,'workspace')
         p.once('dialog',lambda d:d.accept())
         p.locator('#sf').set_input_files({'name':'damaged.docx','mimeType':'application/octet-stream','buffer':b'bad zip'})
         expect(p.locator('#draftStatus')).to_contain_text('not a readable')
@@ -68,15 +80,22 @@ def check(browser,teacher,student):
     assert mobile.inner_text('#score')=='53.3%'
     assert mobile.evaluate('document.documentElement.scrollWidth')<=360
     assert mobile.locator('#report').evaluate('(el)=>el===document.activeElement')
+    mobile.click('#nextHit')
+    assert mobile.locator('#report').is_visible()
     mobile.click('#showMatches')
     assert mobile.locator('#categories li').count()>0
+    navigate(mobile,'extras')
     mobile.click('#findRelated')
     mobile.locator('#relatedRows article').first.wait_for()
     mobile.click('#viewMode')
+    assert not mobile.locator('#discovery').is_visible()
     assert not mobile.locator('#lab').is_visible()
     mobile.click('#viewMode')
     mobile.click('[data-panel="coach"]')
+    navigate(mobile,'workspace')
     mobile.fill('#s','pаper\u200b citation (Jones, 2010)')
+    navigate(mobile,'extras')
+    assert mobile.locator('#coach').is_visible()
     assert 'Cyrillic' in mobile.inner_text('#docFlags')
     assert 'Jones' in mobile.inner_text('#hints')
     mobile.click('[data-panel="practice"]')
@@ -84,6 +103,7 @@ def check(browser,teacher,student):
     mobile.click('#begin')
     mobile.fill('#answer','First answer')
     mobile.reload()
+    navigate(mobile,'extras')
     mobile.click('[data-panel="practice"]')
     mobile.locator('#practice summary').click()
     mobile.click('#resume')
@@ -104,14 +124,19 @@ def check(browser,teacher,student):
     t.locator('#classroom p').filter(has_text='Blind marking').first.wait_for()
     a=join(student,390)
     a.on('dialog',lambda d:d.accept())
+    navigate(a,'workspace')
     a.fill('#s','This is an original example for a test.')
+    navigate(a,'classes')
     a.get_by_text('Submit final',exact=True).click()
     a.get_by_text('Download receipt').wait_for()
     assert a.evaluate('document.documentElement.scrollWidth')<=390
     t.get_by_text('Refresh',exact=True).click()
     t.get_by_text('Grade final',exact=True).click()
+    t.locator('#studio').wait_for(state='visible')
+    assert t.locator('#rubric select').count()==4
     for item in t.locator('#rubric select').all():
         item.select_option('3')
+    navigate(t,'classes')
     t.on('dialog',lambda d:d.accept())
     t.get_by_text('Save independent review for',exact=False).click()
     t.get_by_text('you graded this paper',exact=False).wait_for()
@@ -119,6 +144,7 @@ def check(browser,teacher,student):
     t.locator('#classroom').get_by_text('Read feedback ·',exact=False).wait_for()
     a.get_by_text('Refresh',exact=True).click()
     a.get_by_text('Read feedback · 75/100').click()
+    a.locator('#studio').wait_for(state='visible')
     assert a.inner_text('#grade')=='75 / 100'
     assert not errors,errors
     print('Chromium mobile and desktop editor, practice restore, classroom submission, hidden grader and release passed')
