@@ -13,7 +13,7 @@ assert.throws(()=>review.apply(input,[edits[0],edits[0]]));
 assert.equal(review.safe('Our test reached 95%.','Our test reached 96%.'),false);
 assert.equal(review.safe('It is not the same.','It is the same.'),false);
 assert.equal(review.passages('Our work uses $x$ in order to compute.').out.length,0);
-assert.equal(models.filter(x=>x.browser).length,22);
+assert.equal(models.filter(x=>x.browser).length,30);
 for(const id of [92,93,94,95]){
   const h=heads[id],m=models.find(x=>x.id===id);
   assert.deepEqual([h.repo,h.revision],m.browser);

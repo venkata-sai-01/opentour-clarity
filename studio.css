@@ -268,3 +268,9 @@ input,progress{accent-color:#007461}
 .guides {display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:16px 0;font-size:15px}
 .guides a {color:#106455;padding:6px 2px}
 @media print {.guides {display:none}}
+
+#computePanel{padding:16px 18px;border:1px solid #bcdad0;border-radius:12px;background:#f2faf6;margin:14px 0;scroll-margin-top:2rem}
+#computePanel h3{margin-top:0}#computePanel p{line-height:1.55}
+#computePanel a{display:inline-block;padding:8px 0;font-weight:600}
+#modelCount{font-size:14px;color:#426057}
+#runnerResult,#extraResult{white-space:pre-wrap;overflow-wrap:anywhere}

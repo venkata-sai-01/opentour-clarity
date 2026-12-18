@@ -6,3 +6,5 @@ sentencepiece>=0.2,<1
 safetensors>=0.5,<1
 protobuf>=5,<8
 sacremoses>=0.1,<1
+psutil>=5.9,<8
+onnxruntime>=1.22,<2

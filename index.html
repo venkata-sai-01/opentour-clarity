@@ -230,18 +230,30 @@
 <p>Winnowing counts shared fingerprint hashes. Aho–Corasick counts overlapping 3–5 word phrases. Local and global alignment score equal words +2, mismatches and gaps −1. Compare similar lengths. Smaller transport distances mean closer word embeddings.</p>
 <p>Style shows words per sentence, distinct word fraction and characters per word. Style varies by language and genre. None of these measurements can establish who wrote a passage.</p></details>
 <details id="modelList"><summary>Model directory and dataset tools</summary>
-<p>Select a browser model to open its tool. Python models need a separate computer. Check license and access requirements before use.</p>
+<p>Choose a browser model to run on this device. For larger models, open the compute options. Review publisher terms first.</p>
+<label>Run on<select id="modelWhere"><option value="all">All models</option><option value="browser">This browser</option><option value="compute">Python · local or notebook</option><option value="private">Python only</option></select></label>
+<p role="status" id="modelCount"></p>
+<div id="computePanel" hidden>
+<h3 id="computeName" tabindex="-1"></h3>
+<p id="computeInfo"></p>
+<p>Open the notebook, select this number, then run the setup and sample. Only the selected weights download. Cloud notebooks process anything you enter on an external machine. Use invented text for testing.</p>
+<div class="shortcuts"><a rel="noopener noreferrer" target="_blank" href="https://colab.research.google.com/github/venkata-sai-01/opentour-clarity/blob/main/Clarity.ipynb">Open in Colab ↗</a>
+<a href="https://opentour-clarity.vercel.app/Clarity.ipynb" download="Clarity.ipynb">Download notebook</a>
+<a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/COMPUTE.md" rel="noopener noreferrer" target="_blank">Run locally or on a GPU ↗</a></div>
+</div>
 <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/RESEARCH.md">Setup, JFLEG, SciFact, FEVER, S2ORC and arXiv ↗</a>
 <p><a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/PILOT.md">Browser models, test results and Windows setup ↗</a></p>
 <label>Filter by name, number or task<input type="search" id="modelFilter"></label>
 <div id="modelRows"></div>
 <div id="extraRun" hidden><h3>Text experiments</h3><label>Model<select id="extraID"></select></label>
+<label hidden id="extraLang">Source language code<input id="extraCode" maxlength="12" autocomplete="off" spellcheck="false"></label>
 <label id="extraHint" for="extraInput">Short passage</label><textarea id="extraInput" maxlength="900"></textarea>
 <button id="extraAction">Run model</button> <button id="extraStop">Stop model</button><p id="extraResult" role="status"></p></div>
 <div id="privateRun" hidden><h3>Run a Python model</h3><p>First use downloads the selected weights. Check memory, disk space and model terms first.</p>
 <label>Model<select id="runnerID"></select></label><label>Input<textarea id="runnerInput" placeholder="Enter a short passage"></textarea></label>
 <label hidden id="runnerLang">Source language code<input id="runnerCode"></label>
-<button id="runPrivate">Run selected model</button><p id="runnerResult" role="status"></p></div></details>
+<label>Compute device<select id="runnerMode"><option value="cpu">CPU</option><option value="cuda">NVIDIA GPU</option><option value="4bit">NVIDIA GPU · 4-bit for large models</option></select></label>
+<button id="checkPrivate">Check resources</button> <button id="runPrivate">Run selected model</button><p id="runnerResult" role="status"></p></div></details>
 </section>
 <section id="coach"><h2>Draft coach</h2>
 <p>Check English grammar patterns and citation cues while you type. Review each suggestion in context.</p>

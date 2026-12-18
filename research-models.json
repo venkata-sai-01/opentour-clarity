@@ -141,8 +141,8 @@
     "repo": "jinaai/jina-embeddings-v3",
     "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
     "license": "cc-by-nc-4.0",
-    "customCode": true,
-    "weightMB": 1145
+    "weightMB": 1148,
+    "runtime": "onnx"
   },
   {
     "id": 31,
@@ -235,7 +235,13 @@
     "repo": "nghuyong/ernie-3.0-base-zh",
     "revision": "8ad12310fa2e9668f9df5dd15e3857e374ab8147",
     "license": "check terms",
-    "weightMB": 474
+    "weightMB": 474,
+    "browser": [
+      "Xenova/ernie-3.0-base-zh",
+      "f978bd6ac82c37fd815eac590ad5fb34a1635a5b"
+    ],
+    "mb": 121,
+    "browserTask": "mask"
   },
   {
     "id": 49,
@@ -310,7 +316,12 @@
     "repo": "facebook/bart-large-cnn",
     "revision": "37f520fa929c961707657b28798b30c003dd100b",
     "license": "mit",
-    "weightMB": 1625
+    "weightMB": 1625,
+    "browser": [
+      "Xenova/bart-large-cnn",
+      "a7823edec55686ab84d3307fbccfd4af3b81e6dc"
+    ],
+    "mb": 465
   },
   {
     "id": 66,
@@ -327,7 +338,12 @@
     "repo": "google/mt5-small",
     "revision": "73fb5dbe4756edadc8fbe8c769b0a109493acf7a",
     "license": "apache-2.0",
-    "weightMB": 1201
+    "weightMB": 1201,
+    "browser": [
+      "Xenova/mt5-small",
+      "608f7db0c5c860e1b0c40759cc390b023b0cda8f"
+    ],
+    "mb": 164
   },
   {
     "id": 68,
@@ -336,7 +352,12 @@
     "repo": "facebook/mbart-large-50-many-to-many-mmt",
     "revision": "e30b6cb8eb0d43a0b73cab73c7676b9863223a30",
     "license": "check terms",
-    "weightMB": 2445
+    "weightMB": 2445,
+    "browser": [
+      "Xenova/mbart-large-50-many-to-many-mmt",
+      "8818d85d37c2142c5b2ded4758b1d74bbe8c0d13"
+    ],
+    "mb": 890
   },
   {
     "id": 69,
@@ -345,7 +366,12 @@
     "repo": "sentence-transformers/distiluse-base-multilingual-cased-v2",
     "revision": "bfe45d0732ca50787611c0fe107ba278c7f3f889",
     "license": "apache-2.0",
-    "weightMB": 539
+    "weightMB": 539,
+    "browser": [
+      "Xenova/distiluse-base-multilingual-cased-v2",
+      "cad454171d918d9873a2701ba245054b6c1760dd"
+    ],
+    "mb": 139
   },
   {
     "id": 70,
@@ -380,7 +406,12 @@
     "repo": "facebook/nllb-200-distilled-600M",
     "revision": "f8d333a098d19b4fd9a8b18f94170487ad3f821d",
     "license": "cc-by-nc-4.0",
-    "weightMB": 2460
+    "weightMB": 2460,
+    "browser": [
+      "Xenova/nllb-200-distilled-600M",
+      "261c31d1a5732c67cdd16d80e8d6088507c7ccea"
+    ],
+    "mb": 912
   },
   {
     "id": 73,
@@ -389,7 +420,12 @@
     "repo": "facebook/m2m100_418M",
     "revision": "55c2e61bbf05dfb8d7abccdc3fae6fc8512fd636",
     "license": "mit",
-    "weightMB": 1936
+    "weightMB": 1936,
+    "browser": [
+      "Xenova/m2m100_418M",
+      "9c374f0b7aca709787cea97b047bfbbd1559d177"
+    ],
+    "mb": 640
   },
   {
     "id": 74,
@@ -589,7 +625,13 @@
     "repo": "ProsusAI/finbert",
     "revision": "0bc2ac10dda6929bcb1f77ccc43c7ec5c424f031",
     "license": "cc-by-nc-sa-4.0",
-    "weightMB": 438
+    "weightMB": 438,
+    "browser": [
+      "Xenova/finbert",
+      "8f269abebfdd9009d7d9b5e96af7e5c6bfe50b20"
+    ],
+    "mb": 112,
+    "browserTask": "sentiment"
   },
   {
     "id": 219,

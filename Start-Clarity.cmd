@@ -4,9 +4,9 @@ cd /d "%~dp0"
 if not exist ".venv\Scripts\python.exe" (
   py -3.12 -m venv .venv || py -3.11 -m venv .venv || goto fail
 )
-if not exist ".venv\clarity-models-ready" (
+if not exist ".venv\clarity-compute-ready" (
   ".venv\Scripts\python.exe" -m pip install -r local\models.txt || goto fail
-  type nul > ".venv\clarity-models-ready"
+  type nul > ".venv\clarity-compute-ready"
 )
 if not exist "vendor\pdf.min.mjs" (
   call npm ci --ignore-scripts --no-audit --no-fund || goto fail

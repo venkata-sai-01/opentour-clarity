@@ -1,5 +1,5 @@
 // The worker loads one quantized model at a time. Only model resources are fetched.
-import {env,AutoTokenizer,AutoModel,AutoModelForSeq2SeqLM,AutoModelForSequenceClassification} from './vendor/transformers.min.js';
+import {env,PreTrainedModel,AutoTokenizer,AutoModel,AutoModelForSeq2SeqLM,AutoModelForSequenceClassification} from './vendor/transformers.min.js';
 import {features,predict} from './writing-features.mjs';
 env.allowLocalModels=false;
 let heads;
@@ -36,8 +36,14 @@ async function load(name){
     if(e.status==='progress'&&e.file?.endsWith('.onnx'))status('Loading '+(name==='ai'?'TMR RoBERTa':repo)+' · '+(Number.isFinite(e.progress)?Math.round(e.progress)+'%':Math.round(e.loaded/1000000)+' MB'));
   };
   tokenizer=await AutoTokenizer.from_pretrained(repo,{revision,progress_callback});
-  const type=['53','54','230','232'].includes(name)?AutoModelForSeq2SeqLM:name==='rank'||name==='ai'?AutoModelForSequenceClassification:AutoModel;
-  network=await type.from_pretrained(repo,{revision,progress_callback,device:'wasm',dtype:'q8'});
+  // ERNIE is a standalone masked LM graph. mT5 retrieval needs only the encoder.
+  let type=AutoModel;
+  const options={revision,progress_callback,device:'wasm',dtype:'q8'};
+  if(['53','54','55','68','72','73','230','232'].includes(name))type=AutoModelForSeq2SeqLM;
+  if(['rank','ai','218'].includes(name))type=AutoModelForSequenceClassification;
+  if(['48','67'].includes(name))type=PreTrainedModel;
+  if(name==='67')options.model_file_name='encoder_model';
+  network=await type.from_pretrained(repo,options);
   loaded=name;
 }
 async function vector(text,query){
@@ -169,6 +175,26 @@ async function edit({model,text}){
   if(result.dims[1]>=321)throw Error('Output reached the limit. Use a shorter passage.');
   return {text:tokenizer.batch_decode(result,{skip_special_tokens:true})[0].trim()};
 }
+async function experiment({model,text,source}){
+  if(!['55','68','72','73','218'].includes(model))throw Error('Unknown experiment.');
+  await load(model);
+  const target={'68':'en_XX','72':'eng_Latn','73':'en'}[model];
+  const options={src_lang:source,tgt_lang:target};
+  const inputs=target?tokenizer._build_translation_inputs(text,{},options):tokenizer(text);
+  if(inputs.input_ids.dims[1]>256)throw Error('Use a shorter passage.');
+  if(model==='218'){
+    const scores=Array.from((await network(inputs)).logits.data);
+    if(scores.length!==3||!scores.every(Number.isFinite))throw Error('Invalid sentiment output.');
+    const label=network.config.id2label[scores.indexOf(Math.max(...scores))];
+    return {text:'Financial sentiment · '+label};
+  }
+  const settings=target?{forced_bos_token_id:options.forced_bos_token_id}:{min_length:0};
+  const result=await network.generate({...inputs,...settings,max_new_tokens:160,num_beams:1,do_sample:false});
+  if(result.dims[1]>=161)throw Error('Output limit reached. Shorten the input.');
+  const decoded=tokenizer.batch_decode(result,{skip_special_tokens:true})[0].trim();
+  if(!decoded)throw Error('No output. Check the source language and input.');
+  return {text:decoded};
+}
 async function complete({model,text}){
   await load(model);
   const inputs=tokenizer(text);
@@ -187,6 +213,6 @@ async function complete({model,text}){
   return {suggestions:best.map(i=>tokenizer.decode([i],{skip_special_tokens:true}).trim())};
 }
 self.onmessage=async({data})=>{
-  try{postMessage({result:await(data.mask?complete(data):data.vocab?words(data):data.edit?edit(data):data.model==='ai'||data.classify?analyze(data):search(data))});}
+  try{postMessage({result:await(data.experiment?experiment(data):data.mask?complete(data):data.vocab?words(data):data.edit?edit(data):data.model==='ai'||data.classify?analyze(data):search(data))});}
   catch(e){postMessage({error:String(e.message).slice(0,230)});}
 };

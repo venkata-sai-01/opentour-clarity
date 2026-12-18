@@ -8,7 +8,7 @@ from train_research import validate
 
 expected={str(i) for a,b in [(18,35),(45,55),(66,75),(92,95),(206,220),(228,235)] for i in range(a,b+1)}
 assert set(rm.MODELS)==expected and len(expected)==66
-assert {k for k,m in rm.MODELS.items() if m.get("browser")}==set("18 19 22 27 28 29 33 45 52 53 54 70 71 75 92 93 94 95 210 219 230 232".split())
+assert {k for k,m in rm.MODELS.items() if m.get("browser")}==set("18 19 22 27 28 29 33 45 48 52 53 54 55 67 68 69 70 71 72 73 75 92 93 94 95 210 218 219 230 232".split())
 for k,m in rm.MODELS.items():
     assert k=="66" or len(m["revision"])==40
     if "browser" in m:
@@ -55,3 +55,50 @@ files=[SimpleNamespace(rfilename=f,size=100) for f in
        ("model.safetensors","pytorch_model.bin","onnx/model.onnx","config.json","tf_model.h5")]
 assert files_for(files)==[("model.safetensors",100),("config.json",100)]
 assert sum(bool(m.get("weightMB")) for m in rm.MODELS.values())==43
+
+import os
+import compute
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import notebook as nb
+catalog=[k for k,m in rm.MODELS.items() if m.get('weightMB') or k=='66']
+assert len(catalog)==44
+assert sum(not rm.MODELS[k].get('browser') for k in catalog)==36
+for k in catalog:
+    if k!='66':
+        assert compute.estimate(k,'cpu')>1
+    with patch.object(compute,'check'), patch.object(rm,'run',return_value={'test':True}) as runner:
+        result=compute.execute(k,compute.sample(k),compute.SOURCES.get(k))
+        assert result['test'] and runner.call_count==1
+for args in [('25','one'),('25','a\n---\n'),('231','a'*901),('73','a'),('no','a')]:
+    try:
+        compute.execute(*args)
+        raise AssertionError('invalid input accepted')
+    except ValueError:
+        pass
+with patch.dict(os.environ,{'CLARITY_DEVICE':'cpu','CLARITY_4BIT':'0'}),patch.object(compute,'check'),patch.object(rm,'run',side_effect=RuntimeError):
+    try:
+        compute.execute('228','Test',mode='4bit')
+    except RuntimeError:
+        pass
+    assert os.environ['CLARITY_DEVICE']=='cpu' and os.environ['CLARITY_4BIT']=='0'
+assert compute.estimate('228','4bit')<compute.estimate('228','cuda')
+portable=json.loads((rm.ROOT/'Clarity.ipynb').read_text('utf8'))
+assert portable==nb.build()
+for cell in portable['cells']:
+    if cell['cell_type']=='code':
+        compile(''.join(cell['source']),'Clarity.ipynb','exec')
+print('44 Python model routes, input guards, cleanup and portable notebook passed')
+
+# No torch install, internet or GPU is required to test the guardrails.
+fake_cpu=SimpleNamespace(cuda=SimpleNamespace(is_available=lambda:False))
+fake_stats=SimpleNamespace(virtual_memory=lambda:SimpleNamespace(available=2000000000))
+with patch.dict(sys.modules,{'torch':fake_cpu,'psutil':fake_stats}),patch.dict(os.environ,{'CLARITY_MODELS':''}):
+    for key,mode,reason in [('228','cpu','memory'),('25','cuda','CUDA'),('25','4bit','4bit')]:
+        try:
+            compute.check(key,mode)
+            raise AssertionError('incompatible device accepted')
+        except ValueError as e:
+            assert reason in str(e)
+
+assert rm.MODELS['30']['runtime']=='onnx' and not rm.MODELS['30'].get('customCode')
+assert set(compute.LARGE).issubset(catalog)

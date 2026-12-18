@@ -40,7 +40,13 @@ def fetch(key,apply):
     info=HfApi().model_info(repo,revision=rev,files_metadata=True)
     if info.sha!=rev:
         raise ValueError('Unexpected model revision.')
-    files=files_for(info.siblings)
+    if key=='30':
+        required={'config.json','tokenizer.json','onnx/model_fp16.onnx'}
+        files=[(e.rfilename,e.size) for e in info.siblings if e.rfilename in required]
+        if len(files)!=len(required):
+            raise ValueError('Missing ONNX assets.')
+    else:
+        files=files_for(info.siblings)
     cache=Path(constants.HF_HUB_CACHE)
     needed=sum(size for name,size in files if not isinstance(
         try_to_load_from_cache(repo,name,revision=rev),str))
@@ -64,7 +70,7 @@ if __name__=='__main__':
     parser.add_argument('ids',nargs='+',choices=[*REGISTRY,'private'])
     parser.add_argument('--download',action='store_true',help='Cache exact revisions without running custom code')
     args=parser.parse_args()
-    ids=[k for k,v in REGISTRY.items() if not v.get('browser')] if 'private' in args.ids else args.ids
+    ids=[k for k,v in REGISTRY.items() if v.get('weightMB') or k=='66'] if 'private' in args.ids else args.ids
     failures=0
     for key in dict.fromkeys(ids):
         try:

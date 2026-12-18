@@ -12,15 +12,17 @@ Read the original and suggested wording, select changes and apply. The tool skip
 
 ## Which models run where
 
-The site provides 22 browser entries in the 66-entry directory. The same underlying ModernBERT checkpoint serves two tasks. Downloads happen on demand. Some model licenses limit use, including noncommercial restrictions on CoEdIT. Check the original and conversion cards before using any checkpoint.
+The site provides 30 browser entries in the 66-entry directory. The same underlying ModernBERT checkpoint serves two tasks. Downloads happen on demand. Some model licenses limit use, including noncommercial restrictions on CoEdIT. Check the original and conversion cards before using any checkpoint.
 
 | Tool | IDs | Purpose |
 |---|---|---|
-| Paraphrase review | 18, 19, 22, 27, 28, 29, 33, 52, 70, 71, 219 | Compare passages using embeddings. CodeBERT is a token-based baseline. |
+| Paraphrase review | 18, 19, 22, 27, 28, 29, 33, 52, 67, 69, 70, 71, 219 | Compare passages using embeddings. CodeBERT is a token-based baseline. |
 | Whole-paper review | 54, 230, 232 | Suggest English revisions |
 | AI writing | 92–95 | Compare English writing with a small historical training sample |
-| Browse models → Text experiments | 45, 75, 210 | Suggest missing tokens at [MASK] using ModernBERT, IndicBERT or ClinicalBERT |
-| Browse models → Text experiments | 53 | Summarize a short passage |
+| Browse models → Text experiments | 45, 48, 75, 210 | Suggest missing tokens at [MASK] using ModernBERT, ERNIE, IndicBERT or ClinicalBERT |
+| Browse models → Text experiments | 53, 55 | Summarize a short passage |
+| Browse models → Text experiments | 68, 72, 73 | Translate short passages to English |
+| Browse models → Text experiments | 218 | Estimate financial sentiment |
 
 Clinical and multilingual masked language models provide word suggestions in the browser. The private Python version uses their hidden states for retrieval. Neither task is scientific fact verification. Similarity and writing models have separate results.
 
@@ -59,11 +61,13 @@ npm test
 
 For offline encoding set ENCODER_DIR to the absolute cache directory ending in a slash. Each subdirectory must contain the publisher, repository name and exact snapshot files in writing-encoders.json. All tests of the new browser options used locally staged copies of these public model assets. Network access, available memory and browser caching vary by device.
 
-## Windows setup for the other 44 entries
+## Windows and notebook setup
+
+[Compute options and examples](COMPUTE.md) include 44 Python selections. Eight now have browser alternatives and 36 remain Python only.
 
 Download the [repository ZIP](https://github.com/venkata-sai-01/opentour-clarity/archive/refs/heads/main.zip) and extract it. With Python 3.11 or 3.12, the Windows Python launcher and Node 22 or 24 installed, run Start-Clarity.cmd. It creates an environment, installs dependencies, builds the PDF reader and starts a loopback-only service. Open http://127.0.0.1:8765 and choose **Browse models → Open runner**. Install only selected weights. The launcher was reviewed in a Linux environment and has not been tested on Windows.
 
-The 43 private Hugging Face entries have approximately 229.5 GB of primary weights in total, based on pinned repository file metadata using safetensors in preference to .bin where both exist. This excludes auxiliary files, runtime dependencies, training memory, browser assets and LASER3, which selects a model by language. A directory listing confirms file metadata only. It cannot guarantee access or successful inference. Contriever and SimCSE-BERT were tested via the private HTTP service. Other private configurations need independent checks.
+The 43 original private Hugging Face entries have approximately 229.5 GB of primary weights in total, based on pinned repository file metadata using safetensors in preference to .bin where both exist and the ONNX export for ID 30. This excludes auxiliary files, runtime dependencies, training memory, browser assets and LASER3, which selects a model by language. A directory listing confirms file metadata only. It cannot guarantee access or successful inference. See the [compute guide](COMPUTE.md#verification) for the current test scope.
 
 The optional prefetch utility uses the standard Hugging Face cache and checks available disk space per snapshot. Run these commands in the local virtual environment. The first two estimate sizes. The third downloads only the two selected models.
 

@@ -76,6 +76,32 @@ def check(browser,teacher,student):
         p.set_default_timeout(3500)
         p.on('pageerror',lambda e: errors.append(str(e)))
         return p
+    # Serve only public assets on an intercepted secure origin. No model downloads.
+    catalog=page(360)
+    def asset(route):
+        from urllib.parse import urlsplit
+        path=urlsplit(route.request.url).path.lstrip('/') or 'index.html'
+        if path in s.STATIC or path in ('index.html','research-models.json','writing-heads.json'):
+            route.fulfill(path=s.ROOT/path)
+        else:
+            route.fulfill(status=404)
+    catalog.route('https://clarity.test/**',asset)
+    catalog.goto('https://clarity.test/#models')
+    catalog.locator('#modelList[open]').wait_for(state='visible')
+    for choice, count in [('all',66),('private',36),('compute',44),('browser',30)]:
+        catalog.select_option('#modelWhere',choice)
+        assert catalog.locator('#modelRows p').count()==count
+    for key in ('48','55','68','72','73','218'):
+        catalog.fill('#modelFilter',key)
+        catalog.locator('#modelRows p').filter(has_text=key+' · ').first.get_by_role('button',name='Use ·').click()
+        assert catalog.input_value('#extraID')==key
+        assert catalog.locator('#extraCode').is_visible()==(key in ('68','72','73'))
+    catalog.select_option('#modelWhere','private')
+    catalog.fill('#modelFilter','228')
+    catalog.locator('#modelRows button').click()
+    assert 'ID 228' in catalog.inner_text('#computeName')
+    assert catalog.evaluate('document.documentElement.scrollWidth')<=360
+    catalog.close()
     demo=page(360)
     origin=(s.ROOT/'index.html').as_uri()
     demo.add_init_script("Object.defineProperty(navigator,'share',{value:args=>window.shared=args})")

@@ -228,15 +228,16 @@ class Handler(BaseHTTPRequestHandler):
             if not 0<n<=(5500000 if self.path=='/api/extract' else 900000):
                 raise ValueError('Invalid input size.')
             data=json.loads(self.rfile.read(n))
-            if self.path=='/api/model-run':
-                from research_models import run,MODELS
+            if self.path in ('/api/model-run','/api/model-check'):
+                import os
+                from compute import check,execute
                 key=data.get('model')
-                text=data.get('text')
-                if not isinstance(key,str) or key not in MODELS or not isinstance(text,str) or not 1<=len(text.strip())<=5000:
-                    raise ValueError('Choose a listed model and enter 1–5,000 characters.')
-                if MODELS[key]['task'] in ('embed','laser') and '\n---\n' not in text:
-                    raise ValueError('Separate two passages with --- on its own line.')
-                return self.send(run(key,text.strip(),data.get('source')))
+                mode=data.get('mode',os.getenv('CLARITY_DEVICE','cpu'))
+                if not isinstance(key,str) or not isinstance(mode,str):
+                    raise ValueError('Choose a model and a device.')
+                if self.path=='/api/model-check':
+                    return self.send(dict(status=check(key,mode)))
+                return self.send(execute(key,data.get('text'),data.get('source'),mode))
             if self.path=='/api/revise':
                 from research_models import revise
                 return self.send(dict(text=revise(data['model'],data['text'])))
@@ -266,6 +267,8 @@ class Handler(BaseHTTPRequestHandler):
             if self.path=='/api/translate':
                 return self.send(dict(text=translate(data['text'],lang)))
             self.send({},status=404)
+        except ImportError:
+            self.send(dict(error='Missing Python package. Install local/models.txt and the required toolkit.'),status=503)
         except ValueError as e:
             self.send(dict(error=str(e)[:180]),status=400)
         except Exception:

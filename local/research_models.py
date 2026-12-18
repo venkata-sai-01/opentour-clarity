@@ -22,8 +22,40 @@ def spec(key):
     return checkpoint(m["repo"]), dict(revision=m["revision"], trust_remote_code=remote)
 
 
+def unload():
+    import gc
+    import sys
+    load.cache_clear()
+    gc.collect()
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_initialized():
+        torch.cuda.empty_cache()
+
+
 @lru_cache(maxsize=1)
 def load(key):
+    # Evict before constructing a new checkpoint to avoid two large allocations.
+    load.cache_clear()
+    if key=="30":
+        # The publisher exports the task adapters in a single ONNX graph.
+        # Never import model-specific Python or an unpinned dependency repository.
+        from tokenizers import Tokenizer
+        import onnxruntime as ort
+        repo,opts=spec(key)
+        def asset(name):
+            if os.getenv("CLARITY_MODELS"):
+                return str(Path(repo)/name)
+            from huggingface_hub import hf_hub_download
+            return hf_hub_download(repo,name,revision=opts["revision"])
+        tok=Tokenizer.from_file(asset("tokenizer.json"))
+        tok.enable_truncation(max_length=512)
+        tok.enable_padding(pad_id=tok.token_to_id("<pad>"),pad_token="<pad>")
+        cfg=json.loads(Path(asset("config.json")).read_text("utf8"))
+        settings=ort.SessionOptions()
+        settings.intra_op_num_threads=2
+        session=ort.InferenceSession(asset("onnx/model_fp16.onnx"),settings,
+                                     providers=["CPUExecutionProvider"])
+        return tok,(session,cfg["lora_adaptations"])
     if key == "66":
         from laser_encoders import LaserEncoderPipeline
         lang = os.getenv("CLARITY_LASER_LANGUAGE")
@@ -34,14 +66,31 @@ def load(key):
     from transformers import AutoModel, AutoTokenizer, AutoModelForCausalLM, AutoModelForSeq2SeqLM
     if key in ("32","34","69","70","71"):
         from sentence_transformers import SentenceTransformer
-        return None, SentenceTransformer(repo, **opts, model_kwargs={"weights_only":True})
+        return None, SentenceTransformer(repo, device=os.getenv("CLARITY_DEVICE","cpu"), **opts, model_kwargs={"weights_only":True})
     task = MODELS[key]["task"]
-    tok = AutoTokenizer.from_pretrained(repo, **opts)
+    # ID 235 stores T5 sentinel tokens as a list under a newer config field.
+    # Transformers 4 expects a mapping there. T5 builds its 100 sentinels from extra_ids.
+    tokenizer_options = {"extra_special_tokens":{}} if key=="235" else {}
+    if key=="67":
+        tokenizer_options["use_fast"]=False
+    tok = AutoTokenizer.from_pretrained(repo, **opts, **tokenizer_options)
     if key == "229":
         from gector.modeling import GECToR
         return tok,GECToR.from_pretrained(repo, **opts, use_safetensors=True).eval()
+    # The v5 paraphraser ships an independent lm_head and disables decoder scaling.
+    # Preserve both behaviors on the v4 T5 loader.
+    if key=="235":
+        opts["tie_word_embeddings"]=False
     cls = {"edit":AutoModelForSeq2SeqLM, "translate":AutoModelForSeq2SeqLM,
            "summarize":AutoModelForSeq2SeqLM, "language":AutoModelForCausalLM}.get(task,AutoModel)
+    if os.getenv("CLARITY_4BIT")=="1":
+        import torch
+        from transformers import BitsAndBytesConfig
+        quant=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                 bnb_4bit_compute_dtype=torch.float16)
+        model=cls.from_pretrained(repo, **opts, weights_only=True, dtype=torch.float16,
+                                  quantization_config=quant, device_map={"":0}).eval()
+        return tok,model
     model = cls.from_pretrained(repo, **opts, weights_only=True, dtype="auto").eval()
     return tok,model.to(os.getenv("CLARITY_DEVICE","cpu"))
 
@@ -64,7 +113,17 @@ def embed(key,values,query):
     if key=="35":
         return normalize(model.encode(values,instruction=instruction,max_length=512).detach().cpu().float().numpy())
     if key=="30":
-        return normalize(model.encode(values, task="retrieval.query" if query else "retrieval.passage"))
+        session,adapters=model
+        role=adapters.index("retrieval.query" if query else "retrieval.passage")
+        rows=[]
+        for offset in range(0,len(values),4):
+            encoded=tok.encode_batch(values[offset:offset+4])
+            mask=np.asarray([e.attention_mask for e in encoded],dtype=np.int64)
+            inputs={"input_ids":np.asarray([e.ids for e in encoded],dtype=np.int64),
+                    "attention_mask":mask,"task_id":np.array(role,dtype=np.int64)}
+            vectors=session.run(None,inputs)[0].astype(np.float32)
+            rows.append((vectors*mask[:,:,None]).sum(1)/mask.sum(1,keepdims=True))
+        return normalize(np.concatenate(rows))
     if tok is None:
         options={}
         if key=="32":
@@ -136,11 +195,12 @@ def generate(key,text,source=None):
             prefix="Make this text more fluent: "
         text=prefix+text
     inputs=tok(text,return_tensors="pt").to(model.device)
-    if inputs.input_ids.shape[1]>480:
+    if inputs.input_ids.shape[1]>(128 if key=="235" else 480):
         raise ValueError("Split this passage into shorter sections.")
+    limit=128 if key=="235" else 512
     with torch.inference_mode():
-        ids=model.generate(**inputs,**options,max_new_tokens=512,do_sample=False)
-    if ids.shape[1]>=513:
+        ids=model.generate(**inputs,**options,max_new_tokens=limit,do_sample=False)
+    if ids.shape[1]>=limit+1:
         raise ValueError("Output reached length limit.")
     result=tok.batch_decode(ids,skip_special_tokens=True)
     if processor:

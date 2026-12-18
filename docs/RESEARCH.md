@@ -24,6 +24,8 @@ The browser requests public model assets from Hugging Face on first use. These c
 | 22 / 27 / 28 / 33 / 219 | Qwen3, Nomic v1 and v1.5, Arctic, CodeBERT | 585 / 132 / 131 / 32 / 119 MiB |
 | 45 / 75 / 210 | ModernBERT, IndicBERT and ClinicalBERT word completion | 144 / 267 / 105 MiB |
 | 53 / 232 | T5 summary and CoEdIT Large revision | 74 / 782 MiB |
+| 48 / 55 / 67 / 69 | ERNIE, BART, mT5 encoder, DistilUSE | 115 / 443 / 156 / 133 MiB |
+| 68 / 72 / 73 / 218 | mBART, NLLB, M2M100, FinBERT | 849 / 870 / 610 / 107 MiB |
 | 92–95 | Experimental classifiers with frozen encoders | 233 / 105 / 144 / 268 MiB |
 
 Sizes exclude tokenizers, runtime and extra working memory. Model 230 has noncommercial terms. A pinned browser conversion has its own repository and revision, separate from the Python model.
@@ -43,6 +45,8 @@ Sizes exclude tokenizers, runtime and extra working memory. Model 230 has noncom
 Both alignments use the first 500 words per side and score matches +2, mismatches and gaps −1. The other evidence tools use the supplied text within the displayed bounds. The scores have different units. They are not percentages, proof of copying or evidence of AI authorship.
 
 ## Run a private model
+
+[Choose a device and run the notebook](COMPUTE.md). The notebook covers the original 44 Python entries. The public directory also offers eight of these as browser options. Browser tasks and outputs can differ from the Python baseline.
 
 Use Python 3.11 or 3.12 in a virtual environment. Run commands at the repository root. For CUDA set CLARITY_DEVICE to cuda on a compatible PyTorch installation. The default for generic Transformers models is CPU. Large checkpoints such as FLAN-T5 XXL may require tens of GB. Choose one small model to start.
 
@@ -75,7 +79,7 @@ For pair.txt separate two passages with a line containing only three hyphens. Th
 
 **Additional requirements**
 
-- Checkpoint-specific code is disabled by default. For IDs 27–30, 34, 35 and 74, inspect the pinned repository and dependencies in an isolated environment first. CLARITY_REVIEWED_CODE accepts comma-separated reviewed IDs. Allowing a model to run custom Python gives that code access to the process. Some implementations require a separate compatible Transformers version.
+- Checkpoint-specific code is disabled by default. For IDs 27, 28, 34, 35 and 74, inspect the pinned repository and dependencies in an isolated environment first. CLARITY_REVIEWED_CODE accepts comma-separated reviewed IDs. Allowing a model to run custom Python gives that code access to the process. Some implementations require a separate compatible Transformers version.
 - For 32, 74 and 212 obtain model access from the publisher. For 74 install IndicTransToolkit. For 66 use the [LASER toolkit](https://github.com/facebookresearch/LASER/tree/main/laser_encoders) in a compatible environment with laser_encoders and Fairseq. Set CLARITY_LASER_LANGUAGE to a language with a LASER3 encoder, such as igbo. The package selects a checkpoint based on the language and can otherwise fall back to LASER2.
 - For 229 install the [GECToR implementation](https://github.com/gotutiyan/gector) on your private Python path and set CLARITY_VERBS to its data/verb-form-vocab.txt. Its model card specifies noncommercial use.
 - The 66 entries have not all been tested end to end. Model cards, browser conversions, processing code and evaluation corpora have separate terms. Missing license metadata means review is required.
