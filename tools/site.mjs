@@ -1,4 +1,4 @@
-import {readFileSync,mkdirSync,copyFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,copyFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {dirname,join} from 'node:path';
 const resolve=createRequire(import.meta.url).resolve;
@@ -20,7 +20,7 @@ copyFileSync(hf,'vendor/transformers.min.js');
 copyFileSync(hf,'dist/public/vendor/transformers.min.js');
 copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-LICENSE');
 const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g),m=>m[1]);
-for(const file of [...scripts,'Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
+for(const file of [...scripts,'quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
 copyFileSync('examples/sample_report.html','dist/public/sample_report.html');
 copyFileSync('fingerprints.js','dist/public/fingerprints.js');
@@ -35,3 +35,18 @@ for(const [src,name] of [
 await import('./guides.mjs');
 await import('./features.mjs');
 if(process.env.VERCEL==='1'||process.env.TMR_FILES||process.env.BUNDLE_TMR==='1')await import('./model.mjs');
+
+// Render the project mark locally at both install sizes.
+const sharp=resolve('sharp');
+const makeIcon=createRequire(import.meta.url)(sharp);
+const mark='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="8" fill="#123e37"/><path d="M6 7h8l12 13-12 13H6l12-13z" fill="white"/><path d="M18 7h7l12 13-12 13h-7l11-13z" fill="#7beacf"/></svg>';
+for(const size of [192,512])await makeIcon(Buffer.from(mark)).resize(size,size).png().toFile('dist/public/icon'+size+'.png');
+
+// Package a side panel that requires no host permissions.
+const {zipSync,strToU8}=await import('fflate');
+const bundle={};
+for(const file of [...scripts,'style.css','studio.css','compare-worker.js','research-models.json','vendor/pdf.min.mjs','vendor/pdf.worker.min.mjs','vendor/LICENSE','LICENSE'])
+  bundle[file]=readFileSync(file);
+for(const file of ['manifest.json','panel.js','background.js'])bundle[file]=readFileSync('extension/'+file);
+bundle['index.html']=strToU8(readFileSync('index.html','utf8').replace('</body>','<script src="panel.js"></script></body>'));
+writeFileSync('dist/public/coach.zip',zipSync(bundle));

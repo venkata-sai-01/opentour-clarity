@@ -1,5 +1,7 @@
 # OpenTour Clarity
 
+[Try Quick review 2.0](https://opentour-clarity.vercel.app/quick.html) · [API, evaluation and deployment](docs/V2.md) · [Download the Chrome side panel](https://opentour-clarity.vercel.app/coach.zip)
+
 **Which words in your paper match a source?** Try a short sample, follow each highlight back to its source and decide what needs a citation. Free and open source. No account or file upload needed for the demo.
 
 **[Open the three-source demo](https://opentour-clarity.vercel.app/?demo=campus)** · [తెలుగు](https://opentour-clarity.vercel.app/?demo=te) · [हिन्दी](https://opentour-clarity.vercel.app/?demo=hi) · [Español](https://opentour-clarity.vercel.app/?demo=es) · [Português](https://opentour-clarity.vercel.app/?demo=pt)

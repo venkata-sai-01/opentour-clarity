@@ -1,6 +1,8 @@
 // Original offsets are preserved, including line endings and whitespace.
 const PaperReview=(()=>{
   const rules=[
+    [/\bthe the\b/gi,'the'],[/\bthese results shows\b/gi,'these results show'],
+    [/\bthis study demonstrate\b/gi,'this study demonstrates'],[/\bthe findings suggests\b/gi,'the findings suggest'],
     [/\bin order to\b/gi,'to'],[/\bdue to the fact that\b/gi,'because'],
     [/\bat the present time\b/gi,'now'],[/\ba large number of\b/gi,'many'],
     [/\bhas the ability to\b/gi,'can'],[/\bis able to\b/gi,'can'],
@@ -26,7 +28,7 @@ const PaperReview=(()=>{
       for(const {index,segment} of sentences){
         const before=segment.trim();
         if(!before)continue;
-        if(before.length>900||/[\[\]]|\([^)]*\d{4}[^)]*\)|https?:|doi:|‘.*?’/i.test(before)||
+        if(before.length>900||/[\[\]]|\([^)]*\d{4}[^)]*\)|https?:|doi:|10\.\d{4,9}\/|‘.*?’/i.test(before)||
           (before.match(/[a-z]+/ig)||[]).length<4){skipped++;continue}
         out.push({before,start:line.index+index+segment.indexOf(before)});
       }

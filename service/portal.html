@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clarity · Private history</title>
+<style>body{max-width:720px;margin:auto;padding:22px;font:17px/1.6 system-ui;color:#143f39}textarea{width:100%;min-height:155px}button{padding:12px;margin:6px;border:0;border-radius:7px;background:#105746;color:white;font-size:16px}</style>
+<h1>Private history</h1><div id="login"></div><p id="status" role="status"></p>
+<main hidden><button id="logout">Sign out</button><button hidden id="usage">Count saved snapshots</button>
+<p>Import a Quick review JSON or paste a draft. Saving sends it to this private server.</p>
+<input id="file" type="file" accept=".txt,.json"><textarea autocomplete="off" aria-label="Snapshot" maxlength="500000" id="record"></textarea>
+<button id="save">Save snapshot</button><div id="items"></div>
+<section hidden><h2>Server comparison</h2><p>Use short passages. Both texts go to this server. Longer inputs may be truncated by the model.</p>
+<textarea autocomplete="off" maxlength="4000" id="source" aria-label="Source"></textarea><button id="compare">Compare with current text</button></section></main>
+<script src="https://accounts.google.com/gsi/client"></script><script>
+const $=id=>document.getElementById(id);
+let token;
+function safe(fn){return async()=>{try{await fn()}catch(e){$('status').textContent=e.message}}}
+async function call(path,method='GET',body){
+ const res=await fetch(path,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!res.ok)throw Error('Request failed ('+res.status+'). Check enrolment or sign in again.');
+ return res.json();
+}
+async function list(){
+ const {role,items}=await call('/history');
+ document.querySelector('main').hidden=false;$('login').hidden=true;
+ $('usage').hidden=role!=='administrator';$('status').textContent=role+' · '+items.length+' snapshots';
+ $('items').replaceChildren();
+ for(const [id,time] of items){
+   const row=document.createElement('div');row.textContent=new Date(time*1000).toLocaleString();
+   for(const title of ['Load','Delete']){
+     const b=document.createElement('button');b.textContent=title;
+     b.onclick=safe(async()=>{
+       if(title==='Load')$('record').value=(await call('/history/'+id)).content;
+       else if(confirm('Delete snapshot?')){await call('/history/'+id,'DELETE');await list()}
+     });row.append(b);
+   }
+   $('items').append(row);
+ }
+}
+$('file').onchange=safe(async()=>{const f=$('file').files[0];if(f.size>500000)throw Error('Choose a smaller snapshot');$('record').value=await f.text()});
+$('save').onclick=safe(async()=>{await call('/history','POST',{content:$('record').value});await list()});
+$('compare').onclick=safe(async()=>{$('status').textContent=JSON.stringify(await call('/compare','POST',{draft:$('record').value,source:$('source').value}))});
+$('usage').onclick=safe(async()=>{$('status').textContent=JSON.stringify(await call('/usage'))});
+$('logout').onclick=()=>{google.accounts.id.disableAutoSelect();token=null;$('record').value=$('source').value=$('file').value='';location.reload()};
+safe(async()=>{
+ const c=await (await fetch('/config')).json();
+ if(!c.client)throw Error('Google sign-in needs deployment configuration.');
+ document.querySelector('section').hidden=!c.inference;
+ google.accounts.id.initialize({client_id:c.client,callback:r=>{token=r.credential;safe(list)()}});
+ google.accounts.id.renderButton($('login'),{theme:'outline',size:'large'});
+})();
+</script></html>

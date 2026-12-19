@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quick review · OpenTour Clarity 2.0</title>
+<meta name="theme-color" content="#123e37"><meta name="referrer" content="no-referrer">
+<link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="quick.css"></head>
+<body><header><a href="./">OpenTour Clarity <b>2.0</b></a><a href="./#workspace">Full editor & uploads ↗</a></header>
+<main><div id="work">
+<div class="bar"><small>RESEARCH DESK</small><button hidden id="install">Install app</button></div>
+<h1>Check a draft</h1>
+<p>Start with a paragraph. Compare your sources, check the structure and save your evidence.</p>
+<section>
+<div class="bar"><label for="draft">1 &nbsp; Your paper</label><button id="demo">Try an example</button></div>
+<textarea dir="auto" id="draft" maxlength="100000" placeholder="Paste up to 100,000 characters"></textarea>
+<div class="bar"><select id="language" aria-label="Paper language"><option value="en">English</option><option value="te">తెలుగు · Telugu</option><option value="hi">हिन्दी · Hindi</option></select><span id="count"></span></div>
+</section>
+<section>
+<label for="ref">2 &nbsp; Comparison text</label>
+<textarea dir="auto" id="ref" maxlength="50000" placeholder="Paste a source, or skip for a writing check"></textarea>
+<label><input id="private" type="checkbox" checked> Privacy mode</label>
+<p id="boundary">Local review only. Turn this off to search online or download models.</p>
+<div id="network" hidden>
+<details open><summary>Find public sources</summary>
+<p>Send only the search terms below to public providers. Check them before searching.</p>
+<button id="suggest">Suggest terms from paper</button>
+<input id="query" maxlength="120" aria-label="Public search terms" placeholder="Enter up to 12 keywords">
+<button id="search">Search and rank</button><button id="library">Search saved index</button><button id="erase">Clear index</button>
+<p id="providers" role="status"></p><div id="results"></div></details>
+<details><summary>Check a reference with Crossref</summary>
+<p>Only the DOI is sent. Check the publication supports your claim before citing it.</p>
+<input id="doi" placeholder="10.1038/nature14539" aria-label="DOI">
+<input id="author" placeholder="Expected surname (optional)" aria-label="Surname">
+<input id="year" placeholder="Expected year (optional)" aria-label="Year">
+<button id="verify">Look up DOI</button><div id="record" role="status"></div></details>
+<details><summary>Compare languages and models</summary>
+<p>Downloads two multilingual models in sequence. Use Wi-Fi and a device with enough memory. Inputs stay on your device. Cosine scores measure related meaning, including across English, Telugu and Hindi. Review translations manually.</p>
+<button id="semantic">Compare with E5 and MiniLM</button><button id="cancel">Stop</button><div id="pair" role="status"></div></details>
+</div>
+<div id="selected"></div>
+<button class="primary" id="check">Review paper →</button><span id="message" role="status"></span>
+</section></div>
+<section id="report" hidden tabindex="-1"><small>OPENTOUR CLARITY &nbsp; / &nbsp; RESEARCH REPORT</small>
+<h2>Draft review</h2><div id="summary"></div><div id="findings"></div>
+<h3>Source evidence</h3><div id="evidence"></div><div id="citations"></div>
+<button class="primary" id="print">Print / Save PDF</button><button id="save">Download JSON with draft</button></section>
+<footer><a href="coach.zip" download>Download Chrome side panel (ZIP)</a> · <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/V2.md">Methods, API and limitations</a> · <a href="./features.html">Feature guide</a></footer>
+</main><script src="checker.js"></script><script src="quick.js"></script></body></html>

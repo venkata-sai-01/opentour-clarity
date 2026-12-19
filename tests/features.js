@@ -66,3 +66,16 @@ assert.equal(locateSequence('first half extra second half','first half second ha
 assert.equal(locateSequence('word','...','en'),null);
 const telugu='నమూనా పాఠ్యం';
 assert.deepEqual(locateSequence(telugu,telugu,'te'),[0,telugu.length]);
+
+const apiV2=require('../api/v2');
+{
+  const response={setHeader(){},status(code){this.code=code;return this},json(body){this.data=body}};
+  const request=body=>apiV2({headers:{'content-type':'application/json'},method:'POST',body},response);
+  request({text:'one two three four five six',sources:['two three four five six']});
+  assert.equal(response.code,200);
+  assert.equal(response.data.matched,5);
+  assert.equal(response.data.text,undefined);
+  request({text:'test',sources:['one'],minimum:-4});
+  assert.equal(response.code,400);
+  assert.equal(require('../paper-review').simplify('These results shows the the evidence.'),'These results show the evidence.');
+}

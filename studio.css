@@ -294,3 +294,5 @@ input,progress{accent-color:#007461}
 #paragraphNote{min-height:70px}
 @media(max-width:960px){#inspectMatch .pair{grid-template-columns:1fr}}
 @media print{#inspectMatch,#undoExclusion,#groupControls,#sourceControls{display:none!important}}
+
+.quickStart{display:inline-block;padding:9px 14px;border-radius:10px;background:#115846;color:white!important;font-weight:650;text-decoration:none;margin:3px 6px 3px 0}.quickStart:hover{text-decoration:underline}
