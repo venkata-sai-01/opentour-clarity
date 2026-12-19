@@ -52,7 +52,7 @@ const PaperReview=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=PaperReview;
 else (()=>{
-  if(!document.querySelectorAll)return;
+  if(!document.querySelectorAll||!document.getElementById('paperStudio'))return;
   const paper=$('s'),method=$('batchMethod'),note=$('paperStatus'),box=$('suggestions'),bar=$('paperProgress');
   let revision=0,base='',edits=[],running=false;
   function updateCounts(){

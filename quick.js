@@ -4,9 +4,10 @@ const node=(tag,s)=>{const n=document.createElement(tag);n.textContent=s;return 
 const action=(parent,label,fn)=>{const b=node('button',label);b.onclick=fn;parent.append(b)};
 const draft=el('draft'),ref=el('ref'),lang=el('language'),privacy=el('private');
 const words=s=>tokens(s,lang.value).map(t=>t.word);
-let selected=[],output,epoch=0,worker,request=new AbortController();
+let searchSummary=null,selected=[],output,epoch=0,worker,request=new AbortController();
 function stop(){worker?.terminate();worker=null;el('semantic').disabled=false;el('pair').replaceChildren()}
 function invalidate(){
+  window.resetStudio?.();
   el('report').hidden=true;output=null;stop();
   for(const id of ['evidence','citations','origin','excerpt'])el(id).replaceChildren();
   el('back').onclick=el('forward').onclick=el('origin').onchange=null;
@@ -17,7 +18,7 @@ function invalidate(){
 }
 draft.oninput=ref.oninput=lang.onchange=invalidate;
 privacy.onchange=()=>{
-  request.abort();request=new AbortController();epoch++;stop();
+  request.abort();request=new AbortController();epoch++;stop();window.cancelEditing?.();
   el('network').hidden=privacy.checked;
   el('boundary').textContent=privacy.checked?'Local review only. Turn this off to search online or download models.':'Online tools enabled. Your paper stays here. Only approved queries and DOI lookups leave this page.';
   el('search').disabled=el('verify').disabled=false;
@@ -26,8 +27,8 @@ privacy.onchange=()=>{
 for(const id of ['quotes','bibliography','phrase'])el(id).onchange=invalidate;
 el('demo').onclick=()=>{
   if((draft.value||ref.value||selected.length)&&!confirm('Replace the current example and sources?'))return;
-  selected=[];lang.value='en';el('quotes').checked=el('bibliography').checked=false;el('phrase').value='5';
-  draft.value='Abstract\nUrban trees cool nearby streets by providing shade. We measured temperatures at three sites [1].\nMethods\nWe measured each site at noon.\nResults\nThe shaded paths stayed cooler.';
+  window.clearOriginal?.();selected=[];lang.value='en';el('quotes').checked=el('bibliography').checked=false;el('phrase').value='5';
+  draft.value='Abstract\nUrban trees cool nearby streets by providing shade. We measured temperatures at three sites [1].\nMethods\nWe measured each site at noon.\nResults\nThe shaded paths stayed cooler. We make use of local observations in order to explain this result.';
   ref.value='On sunny days, urban trees cool nearby streets by providing shade and blocking direct sunlight.';
   invalidate();
 };
@@ -37,7 +38,7 @@ function library(){
   catch{return []}
 }
 el('erase').onclick=()=>{localStorage.removeItem(indexKey);el('providers').textContent='Index cleared on this device.';el('results').replaceChildren()};
-function rank(rows){
+function rank(rows,auto=false){
   const terms=new Set(words(el('query').value));
   const paper=draft.value.slice(0,30000);
   const windows=new Map(),list=tokens(paper,lang.value);
@@ -55,6 +56,12 @@ function rank(rows){
     return {r,hits,common};
   }).sort((a,b)=>b.hits-a.hits||b.common-a.common);
   const box=el('results');box.replaceChildren();
+  if(auto&&draft.value.trim()){
+   const shortlist=scored.filter(s=>(s.hits||s.common)&&s.r.rights!=='Title only'&&!selected.some(r=>r.url===s.r.url)).slice(0,Math.max(0,Math.min(5,12-selected.length)));
+   if(shortlist.length){
+    selected.push(...shortlist.map(s=>s.r));invalidate();el('check').click();
+   }else el('providers').textContent+=' No new matching excerpts available.';
+  }
  const academic=rows.filter(r=>['OpenAlex','Crossref','arXiv','Europe PMC'].includes(r.provider));
  if(academic.length)action(box,'Save academic records to local index',()=>{
    const merged=[...new Map([...academic,...library()].map(r=>[r.url,r])).values()].slice(0,150);
@@ -101,10 +108,11 @@ function lookup(id,target,path,show){
    finally{if(i===epoch)el(id).disabled=false}
  };
 }
-el('query').oninput=()=>el('results').replaceChildren();
+el('query').oninput=()=>{searchSummary=null;el('results').replaceChildren()};
 lookup('search','providers',()=>{el('results').replaceChildren();return '/api/research?q='+encodeURIComponent(el('query').value.trim())},(data,box)=>{
+ searchSummary={count:data.rows.length,providers:data.providers};
  box.textContent=data.providers.map(p=>p.provider+' '+(p.status==='ok'?p.count:p.status)).join(' · ')+'. Ranked by matching words and keywords. Titles and snippets have limited coverage.';
- rank(data.rows);
+ rank(data.rows,el('autoSelect').checked);
 });
 for(const k of ['doi','author','year'])el(k).oninput=()=>el('record').replaceChildren();
 lookup('verify','record',()=>'/api/v2?doi='+encodeURIComponent(el('doi').value.trim().replace(/^https?:\/\/doi.org\//i,'')),(m,box)=>{
@@ -152,7 +160,8 @@ el('check').onclick=()=>{
  }));
  inspect(data,refs,text);
  if(data.matched)el('citations').prepend(node('p','Review every highlighted passage for attribution. Check the original source and verify its DOI before adding a missing reference.'));
- output={text,language:lang.value,metrics,findings,sources:refs.map(({text,...meta})=>meta),comparison:data};
+ output={text,searchSummary,language:lang.value,metrics,findings,sources:refs.map(({text,...meta})=>meta),comparison:data};
+ window.measurePaper?.(output,refs);
  el('report').hidden=false;el('report').focus();el('report').scrollIntoView();
 };
 el('print').onclick=()=>window.print();
@@ -162,9 +171,10 @@ el('semantic').onclick=()=>{
  stop();const box=el('pair');
  if(!sources().length||!draft.value.trim()){box.textContent='Add both a draft and a source.';return}
  el('semantic').disabled=true;
+ const scores=[];
  const run=()=>{
   const model=queue.shift();
-  if(!model){el('semantic').disabled=false;return}
+  if(!model){el('semantic').disabled=false;window.combineScores?.(scores);return}
   const line=node('p','Loading '+model);box.append(line);
   const current=worker=new Worker('model-worker.js',{type:'module'});
   function finish(s){if(worker!==current)return;line.textContent=s;current.terminate();worker=null;run()}
@@ -172,11 +182,13 @@ el('semantic').onclick=()=>{
   current.onmessage=({data})=>{
    if(data.progress){line.textContent=data.progress;return}
    const top=data.result?.rows[0];
-   finish(top?data.result.model+' · best cosine '+top.cosine.toFixed(3)+' · “'+top.draft+'” ↔ “'+top.source+'” · '+top.name:model+' · '+data.error);
+   const blend=top&&model==='mini'?0.8*top.cosine+0.2*compare(top.draft,[top.source],3).sources[0].vocabulary/100:null;
+   if(top&&worker===current)scores.push({blend,model:data.result.model,cosine:top.cosine,source:top.name,pair:top.source,relevance:top.relevance});
+   finish(top?data.result.model+' · best cosine '+top.cosine.toFixed(3)+(blend===null?'':' · combined similarity '+blend.toFixed(3))+' · “'+top.draft+'” ↔ “'+top.source+'” · '+top.name:model+' · '+data.error);
   };
-  current.postMessage({model,text:draft.value,refs:sources()});
+  current.postMessage({model,text:draft.value,refs:sources(),rerank:el('rerank').checked});
  };
- const queue=['70','e5'];run();
+ const queue=el('models').value.split(',');run();
 };
 el('cancel').onclick=stop;
 if('serviceWorker' in navigator&&location.protocol!=='chrome-extension:')navigator.serviceWorker.register('offline.js').catch(()=>{});
@@ -210,6 +222,6 @@ el('shareDemo').onclick=async()=>{
  try{await navigator.clipboard.writeText(sample);el('shared').textContent='Sample link copied.'}
  catch{el('shared').textContent=sample}
 };
-if(new URLSearchParams(location.search).get('sample')==='trees'&&!draft.value&&!ref.value){
+window.addEventListener('DOMContentLoaded',()=>{if(new URLSearchParams(location.search).get('sample')==='trees'&&!draft.value&&!ref.value){
  el('demo').click();el('check').click();
-}
+}});

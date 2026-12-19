@@ -20,11 +20,12 @@ copyFileSync(hf,'vendor/transformers.min.js');
 copyFileSync(hf,'dist/public/vendor/transformers.min.js');
 copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-LICENSE');
 const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g),m=>m[1]);
-for(const file of [...scripts,'vault.html','vault.js','cloud.html','cloud.js','quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
+for(const file of [...scripts,'studio3.js','exports3.js','vault.html','vault.js','cloud.html','cloud.js','quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
 copyFileSync('examples/sample_report.html','dist/public/sample_report.html');
 copyFileSync('fingerprints.js','dist/public/fingerprints.js');
 for(const [src,name] of [
+  ['pdf-lib/dist/pdf-lib.min.js','pdf-lib.min.js'],['pdf-lib/LICENSE.md','PDFLIB-LICENSE'],['fflate/umd/index.js','fflate.js'],['fflate/LICENSE','FFLATE-LICENSE'],
   ['tesseract.js/dist/tesseract.min.js','tesseract.min.js'],
   ['tesseract.js/dist/worker.min.js','worker.min.js'],
   ['tesseract.js-core/tesseract-core-lstm.wasm.js','tesseract-core-lstm.wasm.js'],

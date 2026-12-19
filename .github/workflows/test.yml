@@ -42,6 +42,8 @@ jobs:
           .venv/bin/python -m pip install 'playwright>=1.52,<2'
           .venv/bin/python -m playwright install --only-shell chromium
           .venv/bin/python tests/browser_test.py
+          .venv/bin/python tests/paper3.py
+          .venv/bin/python tests/quick.py
       - name: Test optional source converters
         run: |
           echo '<html><body>Library example</body></html>' > sample.html

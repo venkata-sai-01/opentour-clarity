@@ -92,7 +92,7 @@ const Documents=(()=>{
     ensure(!/<!DOCTYPE|<!ENTITY/i.test(xml),'Unsupported XML declarations.');
     const doc=new DOMParser().parseFromString(xml,'application/xml');
     ensure(!doc.getElementsByTagName('parsererror').length,'Could not read the document XML.');
-    const lines=[],flags=[];
+    const lines=[],flags=[],locked=[];
     let length=0;
     const elements=name=>doc.getElementsByTagNameNS('*',name);
     if(!odt){
@@ -113,9 +113,10 @@ const Documents=(()=>{
       }
       length+=line.length+1;
       ensure(length<=TEXT+1,'Extracted text exceeds one million characters. Split the document.');
+      if(p.closest('tbl')||p.getElementsByTagNameNS('*','drawing').length||p.getElementsByTagNameNS('*','oMath').length||p.getElementsByTagNameNS('*','fldChar').length)locked.push(lines.length);
       lines.push(line);
     }
-    return {text:lines.join('\n'),flags};
+    return {text:lines.join('\n'),flags,locked};
   }
   async function pdf(file,progress,cancel){
     let lib;
@@ -127,7 +128,7 @@ const Documents=(()=>{
     let reader,scanned=0;
     const task=lib.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false,
       disableFontFace:true,useSystemFonts:true,stopAtErrors:false,maxImageSize:scan?20000000:0});
-    const pages=[],blank=[];
+    const pages=[],blank=[],layout=[];
     let length=0;
     cancel.addEventListener('abort',()=>task.destroy(),{once:true});
     try{
@@ -139,7 +140,7 @@ const Documents=(()=>{
         const page=await doc.getPage(i);
         try{
           const {items}=await page.getTextContent();
-          let line='',prev;
+          let line='',prev;const runs=[];
           for(const item of items){
             if(typeof item.str!=='string')continue;
             if(prev&&!/\s$/.test(line)&&!/^\s/.test(item.str)){
@@ -147,6 +148,7 @@ const Documents=(()=>{
               if(Math.abs(item.transform[5]-prev.transform[5])>Math.max(2,item.height*.7))line+='\n';
               else if(gap>Math.max(1,item.height*.16))line+=' ';
             }
+            if(item.str.trim())runs.push({start:line.length,text:item.str,t:item.transform,w:item.width,h:item.height});
             line+=item.str+(item.hasEOL?'\n':'');
             prev=item;
           }
@@ -174,10 +176,13 @@ const Documents=(()=>{
           if(!line.trim())blank.push(i);
           length+=line.length+2;
           ensure(length<=TEXT,'Extracted text exceeds one million characters. Split the PDF.');
+          const base=length-line.length-2-(line.length-line.trimStart().length);
+          layout.push(runs.map(r=>({...r,start:r.start+base})));
+          length-=line.length-line.trim().length;
           pages.push(line.trim());
         }finally{page.cleanup();}
       }
-      return {text:pages.join('\n\n'),flags:[...(scanned?['OCR applied to '+scanned+' pages. Verify the text.']:[]),...(blank.length?[blank.length+' unread pages. Check for scans, blank pages or the OCR limit.']:[])]};
+      return {text:pages.join('\n\n'),layout,flags:[...(scanned?['OCR applied to '+scanned+' pages. Verify the text.']:[]),...(blank.length?[blank.length+' unread pages. Check for scans, blank pages or the OCR limit.']:[])]};
     }catch(e){
       if(e.name==='PasswordException')throw Error('Use a PDF without a password.');
       throw e;
@@ -239,6 +244,7 @@ const Documents=(()=>{
       $('cancelImport').hidden=true;$('s').readOnly=false;
     }
   }
+  if(!$('sf'))return {read};
   for(const id of ['sf','rf']){
     $(id).onchange=()=>load(id,Array.from($(id).files));
     const area=$(id==='sf'?'draftDrop':'sourceDrop');

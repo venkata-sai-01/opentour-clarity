@@ -2,11 +2,11 @@
 <title>Encrypted report backups · OpenTour Clarity</title><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="quick.css"></head>
 <body><header><a href="./">OpenTour Clarity</a><a href="quick.html">Quick review ↗</a></header>
 <main><small>REPORT HISTORY</small><h1>Protect a report</h1>
-<p>Choose a JSON report from Quick review or the full editor. Encryption runs here on your device. Keep your passphrase in a password manager. A lost passphrase cannot be reset.</p>
-<section><label for="file">Report JSON or encrypted .ot1 backup</label><input id="file" type="file" accept=".json,.ot1">
+<p>Choose a revised PDF or DOCX (up to 4 MB), or a JSON report (up to 2.1 MB). Encryption runs here on your device. Keep your passphrase in a password manager. A lost passphrase cannot be reset.</p>
+<section><label for="file">PDF, DOCX, JSON or encrypted backup</label><input id="file" type="file" accept=".json,.pdf,.docx,.ot1,.ot2">
 <label for="phrase">Separate backup passphrase · 14+ characters</label>
 <input type="password" id="phrase" autocomplete="off">
-<button class="primary" id="protect">Encrypt and download</button><button id="restore">Decrypt and download JSON</button>
+<button class="primary" id="protect">Encrypt and download</button><button id="restore">Decrypt and download</button>
 <p id="status" role="status"></p></section>
 <section><h2>Cloud backups</h2><p id="availability" role="status">Checking availability…</p>
 <div id="login" hidden><label>Email<input type="email" id="email" autocomplete="username"></label>

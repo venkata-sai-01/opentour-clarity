@@ -1,4 +1,6 @@
-# OpenTour Clarity
+# OpenTour Clarity 3.0
+
+[Paper Studio guide and benchmark](docs/V3.md) · Upload PDF or DOCX → compare sources → Rewrite entire paper → approve edits → apply and recheck → download revised PDF or Word.
 
 **[Try the free similarity checker](https://opentour-clarity.vercel.app/quick.html?sample=trees)** · [Encrypted report backups](https://opentour-clarity.vercel.app/vault.html) · [Supabase setup](docs/VAULT.md)
 

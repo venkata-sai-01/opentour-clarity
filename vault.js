@@ -15,28 +15,36 @@ async function key(salt){
 }
 async function fileText(){
  const f=$('file').files[0];
- if(!f||f.size>3000000)throw Error('Choose a file up to 3 MB.');
+ if(!f||f.size>6000000)throw Error('Choose a file up to 6 MB.');
  return f.text();
 }
 async function protect(){
- const text=await fileText();
- try{JSON.parse(text)}catch{throw Error('Choose a JSON report first.')}
- if(encode(text).length>2100000)throw Error('Use a JSON report under 2.1 MB.');
+ const file=$('file').files[0];
+ if(!file||file.size>4000000)throw Error('Choose a PDF or DOCX under 4 MB or a JSON report under 2.1 MB.');
+ const data=new Uint8Array(await file.arrayBuffer());
+ const binary=/\.(pdf|docx)$/i.test(file.name);
+ if(binary){
+  const sig=String.fromCharCode(...data.slice(0,5));
+  if(/\.pdf$/i.test(file.name)?sig!=='%PDF-':!sig.startsWith('PK'))throw Error('Invalid file signature.');
+ }else{
+  if(file.size>2100000)throw Error('Use a JSON report under 2.1 MB.');
+  try{JSON.parse(new TextDecoder().decode(data))}catch{throw Error('Choose a PDF, DOCX or JSON report.')}
+ }
  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
- const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(salt),encode(text));
- return ['OT1',b64(salt),b64(iv),b64(new Uint8Array(encrypted))].join('.');
+ const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,...(binary?{additionalData:encode('OT2')}:{})},await key(salt),data);
+ return [binary?'OT2':'OT1',b64(salt),b64(iv),b64(new Uint8Array(encrypted))].join('.');
 }
 function download(text,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 async function restore(text){
  const fields=text.split('.');
- if(fields.length!==4||fields[0]!=='OT1'||text.length>3000000)throw Error('Choose an OpenTour .ot1 file.');
+ if(fields.length!==4||!['OT1','OT2'].includes(fields[0])||text.length>6000000)throw Error('Choose an OpenTour backup file.');
  try{
   const salt=unpack(fields[1]),iv=unpack(fields[2]);
   if(salt.length!==16||iv.length!==12)throw Error();
-  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv},await key(salt),unpack(fields[3]));
-  download(data,'clarity-report.json');
+  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv,...(fields[0]==='OT2'?{additionalData:encode('OT2')}:{})},await key(salt),unpack(fields[3]));
+  download(data,fields[0]==='OT1'?'clarity-report.json':new Uint8Array(data)[0]===37?'manuscript.pdf':'manuscript.docx');
  }catch{throw Error('Check the passphrase and backup file. No data was restored.')}
 }
 function bind(button,fn,box='note'){
@@ -47,7 +55,7 @@ function bind(button,fn,box='note'){
   finally{button.disabled=false}
  };
 }
-bind($('protect'),async()=>download(await protect(),'clarity.ot1'),'status');
+bind($('protect'),async()=>{const payload=await protect();download(payload,'clarity.'+payload.slice(0,3).toLowerCase())},'status');
 bind($('restore'),async()=>restore(await fileText()),'status');
 let config,token='',generation=0;
 function clear(){
@@ -77,7 +85,7 @@ async function list(){
   function add(label,fn){const b=document.createElement('button');b.textContent=label;bind(b,fn);card.append(b)}
   add('Download encrypted',async()=>{
    const result=await api(path+'&select=envelope');
-   if(version===generation&&result.length)download(result[0].envelope,'clarity.ot1');
+   if(version===generation&&result.length)download(result[0].envelope,'clarity.'+result[0].envelope.slice(0,3).toLowerCase());
   });
   add('Delete',async()=>{
    if(!confirm('Delete this encrypted backup permanently?'))return 'Cancelled.';
