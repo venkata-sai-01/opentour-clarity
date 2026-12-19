@@ -1,10 +1,12 @@
-const {createRemoteJWKSet,jwtVerify}=require('jose');
-const googleKeys=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
+let googleKeys;
 const client=()=>{
  const id=(process.env.GOOGLE_CLIENT_ID||'').trim();
  return /^[\w-]+\.apps\.googleusercontent\.com$/.test(id)?id:null;
 };
-async function verify(req,keys=googleKeys){
+async function verify(req,keys){
+ const {createRemoteJWKSet,jwtVerify}=await import('jose');
+ googleKeys??=createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
+ keys??=googleKeys;
  const id=client();
  const auth=req.headers.authorization||'';
  const nonce=(req.headers.cookie||'').match(/(?:^|;\s*)__Host-clarity=([a-f0-9]{64})(?:;|$)/)?.[1];

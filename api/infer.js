@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path');
 let ready,active=0;
 async function openModel(){
  const ort=require('onnxruntime-node');
- const {Tokenizer}=require('@huggingface/tokenizers');
+ const {Tokenizer}=await import('@huggingface/tokenizers');
  const dir=path.join(process.cwd(),'cloud-model');
  const tokenizer=new Tokenizer(JSON.parse(fs.readFileSync(path.join(dir,'tokenizer.json'),'utf8')),{});
  const session=await ort.InferenceSession.create(path.join(dir,'model_quantized.onnx'),{intraOpNumThreads:1,interOpNumThreads:1});
