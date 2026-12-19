@@ -58,3 +58,11 @@ console.log('Reversible exclusions and overlapping source counts passed');
 require('./research.js');
 require("./evidence.js");
 require('./whole_paper.js');
+
+const {locateSequence}=require('../checker');
+assert.deepEqual(locateSequence('a a a b','A A B','en'),[2,7]);
+assert.deepEqual(locateSequence('...A, b. C!','a b c','en'),[3,10]);
+assert.equal(locateSequence('first half extra second half','first half second half','en'),null);
+assert.equal(locateSequence('word','...','en'),null);
+const telugu='నమూనా పాఠ్యం';
+assert.deepEqual(locateSequence(telugu,telugu,'te'),[0,telugu.length]);

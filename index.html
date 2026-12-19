@@ -137,12 +137,23 @@
 <div id="breakdown" aria-hidden="true"><span></span><span></span></div>
 <div class="reviewLegend"><span id="uniqueCount"></span><span id="sharedCount"></span><span id="otherCount"></span></div>
 <p id="changes" role="status"></p>
+<div id="undoExclusion" hidden><label>Excluded items<select id="excludedList"></select></label><button id="restoreItem">Restore selected item</button></div>
 </div>
 <div class="row" id="actionStrip"><div class="row"><button id="reviseHit" class="primary">Revise passage</button><button data-review>Review whole paper</button><button id="showCoach">Citation check</button></div><button id="showGrade">Feedback &amp; grading</button></div>
 <div class="results"><div><div class="row"><strong>Highlighted text</strong><div><button id="prevHit" aria-label="Previous match">↑</button> <span id="position">0 / 0</span> <button id="nextHit" aria-label="Next match">↓</button></div></div>
 <button id="skipHit" hidden>Exclude selected highlight</button>
+<details id="inspectMatch" hidden><summary>Compare with source</summary>
+<label>Matching source<select id="compareOrigin"></select></label>
+<div class="pair"><div><h4>Your passage</h4><div id="paperContext" dir="auto"></div></div>
+<div><h4>Source passage</h4><div id="sourceContext" dir="auto"></div></div></div>
+<p id="contextNote" role="status"></p></details>
 <div id="passages" dir="auto"></div></div><aside class="matches">
 <div role="group" aria-label="Report view"><button id="showSources" aria-pressed="true">Sources</button> <button id="showMatches" aria-pressed="false">Match groups</button></div>
+<div id="groupControls" hidden>
+<label>Review by citation cue<select id="groupKind"></select></label>
+<label>Match coverage<select id="groupScope"><option value="all">All sources</option><option value="one">One source only</option><option value="shared">Multiple sources</option></select></label>
+<p id="groupResult" role="status"></p></div>
+<div id="sourceControls"><label>Source order<select id="sourceOrder"><option value="original">Original order</option><option value="matched">Most matching words</option><option value="name">Name</option></select></label></div>
 <p id="matchLegend" hidden>Quotation and citation cues are approximate. Review the source before making a decision.</p><ol id="categories" hidden></ol><div id="sources"></div></aside></div>
 <p>Each matching word counts once. Select a highlight to see its sources. Exclusions apply to this report until your next check. A match alone cannot establish plagiarism.</p></section>
 <div id="revise" class="desk">
@@ -276,7 +287,9 @@
 <section id="studio"><small>FEEDBACK STUDIO</small><h2>Annotate a draft</h2>
 <p>Freeze the text, then tap a paragraph or drop a comment onto it. Changes to the draft do not change the frozen copy.</p>
 <button id="freeze">Freeze current draft</button>
-<div id="bank"></div><input id="custom" placeholder="New reusable comment" aria-label="New reusable comment"><button id="addMark">Add comment</button>
+<label>Link the next comment to a rubric criterion<select id="noteCriterion"></select></label>
+<div id="bank"></div><label>Comment on selected paragraph<textarea id="paragraphNote" rows="2" maxlength="1000"></textarea></label>
+<button id="addNote">Attach comment</button><input id="custom" placeholder="New reusable comment" aria-label="New reusable comment"><button id="addMark">Add comment</button>
 <details><summary>Rubric and comment library</summary><p>One criterion per line, four in total. Edit and save a reusable set. Files contain labels and quick comments only.</p>
 <label>Criteria<textarea id="criteria">Argument
 Evidence
@@ -292,8 +305,14 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 <label>Feedback notes<textarea id="feedback" dir="auto" placeholder="Add comments for the next draft…"></textarea></label><button id="returnFile">Save annotated review</button>
 <label>Read a saved review<input id="loadReview" type="file" accept=".json"></label></section>
 <section id="historyPanel"><h2>Writing history</h2><p>Snapshots last until you leave this page. Paste events alone cannot establish authorship.</p>
+<div id="activityStats" class="activityStats"></div>
+<label><input id="autoHistory" type="checkbox"> Save a revision after 5 seconds of inactivity</label>
+<p>Active time counts up to 30 seconds between edits. Only this tab is observed. The activity export includes times and counts, without your text.</p>
 <button id="snapshot">Save revision</button> <button id="replay">Replay ▷</button> <button id="clearHistory">Clear history</button>
-<pre id="history"></pre><pre id="playback" dir="auto"></pre>
+<button id="exportActivity">Download activity summary</button>
+<div id="historyNav" hidden><label>Revision <span id="frameNumber"></span><input type="range" min="1" max="1" value="1" id="frame"></label>
+<div class="row"><button id="frameBack">← Previous</button><button id="frameNext">Next →</button></div></div>
+<p role="status" id="frameInfo"></p><details><summary>Revision log</summary><pre id="history"></pre></details><pre id="playback" dir="auto"></pre>
 </section>
 <section id="lab"><h2>AI writing review</h2>
 <p>Use at least 400 characters of English prose. Models run on your device and may sample longer papers. Use Wi-Fi for the first download.</p>
@@ -316,7 +335,7 @@ Attribution</textarea></label><button id="applyLabels">Apply rubric</button> <bu
 </div><div class="row actions"><div><button id="shareApp">Share app</button> <button id="shareSample">Share sample</button> <span id="shareLink" role="status"></span></div>
 <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/CONTRIBUTING.md">Contribute on GitHub ↗</a></div>
 <div class="guides" aria-label="Getting started guides">Quick guides &nbsp; <a lang="en" href="https://opentour-clarity.vercel.app/guide-en.html">English</a> · <a lang="te" href="https://opentour-clarity.vercel.app/guide-te.html">తెలుగు</a> · <a lang="hi" href="https://opentour-clarity.vercel.app/guide-hi.html">हिन्दी</a> · <a lang="es" href="https://opentour-clarity.vercel.app/guide-es.html">Español</a> · <a lang="pt" href="https://opentour-clarity.vercel.app/guide-pt.html">Português</a></div>
-<footer>OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
+<footer><a href="https://opentour-clarity.vercel.app/features.html" target="_blank" rel="noopener noreferrer">Explore all tools and limitations ↗</a> · OpenTour Clarity · Independent writing studio. Local comparison uses only the sources you provide. No automatic web or student archive search. <a href="https://github.com/venkata-sai-01/opentour-clarity#readme">Methods &amp; setup ↗</a></footer>
 </main>
 <script src="languages.js"></script><script src="checker.js"></script><script src="metric.js"></script><script src="app.js"></script><script src="writing.js"></script><script src="coach.js"></script><script src="review.js"></script><script src="workspace.js"></script><script src="discovery.js"></script><script src="imports.js"></script><script src="interface.js"></script><script src="desk.js"></script><script src="research.js"></script>
 <script src="fingerprints.js"></script><script src="evidence.js"></script><script src="evidence-ui.js"></script><script src="paper-review.js"></script><script src="models-ui.js"></script>

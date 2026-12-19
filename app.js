@@ -16,6 +16,7 @@ function reset(message='Run a new comparison to update your report.') {
   $('position').textContent='0 / 0';
   $('score').className='';$('bar').className='';
   report = reviewState = null;
+  window.reviewTools?.clear();
   $('reviewBar').hidden=$('skipHit').hidden=true;
   $('reportTitle').textContent = $('status').textContent = '';
   if($('s').value!==checkedWriting){
@@ -227,6 +228,7 @@ function renderReview(selected=0,focusSource=null){
     const ids=result.attribution[k];
     const item=document.createElement('li');
     const group=typeof window.matchCue==='function'?window.matchCue(s,start,end):'Match';
+    if(item.dataset)item.dataset.cue=group;
     item.textContent=group+' · '+(ids.length>1?'Multiple sources':'Single source')+' · '+mark.textContent.slice(0,120);
     item.tabIndex=0;item.onclick=()=>jumpTo(k);item.onkeydown=e=>{if(e.key==='Enter')jumpTo(k);};
     $('categories').append(item);
@@ -240,6 +242,7 @@ function renderReview(selected=0,focusSource=null){
   }
   $('passages').append(s.slice(pos));
   report = {...result,excludeAbstract:!!$('abstract').checked,hasTemplate:!!$('template').value.trim(),originalLang,translatedToEnglish:english,submission:s};
+  window.reviewTools?.render();
   $('save').disabled = false;
   if(result.spans.length)jumpTo(Math.min(selected,result.spans.length-1),false);
   window.deskUpdate?.();
@@ -274,6 +277,7 @@ $('download').onclick = () => {
 };
 $('example').onclick = () => {
   if (($('s').value || $('r').value || references.length) && !confirm('Replace the draft and sources with an example?')) return;
+  $('clearHistory').click();
   $('r').value='Urban trees cool nearby streets by providing shade and reducing heat.';
   $('s').value='Urban trees cool nearby streets by providing shade. Our study also measures humidity at noon.';
   const demo=$('demoLang').value||'en';

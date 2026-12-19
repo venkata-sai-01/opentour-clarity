@@ -1,0 +1,366 @@
+[
+  [
+    "Similarity",
+    "Highlighted matches",
+    "Browser",
+    "Open the sample report. Select any highlight to see the sources behind it.",
+    "https://guides.turnitin.com/hc/en-us/articles/27395528629517-Navigating-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Word coverage and percentage",
+    "Browser",
+    "Each matching word counts once. The percentage covers eligible words in the checked text.",
+    "https://guides.turnitin.com/hc/en-us/articles/23435833938701-Understanding-the-similarity-score"
+  ],
+  [
+    "Similarity",
+    "Overlapping sources",
+    "Browser",
+    "Review shared wording in the breakdown. Switch sources in Compare with source.",
+    "https://guides.turnitin.com/hc/en-us/articles/30873604490381-Viewing-multiple-sources-matched-to-the-same-text-in-the-new-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Source context",
+    "Browser",
+    "Compare the draft with the first complete matching word sequence in a selected source. Joined matches can span separate phrases.",
+    "https://guides.turnitin.com/hc/en-us/articles/27395528629517-Navigating-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Source ranking",
+    "Browser",
+    "Sort by exact matched words, name or original order. Reference numbers stay fixed.",
+    "https://guides.turnitin.com/hc/en-us/articles/27395528629517-Navigating-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Match groups",
+    "Browser",
+    "Filter the list by quotation and citation cues, or by single and multiple sources. These cues use patterns and need human review.",
+    "https://guides.turnitin.com/hc/en-us/articles/28057483210637-How-do-the-Match-Groups-work-in-the-new-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Small match filters",
+    "Browser",
+    "Choose a minimum phrase length or ignore matches shorter than one percent of the draft.",
+    "https://guides.turnitin.com/hc/en-us/articles/27396134275597-Managing-filters-and-exclusions-in-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Quotation and reference filters",
+    "Browser",
+    "Exclude recognized quotes, reference sections, an English abstract or literal assignment text. Check the resulting word count.",
+    "https://guides.turnitin.com/hc/en-us/articles/27396134275597-Managing-filters-and-exclusions-in-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Source exclusions",
+    "Browser",
+    "Exclude a source while keeping at least one active. Overlapping matches from active sources remain.",
+    "https://guides.turnitin.com/hc/en-us/articles/27396134275597-Managing-filters-and-exclusions-in-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Highlight exclusions and restoration",
+    "Browser",
+    "Remove a highlight from the score. Restore any one exclusion or the full set. A new comparison resets exclusions.",
+    "https://guides.turnitin.com/hc/en-us/articles/27396134275597-Managing-filters-and-exclusions-in-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Report downloads",
+    "Browser",
+    "Save PDF through Print, a local HTML report, a JSON report or CSV evidence. These exports may contain draft text.",
+    "https://guides.turnitin.com/hc/en-us/articles/27395528629517-Navigating-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Similarity",
+    "Search across all licensed publications",
+    "Unavailable",
+    "OpenTour has no Turnitin content license. Public research searches cover only selected providers and excerpts.",
+    "https://in.turnitin.com/products/similarity/"
+  ],
+  [
+    "Similarity",
+    "Historical internet archive",
+    "Unavailable",
+    "There is no comprehensive web crawl or historical archive. Add source text that you have permission to use.",
+    "https://in.turnitin.com/products/similarity/"
+  ],
+  [
+    "Similarity",
+    "Worldwide student paper archive",
+    "Unavailable",
+    "There is no access to student submissions held by Turnitin or other institutions.",
+    "https://in.turnitin.com/products/similarity/"
+  ],
+  [
+    "Similarity",
+    "Private source library",
+    "Private setup",
+    "Import authorized material into the local library and search it for candidate passages.",
+    "https://in.turnitin.com/products/similarity/"
+  ],
+  [
+    "Similarity",
+    "Translated matching",
+    "Partial",
+    "Compare an English translation with English sources when a compatible translator is available. Highlights refer to the translated text.",
+    "https://guides.turnitin.com/hc/en-us/articles/30570324172941-Translated-Matching-in-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Writing",
+    "Draft checks",
+    "Browser",
+    "Compare a draft with supplied sources before submission. Review the highlights, edit the passage and check again.",
+    "https://in.turnitin.com/products/features/draft-coach/"
+  ],
+  [
+    "Writing",
+    "Citation checks",
+    "Partial",
+    "Draft coach checks common in-text patterns and possible missing references. Verify the publication and style manually.",
+    "https://in.turnitin.com/products/features/draft-coach/"
+  ],
+  [
+    "Writing",
+    "Grammar and clarity",
+    "Partial",
+    "Use English writing hints or review model suggestions one sentence at a time. Confirm the intended meaning before accepting.",
+    "https://in.turnitin.com/products/features/draft-coach/"
+  ],
+  [
+    "Writing",
+    "Word processor support",
+    "Partial",
+    "An optional browser side panel works alongside online editors. OpenTour has no native Office or Google Docs add-in.",
+    "https://in.turnitin.com/products/features/draft-coach/"
+  ],
+  [
+    "Writing",
+    "Writing playback",
+    "Browser",
+    "Use Writing history to save snapshots, step through revisions and pause playback. Automatic snapshots are optional.",
+    "https://guides.turnitin.com/hc/en-us/articles/36916426919949-Reviewing-the-Writing-Report"
+  ],
+  [
+    "Writing",
+    "Activity report",
+    "Browser",
+    "See edits, pasted word counts and estimated active time. Export counts and revision times separately from the manuscript.",
+    "https://guides.turnitin.com/hc/en-us/articles/36916426919949-Reviewing-the-Writing-Report"
+  ],
+  [
+    "Writing",
+    "Paste locations and provenance",
+    "Partial",
+    "The editor counts paste events. It cannot determine where the text originated or what was written in other apps.",
+    "https://guides.turnitin.com/hc/en-us/articles/36916426919949-Reviewing-the-Writing-Report"
+  ],
+  [
+    "Writing",
+    "Guided assistant",
+    "Private setup",
+    "An optional local Ollama connection provides coaching and follow-up questions. The public site does not host the private model.",
+    "https://guides.turnitin.com/hc/en-us/articles/36132287301005-Using-Turnitin-Clarity-s-AI-Assistant"
+  ],
+  [
+    "Writing",
+    "Assignment-specific coaching",
+    "Private setup",
+    "Teachers can configure the classroom pilot’s coaching mode. This only affects coaching inside the pilot.",
+    "https://guides.turnitin.com/hc/en-us/articles/36917894295693-Creating-a-Clarity-assignment"
+  ],
+  [
+    "Integrity",
+    "AI writing indicator",
+    "Partial",
+    "Optional English model scores are experimental. They are separate from source matches and cannot establish authorship.",
+    "https://guides.turnitin.com/hc/en-us/articles/22774058814093-Using-the-AI-Writing-Report"
+  ],
+  [
+    "Integrity",
+    "AI paraphrasing and detector evasion labels",
+    "Unavailable",
+    "OpenTour provides no validated labels for these categories. Related passage search compares meaning across supplied texts.",
+    "https://guides.turnitin.com/hc/en-us/articles/22774058814093-Using-the-AI-Writing-Report"
+  ],
+  [
+    "Integrity",
+    "Invisible and substituted characters",
+    "Browser",
+    "Draft coach flags selected invisible controls and mixed scripts. Legitimate multilingual writing may trigger a flag.",
+    "https://guides.turnitin.com/hc/en-us/articles/27397357797517-Integrity-Flags-in-the-new-enhanced-Similarity-Report"
+  ],
+  [
+    "Integrity",
+    "File metadata and hidden formatting",
+    "Private setup",
+    "The private document inspector checks supported PDF and DOCX properties. Findings depend on the original file and parser.",
+    "https://guides.turnitin.com/hc/en-us/articles/23980873584909-Viewing-document-details"
+  ],
+  [
+    "Integrity",
+    "Writing consistency",
+    "Partial",
+    "Compare one previous sample and review style differences. These differences cannot identify a writer.",
+    "https://guides.turnitin.com/hc/en-us/articles/22043249186701-Creating-an-Authorship-Report"
+  ],
+  [
+    "Integrity",
+    "Institutional authorship dashboard",
+    "Unavailable",
+    "There is no institution-wide authorship investigation or contract cheating classifier.",
+    "https://guides.turnitin.com/hc/en-us/articles/22042613944845-The-Authorship-Dashboard"
+  ],
+  [
+    "Feedback",
+    "Paragraph annotations",
+    "Browser",
+    "Freeze the draft, choose a paragraph and attach a comment. Export the annotated review as JSON.",
+    "https://guides.turnitin.com/hc/en-us/articles/35446790262541-Navigating-the-new-grading-and-feedback-experience"
+  ],
+  [
+    "Feedback",
+    "Reusable comments",
+    "Browser",
+    "Add custom comments to the bank. Save or load a reusable set with rubric labels and weights.",
+    "https://guides.turnitin.com/hc/en-us/articles/35682809359245--New-Using-QuickMarks"
+  ],
+  [
+    "Feedback",
+    "Rubric-linked comments",
+    "Browser",
+    "Choose a criterion before adding a comment or dragging a reusable remark. General feedback can stay unlinked.",
+    "https://guides.turnitin.com/hc/en-us/articles/35641394463373--New-Linking-rubric-criteria-to-QuickMarks-or-comments"
+  ],
+  [
+    "Feedback",
+    "Weighted rubric",
+    "Browser",
+    "Set four criteria, choose weights totaling 100 and score each from 1 to 4.",
+    "https://guides.turnitin.com/hc/en-us/articles/23859968188429-Reviewing-your-grade-and-rubric"
+  ],
+  [
+    "Feedback",
+    "Recorded feedback",
+    "Browser",
+    "Record a short voice note with permission. Provide a text alternative for accessibility.",
+    "https://guides.turnitin.com/hc/en-us/articles/35446790262541-Navigating-the-new-grading-and-feedback-experience"
+  ],
+  [
+    "Feedback",
+    "Anonymous grading and release",
+    "Private setup",
+    "The classroom pilot can hide names and hold grades for release. Content can still identify writers.",
+    "https://guides.turnitin.com/hc/en-us/articles/38543872190477-Standard-assignment-anonymous-grading"
+  ],
+  [
+    "Feedback",
+    "Peer review",
+    "Private setup",
+    "A teacher can distribute final drafts among at least three students and collect structured reviews.",
+    "https://guides.turnitin.com/hc/en-us/articles/23977189685133-Creating-a-PeerMark-assignment-and-questions"
+  ],
+  [
+    "Feedback",
+    "Peer question library",
+    "Partial",
+    "Teachers can set three prompts per assignment. There is no shared question bank or automated peer grading.",
+    "https://guides.turnitin.com/hc/en-us/articles/23987165402893-Managing-PeerMark-questions-and-libraries"
+  ],
+  [
+    "Classroom",
+    "File submission and receipt",
+    "Private setup",
+    "Submit outlines, drafts and finals to the classroom server for timestamped receipts. Public practice creates only a local copy.",
+    "https://guides.turnitin.com/hc/en-us/articles/22049882775821-Submitting-to-a-Standard-assignment"
+  ],
+  [
+    "Classroom",
+    "Resubmissions and extensions",
+    "Private setup",
+    "The classroom pilot handles draft replacement and learner extensions. Final submission rules differ from commercial systems.",
+    "https://guides.turnitin.com/hc/en-us/articles/38159441548429-Resubmitting-and-managing-submissions"
+  ],
+  [
+    "Classroom",
+    "Report visibility",
+    "Private setup",
+    "An instructor can delay student access to stored summaries until the applicable deadline.",
+    "https://guides.turnitin.com/hc/en-us/articles/36214251672973-Standard-assignment-settings"
+  ],
+  [
+    "Classroom",
+    "Class comparison",
+    "Private setup",
+    "Compare permitted finals in one room when enabled. No external student database is connected.",
+    "https://guides.turnitin.com/hc/en-us/articles/36214251672973-Standard-assignment-settings"
+  ],
+  [
+    "Classroom",
+    "Removal requests",
+    "Private setup",
+    "Request withdrawal using a receipt. Approval removes eligible records from active tables. Logs, exports and backups may remain.",
+    "https://guides.turnitin.com/hc/en-us/articles/23453068441613-Requesting-the-deletion-of-submissions"
+  ],
+  [
+    "Classroom",
+    "LMS connections",
+    "Private setup",
+    "LTI 1.3 launches and grade return need institutional registration and testing. The public site is not connected to a school.",
+    "https://guides.turnitin.com/hc/en-us/articles/21852028157965-Available-LTI-1-3-integrations"
+  ],
+  [
+    "Classroom",
+    "Usage and audit reports",
+    "Partial",
+    "The private classroom can export activity records and reports. Institution-wide product analytics are unavailable.",
+    "https://guides.turnitin.com/hc/en-us/articles/21118271138317-Account-statistics"
+  ],
+  [
+    "Classroom",
+    "Account administration",
+    "Partial",
+    "The pilot has role checks and test keys. It lacks a production enrollment directory and institution-wide license administration.",
+    "https://guides.turnitin.com/hc/en-us/articles/41774895672973-Logging-in-as-an-administrator"
+  ],
+  [
+    "Assessment",
+    "Research manuscript screening",
+    "Partial",
+    "Use the manuscript preset and public source search. There is no publisher submission integration or private iThenticate corpus.",
+    "https://in.turnitin.com/products/ithenticate/"
+  ],
+  [
+    "Assessment",
+    "Answer grouping",
+    "Partial",
+    "The private classroom groups similar answers using text overlap. A grader reviews each group before applying scores.",
+    "https://guides.gradescope.com/hc/en-us/articles/24838908062093-AI-assisted-grading-and-answer-groups"
+  ],
+  [
+    "Assessment",
+    "Programming autograder",
+    "Unavailable",
+    "Students can enter code as text. OpenTour does not execute submissions or run programming test suites.",
+    "https://guides.gradescope.com/hc/en-us/articles/22066635961357-Grading-a-Programming-Assignment"
+  ],
+  [
+    "Assessment",
+    "Handwritten and paper assessments",
+    "Partial",
+    "English OCR can read some scans. There is no dedicated handwriting recognition or question-region grading system.",
+    "https://guides.turnitin.com/hc/en-us/articles/32832369553805-Submitting-to-a-Handwritten-Assignment"
+  ],
+  [
+    "Assessment",
+    "Secure examinations",
+    "Unavailable",
+    "Timed practice runs in a browser. It cannot lock a device, proctor an exam or guarantee exam integrity.",
+    "https://in.turnitin.com/products/examsoft/"
+  ]
+]

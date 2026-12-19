@@ -26,10 +26,29 @@ const ClarityReview=(()=>{
     $('grade').textContent=grade===null?'Score all four criteria':grade+' / 100';
     return grade;
   }
+  function refreshCriteria(){
+    const select=$('noteCriterion');
+    select.replaceChildren();
+    select.add(new Option('General feedback',''));
+    criteria.forEach((c,i)=>select.add(new Option(c,String(i))));
+    select.value='';
+  }
+  refreshCriteria();
   function add(index,message){
     if(!frozen){$('reviewStatus').textContent='Freeze the draft first.';return;}
-    notes.push({index,message});draw();
+    const criterion=$('noteCriterion').value;
+    notes.push(criterion===''?{index,message}:{index,message,criterion:Number(criterion)});
+    draw();
+    return true;
   }
+  $('addNote').onclick=()=>{
+    const text=$('paragraphNote').value.trim();
+    if(!text){$('reviewStatus').textContent='Enter a comment first.';return;}
+    if(add(selected,text)){
+      $('paragraphNote').value='';
+      $('reviewStatus').textContent='Comment attached to paragraph '+(selected+1)+'.';
+    }
+  };
   function mark(message){
     marks.push(message);
     const btn=node('button',message);
@@ -44,8 +63,10 @@ const ClarityReview=(()=>{
     if(!Array.isArray(labels)||labels.length!==4||labels.some(x=>typeof x!=='string'||!x.trim()||x.length>80))
       throw Error('Use four nonempty criteria, up to 80 characters each.');
     criteria.splice(0,4,...labels);
+    refreshCriteria();
     $('criteria').value=criteria.join('\n');
     fields.forEach((f,i)=>{if(f.parentNode)f.parentNode.replaceChildren(criteria[i],f);});
+    if(frozen)draw();
   }
   function draw(){
     $('paper').replaceChildren();
@@ -58,7 +79,8 @@ const ClarityReview=(()=>{
       el.ondrop=e=>{e.preventDefault();selected=i;add(i,e.dataTransfer.getData('text/plain'));};
       notes.forEach((n,j)=>{
         if(n.index!==i)return;
-        const line=node('span',n.message+' '), remove=node('button','Remove');
+        const label=Number.isInteger(n.criterion)?criteria[n.criterion]+' · ':'';
+        const line=node('span',label+n.message+' '), remove=node('button','Remove');
         remove.onclick=e=>{e.stopPropagation();notes.splice(j,1);draw();};
         line.append(remove);el.append(line);
       });
@@ -74,9 +96,11 @@ const ClarityReview=(()=>{
   function load(r){
     if(recording)throw Error('Finish recording first.');
     if(typeof r.text!=='string'||!r.text.trim()||!Array.isArray(r.notes)||!Array.isArray(r.rubric)||
-      !r.notes.every(n=>Number.isInteger(n.index)&&typeof n.message==='string')||
+      !r.notes.every(n=>Number.isInteger(n.index)&&typeof n.message==='string'&&
+        (n.criterion===undefined||Number.isInteger(n.criterion)&&n.criterion>=0&&n.criterion<4))||
       (r.audio&&!/^data:(?:audio|video)\/(webm|ogg|mp4)(;codecs=[\w.-]+)?;base64,[\w+/=]+$/i.test(r.audio)))throw Error('Invalid review');
     if(r.criteria)apply(r.criteria);
+    $('paragraphNote').value=$('noteCriterion').value='';
     $('weights').value=(r.weights||[25,25,25,25]).join(',');
     frozen=r.text;selected=0;notes=r.notes.slice();
     fields.forEach((s,i)=>s.value=String(r.rubric[i]||0));

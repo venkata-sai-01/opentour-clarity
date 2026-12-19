@@ -69,6 +69,60 @@ def imports(p):
         print('Browser PDF (95 pages), 45 MiB DOCX with table, large comparison, threshold and import recovery passed')
 
 
+def exercise_review(p):
+    import json
+    from playwright.sync_api import expect
+    p.click('#nextHit')
+    p.click('#inspectMatch summary')
+    expect(p.locator('#compareOrigin option')).to_have_count(2)
+    expect(p.locator('#sourceContext strong')).to_contain_text('direct sunlight')
+    p.select_option('#compareOrigin','2')
+    assert 'streets cool' in p.inner_text('#sourceContext')
+    p.select_option('#sourceOrder','name')
+    assert p.locator('#sources > source-metric').first.get_attribute('id')=='source-0'
+    p.click('#showMatches')
+    p.select_option('#groupScope','shared')
+    expect(p.locator('#categories li:visible')).to_have_count(1)
+    assert '8 matching words' in p.inner_text('#groupResult')
+    assert p.inner_text('#score')=='38.2%'
+    p.click('#showSources')
+    p.click('#skipHit')
+    assert p.inner_text('#score')=='29.2%'
+    p.click('#toggleSource-1')
+    expect(p.locator('#excludedList option')).to_have_count(2)
+    p.select_option('#excludedList','span-1')
+    p.click('#restoreItem')
+    assert p.locator('#toggleSource-1').inner_text()=='Restore source'
+    p.click('#restoreItem')
+    assert p.inner_text('#score')=='38.2%'
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    p.click('#showGrade')
+    p.click('#freeze')
+    p.select_option('#noteCriterion','3')
+    p.fill('#paragraphNote','Explain the research context.')
+    p.click('#addNote')
+    assert 'Attribution · Explain' in p.inner_text('#paper')
+    assert p.evaluate('ClarityReview.value().notes[0].criterion')==3
+    p.click('[data-panel=historyPanel]')
+    p.click('#snapshot')
+    navigate(p,'workspace')
+    p.fill('#s','Private wording for export test')
+    navigate(p,'extras')
+    p.click('#snapshot')
+    p.click('#frameBack')
+    assert 'A cooler walk' in p.inner_text('#playback')
+    p.click('#frameNext')
+    assert 'Private wording' in p.inner_text('#playback')
+    with p.expect_download() as dl:
+        p.click('#exportActivity')
+    payload=dl.value.path().read_text()
+    assert 'Private wording' not in payload and 'cooler walk' not in payload
+    assert len(json.loads(payload)['revisions'])==2
+    p.click('#clearHistory')
+    assert not p.inner_text('#playback') and not p.is_visible('#historyNav')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+
+
 def check(browser,teacher,student):
     errors=[]
     def page(width):
@@ -117,6 +171,8 @@ def check(browser,teacher,student):
         demo.click('#shareSample')
         assert demo.evaluate('window.shared')==dict(title='OpenTour Clarity',
             url='https://opentour-clarity.vercel.app/?demo='+sample)
+    demo.goto(origin+'?demo=campus')
+    exercise_review(demo)
     demo.goto(origin+'?demo=unknown')
     assert not demo.input_value('#s')
     demo.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{

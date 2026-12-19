@@ -221,6 +221,7 @@ const Documents=(()=>{
       }
       reset();
       if(draft){
+        $('clearHistory').click();
         $('s').value=items[0].text;
         $('title').value=items[0].name.replace(/\.[^.]+$/,'');
         $('s').dispatchEvent(new Event('input'));

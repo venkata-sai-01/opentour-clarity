@@ -138,3 +138,24 @@ function scoreBand(score){
   return 'red';
 }
 if (typeof module !== 'undefined') module.exports = { compare, tokens, scoreBand, reviewMatches };
+
+// Find the first complete token sequence even with different case or punctuation.
+// A joined highlight may combine separate matches, so a full occurrence is optional.
+function locateSequence(source, passage, language){
+  const need=tokens(passage,language).map(t=>t.word);
+  if(!need.length)return null;
+  const back=new Uint32Array(need.length);
+  for(let i=1,j=0;i<need.length;i++){
+    while(j&&need[i]!==need[j])j=back[j-1];
+    if(need[i]===need[j])j++;
+    back[i]=j;
+  }
+  const words=tokens(source,language);
+  for(let i=0,j=0;i<words.length;i++){
+    while(j&&words[i].word!==need[j])j=back[j-1];
+    if(words[i].word===need[j])j++;
+    if(j===need.length)return [words[i+1-j].start,words[i].end];
+  }
+  return null;
+}
+if(typeof module!=='undefined')module.exports.locateSequence=locateSequence;

@@ -274,3 +274,23 @@ input,progress{accent-color:#007461}
 #computePanel a{display:inline-block;padding:8px 0;font-weight:600}
 #modelCount{font-size:14px;color:#426057}
 #runnerResult,#extraResult{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#inspectMatch,#undoExclusion,#groupControls,.activityStats,#historyNav{border:1px solid #c6ddd5;background:#f3faf7;border-radius:12px;padding:12px 14px;margin:12px 0;overflow-wrap:anywhere}
+#inspectMatch summary{font-weight:650;color:#075f50;cursor:pointer}
+#inspectMatch .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#inspectMatch .pair>div{background:#fff;border:1px solid #dae8e3;border-radius:8px;padding:12px;min-width:0;font:17px/1.55 Georgia,serif}
+#inspectMatch .pair strong{font-weight:normal;background:#ffe49b}
+#inspectMatch .pair>div+div strong{background:#b4eddf}
+#inspectMatch h4{margin:0 0 8px;font:600 14px system-ui;color:#294642}
+#sourceControls label,#groupControls label,#undoExclusion label,#inspectMatch label,#noteCriterion{font-size:14px}
+#sourceControls select,#groupControls select,#inspectMatch select,#undoExclusion select,#noteCriterion{width:100%;min-width:0;max-width:100%;margin:6px 0}
+#contextNote,#groupResult,#matchLegend{font-size:14px;line-height:1.45;color:#435c58}
+#categories{max-height:430px;overflow:auto;padding:0;list-style:none}
+#categories li{line-height:1.55;padding:10px;border-bottom:1px solid #d5e4df;overflow-wrap:anywhere}
+#categories li:hover,#categories li:focus{background:#e0f5ee}
+#historyNav input[type=range]{width:100%;accent-color:#097867}
+#historyPanel pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto}
+#historyPanel #playback{font:18px/1.65 Georgia,serif}
+#paragraphNote{min-height:70px}
+@media(max-width:960px){#inspectMatch .pair{grid-template-columns:1fr}}
+@media print{#inspectMatch,#undoExclusion,#groupControls,#sourceControls{display:none!important}}

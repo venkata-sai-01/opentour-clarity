@@ -13,8 +13,14 @@ Choose the setup that fits the exercise. Start with invented documents and a dis
 
 1. Enter a draft, choose its language or use **Suggest language**, and check the suggestion. Choose **Translate draft to English** to compare an English translation with English sources. Scoring uses translated positions. Supply an English prompt in this mode.
 2. Attach sources or search your authorized local library. Use **Manuscript preset** for an eight-word minimum and exclusions for quotes, abstracts and references. The abstract rule starts at an English Abstract heading and stops at a blank line, Introduction or the end. The custom prompt removes literal case-sensitive occurrences. Check exclusions against the original.
-3. **Match categories** lists passages with one or multiple sources. Turn off overlapping links and rerun to show only the first link per span. All sources still contribute to the score and JSON export. Each matched word counts once.
+3. Select a highlight and open **Compare with source**. Switch between matching sources. The comparison shows the first occurrence of the full word sequence when available. If several phrases form a single highlight, check the source text manually. Under **Match groups**, filter by citation cue or source count. These filters affect only the list. Each matching word counts once. Explicitly excluding a source or highlight recalculates the score. Use **Excluded items → Restore selected item** to undo one exclusion.
 4. Check the coaching panel. Citation cues cover simple parenthesized surname and page or year patterns with one reference per line. They are prompts for APA, Harvard, MLA or Chicago author-date review. They cannot validate a publication, resolve every citation or enforce a complete style guide. Formatting inserts Markdown markers into plain text.
+
+## Review writing activity and give feedback
+
+- In **Writing history**, save snapshots manually or enable automatic snapshots after five seconds of inactivity. Use the slider to revisit edits and pause playback. The page keeps up to 100 snapshots and drops older ones when their combined length exceeds six million characters. Clearing history also disables automatic snapshots. Leaving the page ends the session.
+- Download **writing-activity.json** for timestamps, counts and estimated active time. This file omits the draft and clipboard text. Active time counts at most 30 seconds between edits. Activity alone cannot establish authorship.
+- In **Grade a paper**, freeze a copy and select a paragraph. Pick a rubric criterion or general feedback, then type a comment or use a saved comment. The review JSON includes the paper, annotations and any recorded feedback. Share it only with intended recipients.
 
 ## Inspect trusted documents
 

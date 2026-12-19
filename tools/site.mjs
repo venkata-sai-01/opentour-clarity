@@ -33,4 +33,5 @@ for(const [src,name] of [
   ['tesseract.js/LICENSE.md','TESSERACT-LICENSE'],['tesseract.js-core/LICENSE','TESSERACT-CORE-LICENSE']
 ])copyFileSync(join('node_modules',src),'dist/public/vendor/'+name);
 await import('./guides.mjs');
+await import('./features.mjs');
 if(process.env.VERCEL==='1'||process.env.TMR_FILES||process.env.BUNDLE_TMR==='1')await import('./model.mjs');

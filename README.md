@@ -4,6 +4,10 @@
 
 **[Open the three-source demo](https://opentour-clarity.vercel.app/?demo=campus)** · [తెలుగు](https://opentour-clarity.vercel.app/?demo=te) · [हिन्दी](https://opentour-clarity.vercel.app/?demo=hi) · [Español](https://opentour-clarity.vercel.app/?demo=es) · [Português](https://opentour-clarity.vercel.app/?demo=pt)
 
+[Explore 52 workflows and their limits](https://opentour-clarity.vercel.app/features.html) · [Download the comparison (CSV)](https://opentour-clarity.vercel.app/features.csv)
+
+In the sample report, choose **Compare with source** to inspect matching words in context. Use **Match groups** to find passages that appear in multiple sources. Filters leave the score alone. Exclude a source or highlight to recalculate, then restore individual items to check their effect.
+
 [![OpenTour Clarity sample report](clarity.jpg)](https://opentour-clarity.vercel.app/?demo=campus)
 
 [Share the demo with your study group](docs/LAUNCH.md) · [Help test another language](https://github.com/venkata-sai-01/opentour-clarity/issues)

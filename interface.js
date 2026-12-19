@@ -24,6 +24,7 @@ function jumpTo(index,scroll=true){
   mark.classList.add('current');
   if(scroll)mark.scrollIntoView({block:'center'});
   const ids=report.attribution[hit];
+  window.reviewTools?.select(ids);
   for(const id of ids)$('source-'+id).classList.add('current');
   const list=$('sources');
   list.scrollTop=$('source-'+ids[0]).getBoundingClientRect().top-list.getBoundingClientRect().top+list.scrollTop;
@@ -133,3 +134,100 @@ if(deviceModels){
   document.body.classList.add('device');
   $('aiLang').value='en';$('aiLang').disabled=true;
 }
+
+// These filters affect only the list. Explicit exclusions recalculate the report.
+if(document.querySelectorAll)window.reviewTools=(()=>{
+  const kind=$('groupKind'),scope=$('groupScope'),order=$('sourceOrder');
+  const compare=$('inspectMatch'),origin=$('compareOrigin'),removed=$('excludedList');
+  const groups=()=>Array.from($('categories').children);
+  function filter(){
+    if(!report)return;
+    let count=0,words=0;
+    groups().forEach((row,i)=>{
+      const shared=report.attribution[i].length>1;
+      row.hidden=(kind.value&&row.dataset.cue!==kind.value)||
+        (scope.value==='one'&&shared)||(scope.value==='shared'&&!shared);
+      if(!row.hidden){count++;words+=report.spanWords[i]}
+    });
+    $('groupResult').textContent=count+' highlights · '+words+' matching words · score unchanged';
+  }
+  function sort(){
+    if(!report)return;
+    const ids=report.sources.map((_,i)=>i);
+    const by=i=>report.sources[i];
+    if(order.value==='matched')ids.sort((a,b)=>by(b).matched-by(a).matched);
+    if(order.value==='name')ids.sort((a,b)=>by(a).name.localeCompare(by(b).name));
+    $('sources').replaceChildren(...ids.map(id=>$('source-'+id)));
+  }
+  function clear(){
+    compare.open=false;
+    compare.hidden=true;
+    for(const id of ['sourceContext','paperContext','compareOrigin','contextNote','excludedList','groupKind','groupResult'])$(id).replaceChildren();
+    scope.value='all';
+    $('undoExclusion').hidden=true;
+  }
+  function render(){
+    const totals=new Map();
+    groups().forEach((row,i)=>{
+      const cue=row.dataset.cue;
+      totals.set(cue,(totals.get(cue)||0)+report.spanWords[i]);
+    });
+    const prior=kind.value;
+    kind.replaceChildren(new Option('All cues · '+report.matched+' words',''));
+    for(const [cue,total] of totals)kind.add(new Option(cue+' · '+total+' words',cue));
+    if(totals.has(prior))kind.value=prior;
+    filter();sort();
+    const {offSources,offSpans,base,entries,s}=reviewState;
+    removed.replaceChildren();
+    for(const id of offSources)removed.add(new Option('Source '+(id+1)+' · '+entries[id].name,'source-'+id));
+    for(const id of offSpans){
+      const [start,end]=base.spans[id];
+      removed.add(new Option('Highlight '+(id+1)+' · '+s.slice(start,Math.min(start+65,end)),'span-'+id));
+    }
+    $('undoExclusion').hidden=!removed.options.length;
+    if(!report.spans.length){
+      compare.hidden=true;
+      origin.replaceChildren();
+      $('sourceContext').replaceChildren();$('paperContext').replaceChildren();
+    }
+  }
+  $('restoreItem').onclick=()=>{
+    if(!reviewState||!removed.value)return;
+    const [type,id]=removed.value.split('-');
+    (type==='source'?reviewState.offSources:reviewState.offSpans).delete(+id);
+    renderReview();
+    if(type==='span'){
+      const index=report.originalIds.indexOf(+id);
+      if(index>=0)jumpTo(index,false);
+    }
+    (removed.options.length?removed:$('report')).focus({preventScroll:true});
+  };
+  function paint(box,text,[a,b]){
+    const strong=document.createElement('strong');
+    strong.textContent=text.slice(a,Math.min(b,a+550))+(b>a+550?'…':'');
+    box.replaceChildren((a>80?'…':'')+text.slice(Math.max(a-80,0),a),strong,
+      b>a+550?'':text.slice(b,b+95)+(b+95<text.length?'…':''));
+  }
+  function inspect(){
+    if(!compare.open||!report?.spans[hit]||!origin.value)return;
+    const span=report.spans[hit],source=reviewState.entries[+origin.value].text;
+    const fragment=report.submission.slice(...span);
+    paint($('paperContext'),report.submission,span);
+    const range=locateSequence(source,fragment,report.language);
+    if(range)paint($('sourceContext'),source,range);
+    else $('sourceContext').textContent='This highlight combines separate phrases. Open the comparison text under Sources to review them.';
+    $('contextNote').textContent=(report.translatedToEnglish?'Showing the English translation. ':'')+
+      (range?'First occurrence of this word sequence. ':'')+window.matchCue(report.submission,...span)+'. Check manually.';
+  }
+  function select(ids){
+    const last=Number(origin.value);
+    origin.replaceChildren(...ids.map(i=>new Option((i+1)+'. '+report.sources[i].name,String(i))));
+    if(ids.includes(last))origin.value=String(last);
+    compare.hidden=false;
+    inspect();
+  }
+  order.onchange=sort;
+  scope.onchange=kind.onchange=filter;
+  compare.ontoggle=origin.onchange=inspect;
+  return {clear,render,select};
+})();
