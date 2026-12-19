@@ -3,12 +3,15 @@
   "private": true,
   "scripts": {
     "build": "node tools/site.mjs",
-    "test": "node test.js && node tests/features.js && node tests/studio.js && node tests/languages.js"
+    "test": "node tests/cloud.js && node test.js && node tests/features.js && node tests/studio.js && node tests/languages.js"
   },
   "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
     "@huggingface/transformers": "3.8.1",
     "@tesseract.js-data/eng": "^1.0.0",
     "fflate": "0.8.2",
+    "jose": "6.3.1",
+    "onnxruntime-node": "1.21.0",
     "pdfjs-dist": "5.6.205",
     "sharp": "0.34.5",
     "tesseract.js": "^6.0.1"

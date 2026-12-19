@@ -1,5 +1,7 @@
 # OpenTour Clarity
 
+[Live cloud comparison](https://opentour-clarity.vercel.app/cloud.html) · [Server and Google sign-in setup](docs/CLOUD.md)
+
 [Try Quick review 2.0](https://opentour-clarity.vercel.app/quick.html) · [API, evaluation and deployment](docs/V2.md) · [Download the Chrome side panel](https://opentour-clarity.vercel.app/coach.zip)
 
 **Which words in your paper match a source?** Try a short sample, follow each highlight back to its source and decide what needs a citation. Free and open source. No account or file upload needed for the demo.

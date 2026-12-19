@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cloud comparison · OpenTour Clarity</title><link rel="stylesheet" href="quick.css">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>h1{font-size:clamp(34px,6vw,52px)}textarea{height:130px}section{margin:12px 0}#login{max-width:100%}#account{margin:0;font-size:15px}meter{width:100%;height:24px}output{font-size:30px;font-weight:650;color:#075944}#status{margin:6px 0}#result{background:#e7f3ed;border-color:#b3d4c5}#sign{max-width:100%}</style></head>
+<body><header><a href="./">OpenTour Clarity</a><a href="quick.html">Private review ↗</a></header>
+<main><div class="bar"><small>CLOUD COMPARISON</small><div id="login"><button id="sign" hidden>Sign in with Google</button><button id="logout" hidden>Sign out</button></div></div>
+<p id="account" role="status"></p>
+<h1>Compare meaning</h1>
+<p>Compare short English passages on the server. No model download needed. Only use text you have permission to send. For sensitive work, use <a href="quick.html">privacy mode</a>.</p>
+<section><div class="bar"><label for="draft">Your passage</label><button id="demo">Try a sample</button></div>
+<textarea autocomplete="off" id="draft" maxlength="1600" placeholder="Paste a few sentences"></textarea>
+<label for="source">Source passage</label>
+<textarea autocomplete="off" id="source" maxlength="1600" placeholder="Paste the reference text"></textarea>
+<label><input id="live" type="checkbox" autocomplete="off"> Live comparison</label>
+<p>When enabled, both passages go to Vercel after a 1.5-second pause in typing. The app does not save them to an account.</p>
+<button class="primary" id="run">Send and compare</button><button id="clear">Clear both</button>
+<p id="status" role="status" aria-live="polite"></p></section>
+<section id="result" hidden><small>SEMANTIC SIMILARITY</small><div><output id="score"></output> cosine</div>
+<meter id="scale" aria-label="Cosine similarity" min="-1" max="1" value="0"></meter>
+<p>Values closer to 1 suggest similar meaning. This score cannot establish copying or authorship. Review wording and citations yourself.</p><p id="model"></p></section>
+<footer><a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/CLOUD.md">Model, limits and API</a> · <a href="./">Full editor</a></footer>
+</main><script src="cloud.js"></script></body></html>

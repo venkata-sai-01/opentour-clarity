@@ -183,3 +183,4 @@ audit.csv
 *.safetensors
 *.onnx
 /vendor/
+/cloud-model/

@@ -20,7 +20,7 @@ copyFileSync(hf,'vendor/transformers.min.js');
 copyFileSync(hf,'dist/public/vendor/transformers.min.js');
 copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-LICENSE');
 const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g),m=>m[1]);
-for(const file of [...scripts,'quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
+for(const file of [...scripts,'cloud.html','cloud.js','quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
 copyFileSync('examples/sample_report.html','dist/public/sample_report.html');
 copyFileSync('fingerprints.js','dist/public/fingerprints.js');
@@ -50,3 +50,4 @@ for(const file of [...scripts,'style.css','studio.css','compare-worker.js','rese
 for(const file of ['manifest.json','panel.js','background.js'])bundle[file]=readFileSync('extension/'+file);
 bundle['index.html']=strToU8(readFileSync('index.html','utf8').replace('</body>','<script src="panel.js"></script></body>'));
 writeFileSync('dist/public/coach.zip',zipSync(bundle));
+if(process.env.VERCEL==='1'||process.env.MINILM_FILES)await import('./cloud.mjs');
