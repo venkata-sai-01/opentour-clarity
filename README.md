@@ -1,5 +1,9 @@
 # OpenTour Clarity
 
+**[Try the free similarity checker](https://opentour-clarity.vercel.app/quick.html?sample=trees)** · [Encrypted report backups](https://opentour-clarity.vercel.app/vault.html) · [Supabase setup](docs/VAULT.md)
+
+Compare English, Telugu or Hindi passages on your phone. Follow each highlight back to its source, exclude quotations or reference lists, and save the result as a PDF. The sample link always opens built-in text. Reports measure overlap with selected sources and need human review.
+
 [Live cloud comparison](https://opentour-clarity.vercel.app/cloud.html) · [Server and Google sign-in setup](docs/CLOUD.md)
 
 [Try Quick review 2.0](https://opentour-clarity.vercel.app/quick.html) · [API, evaluation and deployment](docs/V2.md) · [Download the Chrome side panel](https://opentour-clarity.vercel.app/coach.zip)

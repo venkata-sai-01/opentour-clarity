@@ -20,7 +20,7 @@ copyFileSync(hf,'vendor/transformers.min.js');
 copyFileSync(hf,'dist/public/vendor/transformers.min.js');
 copyFileSync(join(dirname(hf),'..','LICENSE'),'dist/public/vendor/TRANSFORMERS-LICENSE');
 const scripts=Array.from(readFileSync('index.html','utf8').matchAll(/script src="([^"]+)"/g),m=>m[1]);
-for(const file of [...scripts,'cloud.html','cloud.js','quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
+for(const file of [...scripts,'vault.html','vault.js','cloud.html','cloud.js','quick.html','quick.js','quick.css','app.webmanifest','offline.js','Clarity.ipynb','6c7d9beaa2b498019fc39fef375f4a8d.txt','clarity.jpg','index.html','robots.txt','sitemap.xml','style.css','studio.css','writing-heads.json','writing-features.mjs','research-models.json','compare-worker.js','model-worker.js'])
   copyFileSync(file,'dist/public/'+file);
 copyFileSync('examples/sample_report.html','dist/public/sample_report.html');
 copyFileSync('fingerprints.js','dist/public/fingerprints.js');

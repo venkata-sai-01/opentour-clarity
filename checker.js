@@ -48,7 +48,7 @@ function compare(text, refs, n=5, excludeQuotes=false, language='en', bibliograp
     }
   }
   if (bibliography) {
-    const start = text.search(/^[ \t]*(?:#{1,6}\s*)?(references|bibliography|works cited|sources cited|referencias|bibliographie|参考文献|संदर्भ|المراجع)\s*[:：]?[ \t]*\r?$/imu);
+    const start = text.search(/^[ \t]*(?:#{1,6}\s*)?(references|bibliography|works cited|sources cited|సూచనలు|గ్రంథసూచి|संदर्भ सूची|referencias|bibliographie|参考文献|संदर्भ|المراجع)\s*[:：]?[ \t]*\r?$/imu);
     if (start>=0) for (const t of list) if(t.start>=start) t.skip=true;
   }
   if(filters.abstract){

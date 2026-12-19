@@ -8,6 +8,8 @@ let selected=[],output,epoch=0,worker,request=new AbortController();
 function stop(){worker?.terminate();worker=null;el('semantic').disabled=false;el('pair').replaceChildren()}
 function invalidate(){
   el('report').hidden=true;output=null;stop();
+  for(const id of ['evidence','citations','origin','excerpt'])el(id).replaceChildren();
+  el('back').onclick=el('forward').onclick=el('origin').onchange=null;
   el('message').textContent='';
   el('count').textContent=words(draft.value).length+' words';
   el('selected').replaceChildren();
@@ -21,9 +23,10 @@ privacy.onchange=()=>{
   el('search').disabled=el('verify').disabled=false;
   el('providers').textContent='';el('record').replaceChildren();el('results').replaceChildren();
 };
+for(const id of ['quotes','bibliography','phrase'])el(id).onchange=invalidate;
 el('demo').onclick=()=>{
   if((draft.value||ref.value||selected.length)&&!confirm('Replace the current example and sources?'))return;
-  selected=[];lang.value='en';
+  selected=[];lang.value='en';el('quotes').checked=el('bibliography').checked=false;el('phrase').value='5';
   draft.value='Abstract\nUrban trees cool nearby streets by providing shade. We measured temperatures at three sites [1].\nMethods\nWe measured each site at noon.\nResults\nThe shaded paths stayed cooler.';
   ref.value='On sunny days, urban trees cool nearby streets by providing shade and blocking direct sunlight.';
   invalidate();
@@ -116,28 +119,38 @@ const sources=()=>ref.value.trim()?[{name:'Pasted text',text:ref.value},...selec
 el('check').onclick=()=>{
  const text=draft.value,refs=sources(),w=words(text);
  if(!w.length){el('message').textContent='Paste a draft first.';return}
- const data=compare(text,refs.map(x=>x.text),5,false,lang.value);
+ const minimum=Number(el('phrase').value);
+ const data=compare(text,refs.map(x=>x.text),minimum,el('quotes').checked,lang.value,el('bibliography').checked);
+ const enough=data.total>=minimum&&refs.some(r=>words(r.text).length>=minimum);
  const missing=['Abstract','Introduction','Methods','Results','Conclusion','References'].filter(h=>!new RegExp('^\\s*(?:[\\d.]+\\s+)?'+h+'s?\\b','im').test(text));
  const sentences=text.split(/[.!?।。]+/u).filter(s=>s.trim()).length||1;
  const repeats=w.filter((v,i)=>i&&v===w[i-1]).length;
  const citations=(text.match(/\[\d+(?:[-, ]+\d+)*\]|\([^)\n]*\b(?:19|20)\d\d[a-z]?\)/g)||[]).length;
  const controls=(text.match(/[\u200b\u202a-\u202e\u2060\u2066-\u2069\ufeff]/gu)||[]).length;
  const mixed=(text.match(/[\p{Script=Latin}]+\p{Script=Cyrillic}|\p{Script=Cyrillic}+\p{Script=Latin}/gu)||[]).length;
- const metrics=[[refs.length?data.score.toFixed(1)+'%':'No sources','Exact word overlap'],[(w.length/sentences).toFixed(1),'Words per sentence'],[repeats,'Repeated words'],[citations,'Citation cues']];
+ const metrics=[[!refs.length?'No sources':!enough?'Too short':data.score.toFixed(1)+'%','Exact word overlap'],[(w.length/sentences).toFixed(1),'Words per sentence'],[repeats,'Repeated words'],[citations,'Citation cues']];
  el('summary').replaceChildren(...metrics.map(([v,label])=>{const d=node('div','');d.append(node('strong',v),label);return d}));
  const findings=[lang.value==='en'?(missing.length?'Check for these English headings or equivalents · '+missing.join(', '):'Six common paper headings found.'):'Structure checks use English headings and were skipped.',
  'Text integrity · '+controls+' invisible or direction controls and '+mixed+' mixed Latin/Cyrillic boundaries. Check context before drawing conclusions.',
- 'These counts are prompts for review. Formatting, authorship and originality cannot be established from pasted text.'];
+ 'Only the supplied texts are compared. A match can be properly quoted or cited. A low score cannot establish originality.',
+ 'Minimum '+minimum+' words · '+data.excluded+' words excluded · Quotes '+(data.excludeQuotes?'excluded':'included')+' · References '+(data.bibliography?'excluded':'included')];
  el('findings').replaceChildren(...findings.map(s=>node('p',s)));
  const box=el('evidence');box.replaceChildren();
- box.append(node('p',refs.length?data.matched+' of '+data.total+' words match across '+refs.length+' sources. Runs of five or more consecutive words count once, ignoring case and punctuation.':'Supply a comparison text to measure overlap.'));
+ box.append(node('p',!refs.length?'Add comparison text or select search results to measure overlap.':!enough?'Too few eligible words. Add a longer passage and source or adjust exclusions.':data.matched+' of '+data.total+' eligible words match across '+refs.length+' source(s). Each draft word counts once, even when several sources match.'));
  let pos=0;
  data.spans.forEach(([a,b],i)=>{
    box.append(text.slice(pos,a),node('mark',text.slice(a,b)),node('sup',' S'+data.attribution[i].map(n=>n+1).join(', S')));
    pos=b;
  });
  box.append(text.slice(pos));
- el('citations').replaceChildren(...refs.map((r,i)=>node('article','S'+(i+1)+' · '+r.name+' · '+data.sources[i].matched+' matching words\n'+[r.rights,r.url].filter(Boolean).join(' '))));
+ el('citations').replaceChildren(...refs.map((r,i)=>{
+   const card=node('article','S'+(i+1)+' · '+r.name+' · '+data.sources[i].matched+' matching words · '+(r.rights||'Pasted text'));
+   if(/^https:\/\//i.test(r.url)){
+    const link=node('a',r.url);link.href=r.url;link.rel='noopener noreferrer';link.target='_blank';card.append('\n',link);
+   }
+   return card;
+ }));
+ inspect(data,refs,text);
  if(data.matched)el('citations').prepend(node('p','Review every highlighted passage for attribution. Check the original source and verify its DOI before adding a missing reference.'));
  output={text,language:lang.value,metrics,findings,sources:refs.map(({text,...meta})=>meta),comparison:data};
  el('report').hidden=false;el('report').focus();el('report').scrollIntoView();
@@ -169,3 +182,34 @@ el('cancel').onclick=stop;
 if('serviceWorker' in navigator&&location.protocol!=='chrome-extension:')navigator.serviceWorker.register('offline.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();el('install').hidden=false;el('install').onclick=()=>{e.prompt();el('install').hidden=true}});
 privacy.onchange();invalidate();
+function inspect(data,refs,text){
+ const marks=el('evidence').querySelectorAll('mark'),picker=el('origin');
+ el('trace').hidden=!marks.length;
+ if(!marks.length)return;
+ let i=0;
+ function context(){
+  const original=refs[Number(picker.value)].text;
+  const range=locateSequence(original,text.slice(...data.spans[i]),data.language);
+  const box=el('excerpt');
+  if(!range){box.textContent='This highlight joins separate matches. Check the original source for context.';return}
+  const [a,b]=range;
+  box.replaceChildren((a>90?'…':'')+original.slice(Math.max(0,a-90),a),node('mark',original.slice(a,Math.min(a+400,b))),b>a+400?'…':original.slice(b,b+90)+(b+90<original.length?'…':''));
+ }
+ function show(k){
+  marks[i].classList.remove('active');i=(k+marks.length)%marks.length;marks[i].classList.add('active');
+  el('place').textContent=(i+1)+' / '+marks.length;
+  picker.replaceChildren(...data.attribution[i].map(j=>new Option('S'+(j+1)+' · '+refs[j].name,String(j))));
+  context();
+ }
+ marks.forEach((mark,k)=>{mark.onclick=()=>{show(k);el('trace').scrollIntoView({block:'center'})}});
+ el('back').onclick=()=>show(i-1);el('forward').onclick=()=>show(i+1);
+ picker.onchange=context;show(0);
+}
+el('shareDemo').onclick=async()=>{
+ const sample='https://opentour-clarity.vercel.app/quick.html?sample=trees';
+ try{await navigator.clipboard.writeText(sample);el('shared').textContent='Sample link copied.'}
+ catch{el('shared').textContent=sample}
+};
+if(new URLSearchParams(location.search).get('sample')==='trees'&&!draft.value&&!ref.value){
+ el('demo').click();el('check').click();
+}

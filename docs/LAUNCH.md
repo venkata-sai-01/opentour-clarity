@@ -1,5 +1,7 @@
 # Try OpenTour Clarity with your study group
 
+**[Try a phone-friendly similarity report](https://opentour-clarity.vercel.app/quick.html?sample=trees)**. Tap a highlight to see the original passage. Change the word minimum, rerun and compare the evidence. Share the sample link and [send feedback](https://github.com/venkata-sai-01/opentour-clarity/issues) using invented examples only.
+
 **Can you spot a sentence that matches two sources?** In [Campus walk](https://opentour-clarity.vercel.app/?demo=campus), 34 of 89 words match. Find the eight words shared with two sources. Exclude *Campus field notes* and see which words still match *Lecture notes*. Discuss where the writer should add a citation.
 
 You can use the sample without uploading a file or signing up. The comparison uses the supplied sources. A match alone cannot establish plagiarism.

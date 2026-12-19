@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Quick review · OpenTour Clarity 2.0</title>
+<title>Free text similarity checker with source highlights | OpenTour Clarity</title>
+<link rel="canonical" href="https://opentour-clarity.vercel.app/quick.html">
+<meta name="description" content="Check English, Telugu and Hindi drafts against chosen sources. Inspect exact matches, exclude quotes and references, and save a PDF on your phone.">
+<meta property="og:title" content="Try a private similarity check with OpenTour Clarity">
+<meta property="og:description" content="Explore a sample, trace highlighted words to sources and review citations. Free and open source.">
+<meta property="og:image" content="https://opentour-clarity.vercel.app/clarity.jpg">
+<meta property="og:url" content="https://opentour-clarity.vercel.app/quick.html">
+<meta property="og:type" content="website">
 <meta name="theme-color" content="#123e37"><meta name="referrer" content="no-referrer">
 <link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="quick.css"></head>
 <body><header><a href="./">OpenTour Clarity <b>2.0</b></a><a href="cloud.html">Cloud comparison ↗</a><a href="./#workspace">Full editor & uploads ↗</a></header>
@@ -36,11 +43,19 @@
 <button id="semantic">Compare with E5 and MiniLM</button><button id="cancel">Stop</button><div id="pair" role="status"></div></details>
 </div>
 <div id="selected"></div>
+<details id="settings"><summary>Similarity settings</summary>
+<label for="phrase">Minimum consecutive words</label>
+<select id="phrase"><option>3</option><option selected>5</option><option>8</option><option>12</option></select>
+<label><input type="checkbox" id="quotes"> Exclude paired quotations</label>
+<label><input type="checkbox" id="bibliography"> Exclude the reference list</label>
+<p>Reference lists start at a recognized heading on its own line. Review the excluded word count before using the score.</p>
+</details>
 <button class="primary" id="check">Review paper →</button><span id="message" role="status"></span>
 </section></div>
 <section id="report" hidden tabindex="-1"><small>OPENTOUR CLARITY &nbsp; / &nbsp; RESEARCH REPORT</small>
 <h2>Draft review</h2><div id="summary"></div><div id="findings"></div>
-<h3>Source evidence</h3><div id="evidence"></div><div id="citations"></div>
+<h3>Source evidence</h3><div id="trace" hidden><div class="bar"><button id="back">← Previous</button><b id="place"></b><button id="forward">Next →</button></div><label>Compare highlight with <select id="origin"></select></label><p id="excerpt"></p></div><div id="evidence"></div><div id="citations"></div>
 <button class="primary" id="print">Print / Save PDF</button><button id="save">Download JSON with draft</button></section>
+<aside><p><a href="vault.html">Encrypt a downloaded report ↗</a></p><b>Invite someone to try the checker</b><p>Share the built-in sample only. Your draft, report and sources stay out of the link.</p><button id="shareDemo">Copy sample link</button><a href="https://github.com/venkata-sai-01/opentour-clarity/issues">Report an issue on GitHub</a><p role="status" id="shared"></p></aside>
 <footer><a href="coach.zip" download>Download Chrome side panel (ZIP)</a> · <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/V2.md">Methods, API and limitations</a> · <a href="./features.html">Feature guide</a></footer>
 </main><script src="checker.js"></script><script src="quick.js"></script></body></html>
