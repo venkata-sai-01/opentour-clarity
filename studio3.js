@@ -11,9 +11,9 @@ const Studio=(()=>{
  function expire(){
   snapshot=null;el('finished').hidden=true;say('finalText','');say('comparison','');say('exportState','');
  }
- function cancel(){
+ function cancel(finished=false){
   revision++;
-  if(job){job.terminate();job=null;notify('Stopped. Review any completed suggestions.')}
+  if(job){job.terminate();job=null;if(finished!==true)notify('Stopped. Review any completed suggestions.')}
   el('stopEdit').hidden=true;el('rewrite').disabled=false;el('recheck').disabled=false;
  }
  function clearEdits(){
@@ -160,7 +160,7 @@ const Studio=(()=>{
   let offset=0;
   text.split('\n').forEach((s,i)=>{if(locked.has(i)||lockedLine.test(s)||headers.test(s)||i===0&&s.length<130&&!/[.!?]$/.test(s))ranges.push([offset,offset+s.length]);offset+=s.length+1});
   const {out}=PaperReview.passages(text);
-  let index=0,blocked=0;
+  let index=0,blocked=0,fallbacks=0;
   el('stopEdit').hidden=false;el('rewrite').disabled=el('recheck').disabled=true;
   try{
    const sentences=[];
@@ -179,7 +179,9 @@ const Studio=(()=>{
      after=result.after.trim();
     }else if(model!=='rules'){
      notify('Editing sentence '+(i+1)+' of '+out.length);
-     after=(await infer(model,before)).trim();
+     const generated=(await infer(model,before)).trim();
+     if(generated===before&&after!==before)fallbacks++;
+     else after=generated;
     }
     if(tag!==revision)return;
     if(before===after)continue;
@@ -194,9 +196,9 @@ const Studio=(()=>{
     notify(sentences.length+' eligible sentences exported.');return;
    }
    if(output)output.analysis.suggestions=edits.length;
-   notify(edits.length+' suggestions across '+out.length+' eligible sentences. '+blocked+' additional passages protected. Unselected text stays unchanged.');
+   notify(edits.length+(edits.length===1?' suggestion':' suggestions')+' across '+out.length+(out.length===1?' eligible sentence. ':' eligible sentences. ')+blocked+' additional passages protected. '+(fallbacks?'Rule-based alternatives for unchanged model output · '+fallbacks+'. ':'')+'Unselected text stays unchanged.');
   }catch(e){notify('Editing stopped early. '+e.message)}
-  finally{if(tag===revision)cancel()}
+  finally{if(tag===revision)cancel(true)}
  }
  el('terms').oninput=el('method').onchange=clearEdits;
  el('goEdit').onclick=()=>{el('editor').hidden=false;el('editor').scrollIntoView();rewrite()};

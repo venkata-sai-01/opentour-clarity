@@ -81,6 +81,21 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
         p.set_input_files('#loadJob',dict(name='edits.json',mimeType='application/json',buffer=json.dumps(job).encode()))
         expect(p.locator('#changes article')).to_have_count(1)
         expect(p.locator('#changes ins')).to_have_text(revised)
+        # A worker that completes normally must retain its result status.
+        p.uncheck('#private')
+        p.evaluate("""()=>{window.Worker=class {
+            postMessage({text}) { queueMicrotask(()=>this.onmessage({data:{result:{text}}})) }
+            terminate() {}
+        }}""")
+        p.select_option('#method','54')
+        p.click('#rewrite')
+        expect(p.locator('#editStatus')).to_contain_text('Rule-based alternatives for unchanged model output · 1')
+        p.evaluate("""()=>{window.Worker=class {
+            postMessage() { queueMicrotask(()=>this.onmessage({data:{error:'Test error'}})) }
+            terminate() {}
+        }}""")
+        p.click('#rewrite')
+        expect(p.locator('#editStatus')).to_contain_text('Test error')
         p.fill('#draft','New text')
         assert p.is_hidden('#finished') and not errors,errors
         p.goto(site+'/vault.html')
