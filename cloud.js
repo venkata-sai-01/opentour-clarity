@@ -20,7 +20,7 @@ async function run(){
  controller=new AbortController();
  statusLine.textContent='Comparing on Vercel…';
  try{
-  const r=await fetch('/api/infer',{method:'POST',headers:{'Content-Type':'application/json',...(credential?{Authorization:'Bearer '+credential}:{})},body:JSON.stringify({draft,source}),signal:controller.signal});
+  const r=await fetch(el('gpu').checked?'/api/gpu':'/api/infer',{method:'POST',headers:{'Content-Type':'application/json',...(credential?{Authorization:'Bearer '+credential}:{})},body:JSON.stringify({draft,source}),signal:controller.signal});
   const d=await r.json();
   if(tag!==version)return;
   if(!r.ok||!Number.isFinite(d.cosine))throw Error(d.error||'Comparison unavailable.');
@@ -32,7 +32,7 @@ async function run(){
  }catch(e){if(tag===version)statusLine.textContent=e instanceof SyntaxError?'Server unavailable. Try again.':e.message}
 }
 el('run').onclick=run;
-el('draft').oninput=el('source').oninput=el('live').onchange=change;
+el('draft').oninput=el('source').oninput=el('live').onchange=el('gpu').onchange=change;
 el('demo').onclick=()=>{
  if((el('draft').value||el('source').value)&&!confirm('Replace both passages?'))return;
  el('draft').value='Street trees lower summer temperatures by shading the pavement.';
@@ -86,3 +86,4 @@ el('sign').onclick=()=>{
 };
 el('live').checked=false;
 configure();
+fetch('/api/gpu').then(r=>r.json()).then(x=>{el('gpuChoice').hidden=!x.enabled}).catch(()=>{});

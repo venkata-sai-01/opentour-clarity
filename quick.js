@@ -5,7 +5,7 @@ const action=(parent,label,fn)=>{const b=node('button',label);b.onclick=fn;paren
 const draft=el('draft'),ref=el('ref'),lang=el('language'),privacy=el('private');
 const words=s=>tokens(s,lang.value).map(t=>t.word);
 let searchSummary=null,selected=[],output,epoch=0,worker,request=new AbortController();
-function stop(){worker?.terminate();worker=null;el('semantic').disabled=false;el('pair').replaceChildren()}
+function stop(){Studio4.progress('modelMeter',0,0);worker?.terminate();worker=null;el('semantic').disabled=false;el('pair').replaceChildren()}
 function invalidate(){
   window.resetStudio?.();
   el('report').hidden=true;output=null;stop();
@@ -34,7 +34,7 @@ el('demo').onclick=()=>{
 };
 const indexKey='clarity-public-index-2';
 function library(){
-  try{return JSON.parse(localStorage.getItem(indexKey)||'[]').filter(x=>x&&['name','text','url','provider','rights'].every(k=>typeof x[k]==='string')&&/^https:\/\//i.test(x.url)).slice(0,150)}
+  try{return JSON.parse(localStorage.getItem(indexKey)||'[]').filter(x=>x&&['name','text','url','provider','rights'].every(k=>typeof x[k]==='string')&&/^https:\/\//i.test(x.url)).slice(0,750)}
   catch{return []}
 }
 el('erase').onclick=()=>{localStorage.removeItem(indexKey);el('providers').textContent='Index cleared on this device.';el('results').replaceChildren()};
@@ -64,8 +64,8 @@ function rank(rows,auto=false){
   }
  const academic=rows.filter(r=>['OpenAlex','Crossref','arXiv','Europe PMC'].includes(r.provider));
  if(academic.length)action(box,'Save academic records to local index',()=>{
-   const merged=[...new Map([...academic,...library()].map(r=>[r.url,r])).values()].slice(0,150);
-   try{localStorage.setItem(indexKey,JSON.stringify(merged));el('providers').textContent=merged.length+' records indexed locally. The latest 150 are retained.'}
+   const merged=[...new Map([...academic,...library()].map(r=>[r.url,r])).values()].slice(0,750);
+   try{localStorage.setItem(indexKey,JSON.stringify(merged));el('providers').textContent=merged.length+' records indexed locally. The latest 750 are retained.'}
    catch{el('providers').textContent='Local storage unavailable.'}
  });
   for(const {r,hits,common} of scored.filter(s=>s.hits||s.common).slice(0,12)){
@@ -78,7 +78,7 @@ function rank(rows,auto=false){
       invalidate();el('selected').scrollIntoView({block:'nearest'});
     });
     if(['OpenAlex','Crossref','arXiv','Europe PMC'].includes(r.provider))action(card,'Index on device',()=>{
-      const a=[r,...library().filter(x=>x.url!==r.url)].slice(0,150);
+      const a=[r,...library().filter(x=>x.url!==r.url)].slice(0,750);
       try{localStorage.setItem(indexKey,JSON.stringify(a));el('providers').textContent=a.length+' records saved locally. Search the index with keywords.'}
       catch{el('providers').textContent='Local storage unavailable.'}
     });
@@ -177,23 +177,23 @@ el('semantic').onclick=()=>{
   if(!model){el('semantic').disabled=false;window.combineScores?.(scores);return}
   const line=node('p','Loading '+model);box.append(line);
   const current=worker=new Worker('model-worker.js',{type:'module'});
-  function finish(s){if(worker!==current)return;line.textContent=s;current.terminate();worker=null;run()}
+  function finish(s){if(worker!==current)return;line.textContent=s;Studio4.progress('modelMeter',count-queue.length,count);current.terminate();worker=null;run()}
   current.onerror=()=>finish(model+' unavailable.');
   current.onmessage=({data})=>{
    if(data.progress){line.textContent=data.progress;return}
    const top=data.result?.rows[0];
    const blend=top&&model==='mini'?0.8*top.cosine+0.2*compare(top.draft,[top.source],3).sources[0].vocabulary/100:null;
-   if(top&&worker===current)scores.push({blend,model:data.result.model,cosine:top.cosine,source:top.name,pair:top.source,relevance:top.relevance});
+   if(top&&worker===current)scores.push({rows:data.result.rows,blend,model:data.result.model,cosine:top.cosine,source:top.name,pair:top.source,relevance:top.relevance});
    finish(top?data.result.model+' · best cosine '+top.cosine.toFixed(3)+(blend===null?'':' · combined similarity '+blend.toFixed(3))+' · “'+top.draft+'” ↔ “'+top.source+'” · '+top.name:model+' · '+data.error);
   };
   current.postMessage({model,text:draft.value,refs:sources(),rerank:el('rerank').checked});
  };
- const queue=el('models').value.split(',');run();
+ const queue=el('models').value.split(','),count=queue.length;Studio4.progress('modelMeter',0,count);run();
 };
 el('cancel').onclick=stop;
 if('serviceWorker' in navigator&&location.protocol!=='chrome-extension:')navigator.serviceWorker.register('offline.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();el('install').hidden=false;el('install').onclick=()=>{e.prompt();el('install').hidden=true}});
-privacy.onchange();invalidate();
+window.addEventListener('DOMContentLoaded',()=>{privacy.onchange();invalidate()});
 function inspect(data,refs,text){
  const marks=el('evidence').querySelectorAll('mark'),picker=el('origin');
  el('trace').hidden=!marks.length;

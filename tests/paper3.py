@@ -59,8 +59,9 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
         data=json.loads(save('getReport').read_text())
         assert data['original']['comparison']['score']>data['revised']['comparison']['score']
         assert len(data['edits'])==1
-        for variant in ['single','ieee']:
+        for variant in ['single','ieee','springer','acm','elsevier']:
             p.select_option('#format',variant)
+            p.wait_for_timeout(1100)  # Allow Chromium to reset its burst download limit.
             result=PdfReader(save('getPDF'))
             text=' '.join(' '.join(pg.extract_text() for pg in result.pages).split())
             assert revised in text and all(x in text for x in content[3:]),text
@@ -96,8 +97,29 @@ with TemporaryDirectory() as tmp,sync_playwright() as pw:
         }}""")
         p.click('#rewrite')
         expect(p.locator('#editStatus')).to_contain_text('Test error')
+        p.select_option('#method','rules')
         p.fill('#draft','New text')
         assert p.is_hidden('#finished') and not errors,errors
+        if width==360:
+            p.click('#historyPanel summary')
+            p.fill('#historyKey','disposable version key')
+            p.click('#saveVersion')
+            expect(p.locator('#historyNote')).to_contain_text('saved on this device')
+            p.fill('#draft','Another sentence here.')
+            p.click('#diffVersion')
+            expect(p.locator('#versionDiff del')).to_have_text('New text')
+            p.once('dialog',lambda d:d.accept())
+            p.click('#restoreVersion')
+            expect(p.locator('#draft')).to_have_value('New text')
+            p.once('dialog',lambda d:d.accept())
+            p.click('#removeVersion')
+            expect(p.locator('#versions option')).to_have_count(0)
+            for code,s,expected in [('te','ఈ పరిశోధన యొక్క ఉద్దేశ్యం పరీక్ష చేయడం.','ఈ పరిశోధన ఉద్దేశ్యం'),('hi','वर्तमान समय में हम काम करते हैं।','वर्तमान में हम')]:
+                p.select_option('#language',code)
+                p.fill('#draft',s)
+                p.click('#check');p.click('#goEdit')
+                expect(p.locator('#changes ins')).to_contain_text(expected)
+                expect(p.locator('#editMeter')).to_have_js_property('value',1)
         p.goto(site+'/vault.html')
         raw=root/('paper.'+ext)
         p.set_input_files('#file',raw)

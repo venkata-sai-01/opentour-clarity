@@ -115,6 +115,34 @@ bind($('upload'),async()=>{
 });
 fetch('/api/vault',{cache:'no-store'}).then(r=>r.json()).then(c=>{
  if(!c.configured)throw Error();
- config=c;$('login').hidden=false;
+ config=c;$('login').hidden=false;googleLogin().catch(()=>{$('note').textContent='Google sign-in unavailable. Use email.'});
  $('availability').textContent='Sign in by email to save encrypted reports to Supabase. Your account, timestamps and file sizes are visible to the service. Downloads work without signing in.';
 }).catch(()=>{$('availability').textContent='Cloud backups are unavailable. You can still encrypt and restore files on this device.'});
+
+// Only the PKCE verifier must survive the redirect. Keep login tokens in memory.
+async function googleLogin(){
+ const redirectTo=location.origin+'/vault.html';
+ const url=new URL(location.href),code=url.searchParams.get('code');
+ if(code||url.searchParams.has('error'))history.replaceState({},'',redirectTo);
+ const settings=await api('/auth/v1/settings','GET',undefined,'');
+ if(!settings.external?.google)return;
+ const {AuthClient}=await import('./vendor/auth4.js');
+ const storage={
+  getItem:k=>k.endsWith('-code-verifier')?sessionStorage.getItem(k):null,
+  setItem:(k,v)=>{if(k.endsWith('-code-verifier'))sessionStorage.setItem(k,v)},
+  removeItem:k=>sessionStorage.removeItem(k)
+ };
+ const client=new AuthClient({url:config.url+'/auth/v1',headers:{apikey:config.key},flowType:'pkce',detectSessionInUrl:false,autoRefreshToken:false,persistSession:true,storage,storageKey:'clarity-v4'});
+ $('googleLogin').hidden=false;
+ bind($('googleLogin'),async()=>{
+  const {error}=await client.signInWithOAuth({provider:'google',options:{redirectTo}});
+  if(error)throw Error('Google login unavailable.');
+  return 'Opening Google…';
+ });
+ if(code){
+  const {data,error}=await client.exchangeCodeForSession(code);
+  if(error||!data.session)throw Error('Retry Google sign-in.');
+  token=data.session.access_token;generation++;$('history').hidden=false;$('login').hidden=true;
+  $('note').textContent=await list();
+ }
+}

@@ -184,3 +184,8 @@ audit.csv
 *.onnx
 /vendor/
 /cloud-model/
+/android/.gradle/
+/android/build/
+/android/local.properties
+*.jks
+*.keystore

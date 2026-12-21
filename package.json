@@ -8,7 +8,9 @@
   "dependencies": {
     "@huggingface/tokenizers": "0.2.0",
     "@huggingface/transformers": "3.8.1",
+    "@supabase/auth-js": "2.121.0",
     "@tesseract.js-data/eng": "^1.0.0",
+    "esbuild": "0.28.2",
     "fflate": "0.8.2",
     "jose": "6.3.1",
     "onnxruntime-node": "1.21.0",

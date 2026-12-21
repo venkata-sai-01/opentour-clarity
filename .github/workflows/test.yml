@@ -24,6 +24,7 @@ jobs:
           node tests/languages.js
           node tests/studio.js
           node tests/features.js
+          node tests/four.js
           node --check classroom/room.js
           node --check extension/background.js
           node --check extension/panel.js

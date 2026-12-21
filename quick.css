@@ -12,3 +12,7 @@
 #finished{border:2px solid #248775}#comparison{background:#e7f5ed;padding:14px;border-radius:12px}
 @media(max-width:540px){.editPair{grid-template-columns:1fr}#finished button{width:100%}}
 @media print{#editor,#finished,.screen{display:none}}
+#insights,#historyPanel{margin:12px 0;padding:14px;background:#edf5ef;border-radius:12px;overflow-wrap:anywhere}
+#versions,#historyKey{width:100%;max-width:100%}progress{accent-color:#146552;max-width:100%;margin-right:10px}
+#versionDiff{max-height:440px;overflow:auto}
+@media print{#historyPanel{display:none!important}}

@@ -10,15 +10,21 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#123e37"><meta name="referrer" content="no-referrer">
 <link rel="manifest" href="app.webmanifest"><link rel="stylesheet" href="quick.css"></head>
-<body><header><a href="./">OpenTour Clarity <b>3.0</b></a><a href="cloud.html">Cloud comparison ↗</a><a href="./#workspace">Full editor & uploads ↗</a></header>
+<body><header><a href="./">OpenTour Clarity <b>4.0</b></a><a href="cloud.html">Cloud comparison ↗</a><a href="./#workspace">Full editor & uploads ↗</a></header>
 <main><div id="work">
-<div class="bar"><small>PAPER STUDIO &nbsp; / &nbsp; 3.0</small><button hidden id="install">Install app</button></div>
+<div class="bar"><small>PAPER STUDIO &nbsp; / &nbsp; 4.0</small><button hidden id="install">Install app</button></div>
 <h1>Review and revise</h1>
 <p>Upload a paper, follow the matches, approve sentence edits and download a revised PDF or Word document.</p>
 <section>
 <div class="bar"><label for="draft">1 &nbsp; Your paper</label><button id="demo">Try an example</button></div>
 <div class="upload"><label>Upload PDF, DOCX or TXT<input type="file" id="paperFile" accept=".pdf,.docx,.txt"></label>
 <label><input type="checkbox" id="ocr"> English OCR for scanned PDFs · up to 15 scanned pages</label><p id="readNote" role="status"></p></div>
+<details id="historyPanel"><summary>Save or compare versions</summary>
+<p>Keep up to 20 encrypted text versions on this browser. The latest rechecked text is saved when available. Clearing site data deletes these copies. Keep your passphrase safe.</p>
+<label>Version passphrase · 14+ characters<input type="password" autocomplete="off" id="historyKey"></label>
+<button id="saveVersion">Save version</button><select id="versions" aria-label="Saved versions"></select>
+<button id="diffVersion">Compare with current</button><button id="restoreVersion">Restore</button><button id="removeVersion">Delete version</button>
+<p id="historyNote" role="status"></p><div id="versionDiff"></div></details>
 <textarea dir="auto" id="draft" maxlength="100000" placeholder="Paste up to 100,000 characters"></textarea>
 <div class="bar"><select id="language" aria-label="Paper language"><option value="en">English</option><option value="te">తెలుగు · Telugu</option><option value="hi">हिन्दी · Hindi</option></select><span id="count"></span></div>
 </section>
@@ -46,7 +52,7 @@
 <p>Downloads two multilingual models in sequence. Use Wi-Fi and a device with enough memory. Inputs stay on your device. Cosine scores measure related meaning, including across English, Telugu and Hindi. Review translations manually.</p>
 <label>Model comparison<select id="models"><option value="70,e5">Multilingual MiniLM + E5 Large</option><option value="mini,mpnet">MiniLM + MPNet</option><option value="22,bge">Qwen3 + BGE-M3</option><option value="mini">MiniLM only</option></select></label>
 <label><input type="checkbox" id="rerank"> Rerank with the BGE cross-encoder (additional download)</label>
-<button id="semantic">Compare selected models</button><button id="cancel">Stop</button><div id="pair" role="status"></div></details>
+<button id="semantic">Compare selected models</button><button id="cancel">Stop</button><progress hidden id="modelMeter"></progress><small id="modelMeterInfo"></small><div id="pair" role="status"></div></details>
 </div>
 <div id="selected"></div>
 <details id="settings"><summary>Similarity settings</summary>
@@ -59,34 +65,34 @@
 <button class="primary" id="check">Analyze &amp; review →</button><span id="message" role="status"></span>
 </section></div>
 <section id="report" hidden tabindex="-1"><small>OPENTOUR CLARITY &nbsp; / &nbsp; RESEARCH REPORT</small>
-<h2>Draft review</h2><div id="summary"></div><div id="findings"></div>
+<h2>Draft review</h2><details id="insights"></details><div id="summary"></div><div id="findings"></div>
 <div id="signals"></div>
-<div class="screen"><button class="primary" id="goEdit">Rewrite entire paper →</button><button id="verifyAll">Check reference DOIs</button><p id="doiState" role="status"></p></div>
+<div class="screen"><button class="primary" id="goEdit">Rewrite entire paper →</button><progress hidden id="doiMeter"></progress><small id="doiMeterInfo"></small><button id="verifyAll">Check reference DOIs</button><p id="doiState" role="status"></p></div>
 <div id="doiList"></div><h3>Source evidence</h3><div id="trace" hidden><div class="bar"><button id="back">← Previous</button><b id="place"></b><button id="forward">Next →</button></div><label>Compare highlight with <select id="origin"></select></label><p id="excerpt"></p></div><div id="evidence"></div><div id="citations"></div>
 <button class="primary" id="print">Print / Save PDF</button><button id="save">Download JSON with draft</button></section>
 <section id="editor" hidden>
 <small>03 &nbsp; / &nbsp; REWRITE</small><h2>Review suggested edits</h2>
 <p>Check every change for meaning and attribution. Protected passages are left alone. Editing cannot replace a citation.</p>
 <label>Keep these terms unchanged<input id="terms" placeholder="Comma-separated terms, e.g. graph attention, Clarity"></label>
-<label>English editing method<select id="method"><option value="rules">Offline clarity and grammar</option><option value="54">FLAN-T5 Small · 92 MB</option></select></label>
+<label>Editing method<select id="method"><option value="rules">Offline rules · English, Hindi, Telugu</option><option value="54">English FLAN-T5 Small · 92 MB</option></select></label>
 <details><summary>Use a private model on your computer</summary>
 <p>Keep these files private. Run tools/private3.py locally, then load the returned JSON to review changes. Importing replaces pending edits.</p>
 <button id="sendJob">Download eligible sentences</button>
 <label>Load reviewed sentences<input id="loadJob" type="file" accept=".json"></label></details>
-<button id="rewrite">Generate suggestions</button><button id="stopEdit" hidden>Stop rewriting</button><p role="status" id="editStatus"></p>
+<progress hidden id="editMeter"></progress><small id="editMeterInfo"></small><br><button id="rewrite">Generate suggestions</button><button id="stopEdit" hidden>Stop rewriting</button><p role="status" id="editStatus"></p>
 <div id="decide" hidden><button id="approve">Accept all</button><button id="reject">Reject all</button><div id="changes"></div></div>
 <button id="recheck" class="primary">Apply accepted edits &amp; recheck →</button>
 </section>
 <section id="finished" hidden><small>04 &nbsp; / &nbsp; DOWNLOAD</small><h2>Your reviewed paper</h2>
 <p id="comparison"></p><details><summary>Read the final text</summary><pre id="finalText"></pre></details>
-<label>Document layout<select id="format"><option value="single">Single column</option><option value="ieee">IEEE-style · two columns</option></select></label>
+<label>Document layout<select id="format"><option value="single">Single column</option><option value="ieee">IEEE-style · two columns</option><option value="acm">ACM-style · two columns</option><option value="springer">Springer LNCS-style · one column</option><option value="elsevier">Elsevier preprint-style · one column</option></select></label>
 <p>New documents contain extracted text only. For an original PDF, try the separate layout option below. Check page breaks, equations, figures and the conference template before submitting.</p>
-<button class="primary" id="getPDF">Download revised PDF</button>
-<button id="getWord">Download DOCX</button><button id="getTex">Download IEEEtran LaTeX</button>
-<button id="getReport">Save comparison JSON</button><a href="vault.html">Encrypt backup</a>
-<div id="originalChoice" hidden><p>Keep the page design for simple horizontal text edits. Edited pages become images. Use only on a white background and review the result visually.</p><button id="layoutPDF">Download original-layout PDF</button></div>
+<p>These are layout presets. Verify the venue template before submission. Reflowed downloads contain text only.</p><button class="primary" id="getPDF">Download revised PDF</button>
+<button id="getWord">Download DOCX</button><button id="getTex">Download template LaTeX</button>
+<button id="getReport">Save comparison JSON</button><button id="versionLink">Compare saved versions</button><a href="vault.html">Encrypt backup</a>
+<div id="originalChoice" hidden><p>Keep the page design, including figures and tables, for compatible horizontal text edits. Edited pages become images. Use only on a white background and review the result visually.</p><button id="layoutPDF">Download original-layout PDF</button></div>
 <p role="status" id="exportState"></p>
 </section>
 <aside><p><a href="vault.html">Encrypt a paper or report ↗</a></p><b>Invite someone to try the checker</b><p>Share the built-in sample only. Your draft, report and sources stay out of the link.</p><button id="shareDemo">Copy sample link</button><a href="https://github.com/venkata-sai-01/opentour-clarity/issues">Report an issue on GitHub</a><p role="status" id="shared"></p></aside>
-<footer><a href="coach.zip" download>Download Chrome side panel (ZIP)</a> · <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/V3.md">Methods, API and limitations</a> · <a href="./features.html">Feature guide</a></footer>
-</main><script src="checker.js"></script><script src="quick.js"></script><script src="evidence.js"></script><script src="fingerprints.js"></script><script src="paper-review.js"></script><script src="studio3.js"></script><script src="imports.js"></script><script src="exports3.js"></script></body></html>
+<footer><a href="coach.zip" download>Download Chrome side panel (ZIP)</a> · <a href="https://github.com/venkata-sai-01/opentour-clarity/blob/main/docs/V4.md">Methods, API and limitations</a> · <a href="./features.html">Feature guide</a></footer>
+</main><script src="checker.js"></script><script src="review4.js"></script><script src="quick.js"></script><script src="evidence.js"></script><script src="fingerprints.js"></script><script src="paper-review.js"></script><script src="studio3.js"></script><script src="imports.js"></script><script src="exports3.js"></script><script src="studio4.js"></script></body></html>

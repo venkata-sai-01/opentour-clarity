@@ -13,12 +13,12 @@ const PaperReview=(()=>{
     for(const [re,to] of rules)text=text.replace(re,m=>/^[A-Z]/.test(m)?to[0].toUpperCase()+to.slice(1):to);
     return text.replace(/ +([,.;!?])/g,'$1');
   }
-  function passages(text){
-    const out=[],seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter('en',{granularity:'sentence'}):null;
+  function passages(text,language='en'){
+    const out=[],seg=typeof Intl.Segmenter==='function'?new Intl.Segmenter(language,{granularity:'sentence'}):null;
     let skipped=0,quote=false;
     for(const line of text.matchAll(/[^\r\n]+/g)){
       const raw=line[0];
-      if(/^\s*(?:#+\s*|[\d.]+\s+)?(?:references|bibliography|works cited)\s*:?\s*$/i.test(raw))break;
+      if(/^\s*(?:#+\s*|[\d.]+\s+)?(?:references|bibliography|works cited|संदर्भ|सन्दर्भ|మూలాలు|సూచనలు)\s*:?\s*$/i.test(raw))break;
       const quoted=quote||/["“”«»]/u.test(raw);
       if((raw.match(/["“”«»]/gu)||[]).length%2)quote=!quote;
       if(quoted||/^\s*(?:>|#{1,6} |[-*] )|[$\\={}<>]|\t/.test(raw)){
@@ -29,7 +29,7 @@ const PaperReview=(()=>{
         const before=segment.trim();
         if(!before)continue;
         if(before.length>900||/[\[\]]|\([^)]*\d{4}[^)]*\)|https?:|doi:|10\.\d{4,9}\/|‘.*?’/i.test(before)||
-          (before.match(/[a-z]+/ig)||[]).length<4){skipped++;continue}
+          (before.match(/[\p{L}\p{M}]+/gu)||[]).length<3){skipped++;continue}
         out.push({before,start:line.index+index+segment.indexOf(before)});
       }
     }

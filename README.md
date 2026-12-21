@@ -1,6 +1,6 @@
-# OpenTour Clarity 3.0
+# OpenTour Clarity 4.0
 
-[Paper Studio guide and benchmark](docs/V3.md) · Upload PDF or DOCX → compare sources → Rewrite entire paper → approve edits → apply and recheck → download revised PDF or Word.
+[Paper Studio guide and benchmark](docs/V4.md) · Upload PDF or DOCX → compare sources → Rewrite entire paper → approve edits → apply and recheck → download revised PDF or Word.
 
 **[Try the free similarity checker](https://opentour-clarity.vercel.app/quick.html?sample=trees)** · [Encrypted report backups](https://opentour-clarity.vercel.app/vault.html) · [Supabase setup](docs/VAULT.md)
 
@@ -8,7 +8,7 @@ Compare English, Telugu or Hindi passages on your phone. Follow each highlight b
 
 [Live cloud comparison](https://opentour-clarity.vercel.app/cloud.html) · [Server and Google sign-in setup](docs/CLOUD.md)
 
-[Try Quick review 2.0](https://opentour-clarity.vercel.app/quick.html) · [API, evaluation and deployment](docs/V2.md) · [Download the Chrome side panel](https://opentour-clarity.vercel.app/coach.zip)
+[Try Paper Studio 4.0](https://opentour-clarity.vercel.app/quick.html) · [API, evaluation and deployment](docs/V2.md) · [Download the Chrome side panel](https://opentour-clarity.vercel.app/coach.zip)
 
 **Which words in your paper match a source?** Try a short sample, follow each highlight back to its source and decide what needs a citation. Free and open source. No account or file upload needed for the demo.
 

@@ -14,7 +14,7 @@
 <textarea autocomplete="off" id="source" maxlength="1600" placeholder="Paste the reference text"></textarea>
 <label><input id="live" type="checkbox" autocomplete="off"> Live comparison</label>
 <p>When enabled, both passages go to Vercel after a 1.5-second pause in typing. The app does not save them to an account.</p>
-<button class="primary" id="run">Send and compare</button><button id="clear">Clear both</button>
+<label id="gpuChoice" hidden><input type="checkbox" id="gpu"> Send both passages via Vercel to the private BGE-M3 GPU service (registered reviewers)</label><button class="primary" id="run">Send and compare</button><button id="clear">Clear both</button>
 <p id="status" role="status" aria-live="polite"></p></section>
 <section id="result" hidden><small>SEMANTIC SIMILARITY</small><div><output id="score"></output> cosine</div>
 <meter id="scale" aria-label="Cosine similarity" min="-1" max="1" value="0"></meter>

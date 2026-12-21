@@ -16,14 +16,14 @@ const Studio=(()=>{
   if(job){job.terminate();job=null;if(finished!==true)notify('Stopped. Review any completed suggestions.')}
   el('stopEdit').hidden=true;el('rewrite').disabled=false;el('recheck').disabled=false;
  }
- function clearEdits(){
+ function clearEdits(){Studio4.progress('editMeter',0,0);
   cancel();expire();edits=[];el('changes').replaceChildren();el('decide').hidden=true;notify('');
  }
  window.cancelEditing=cancel;
  window.clearOriginal=()=>{original=null;say('readNote','')};
  draft.addEventListener('input',clearOriginal);
  window.resetStudio=()=>{
-  clearEdits();verifyVersion++;el('editor').hidden=true;modelScores=[];
+  clearEdits();Studio4.progress('doiMeter',0,0);verifyVersion++;el('editor').hidden=true;modelScores=[];
   for(const id of ['signals','doiList','doiState'])say(id,'');
   el('verifyAll').disabled=false;
  };
@@ -83,15 +83,20 @@ const Studio=(()=>{
   for(const c of claims.slice(0,10))details.append(node('p','Check evidence · '+c.slice(0,210)));
   details.append(node('p','Heuristics can miss citations. Full cue lists are in the JSON report. AI authorship is not included in similarity.'));
   box.append(details,node('p',''));box.lastChild.id='modelsSummary';
-  if(modelScores.length)combineScores(modelScores);
+  Studio4.inspect(record,refs);if(modelScores.length)combineScores(modelScores);
  }
  window.measurePaper=metrics;
  window.combineScores=scores=>{
   modelScores=scores;
   if(!output)return;
   output.analysis.modelScores=scores;
+  const fused=output.analysis.fused=Review4.fusion(scores);
   const distinct=new Set(scores.map(s=>s.pair)).size;
   say('modelsSummary',scores.length?'Top semantic matches · '+scores.map(s=>s.model.split('/').pop()+' '+s.cosine.toFixed(3)+(s.relevance==null?'':' · rerank '+s.relevance.toFixed(3))).join(' / ')+(scores.length>1?(distinct>1?' · Models chose different source passages. Inspect both.':' · Both models selected the same passage.'):''):'No completed semantic comparisons.');
+  if(scores.length>1&&fused.length){
+   const x=fused[0];
+   el('modelsSummary').append(node('strong',' Combined ranking · '+x.models.length+' of '+scores.length+' models returned this pair in their top ten.'),node('span',' “'+x.draft+'” ↔ “'+x.source+'” · '+x.name));
+  }
  };
  async function verifyAll(){
   if(!output)return;
@@ -103,7 +108,7 @@ const Studio=(()=>{
   if(!ids.size){say('doiState','No DOI found. This check covers only references with a DOI.');return}
   if(!confirm('Send '+Math.min(30,ids.size)+' DOI identifiers to Crossref, OpenAlex and Semantic Scholar through OpenTour? No surrounding text is sent.'))return;
   const tag=++verifyVersion,log=el('doiList'),checks=[];log.replaceChildren();el('verifyAll').disabled=true;
-  const current=output;current.references=checks;
+  const current=output;current.references=checks;Studio4.progress('doiMeter',0,Math.min(30,ids.size));
   try{
    for(const [id,line] of [...ids].slice(0,30)){
     if(checks.length)await new Promise(done=>setTimeout(done,1050));
@@ -122,7 +127,7 @@ const Studio=(()=>{
      }else if(r.status===404)result.status='No Crossref record. Check another registry.';
     }catch{}
     if(tag!==verifyVersion||privacy.checked||current!==output)break;
-    checks.push(result);
+    checks.push(result);Studio4.progress('doiMeter',checks.length,Math.min(30,ids.size));
     log.append(node('p',[id,result.status,result.title,result.year,result.checks?.map(c=>c.provider+' '+c.status).join(' / ')].filter(Boolean).join(' · ')));
    }
   }finally{if(tag===verifyVersion){
@@ -153,13 +158,13 @@ const Studio=(()=>{
   if(!output)return;
   clearEdits();
   const text=output.text,tag=revision,model=el('method').value;
-  if(lang.value!=='en'){notify('Editing suggestions support English. You can still recheck and export the original.');return}
+  if(lang.value!=='en'&&model!=='rules'){notify('Choose offline rules for Telugu or Hindi.');return}
   if(!mode&&model!=='rules'&&privacy.checked){notify('Turn off privacy mode to download the model or use offline editing.');return}
   const terms=el('terms').value.split(',').map(x=>x.trim()).filter(Boolean);
   const locked=new Set(original?.locked||[]),ranges=[];
   let offset=0;
-  text.split('\n').forEach((s,i)=>{if(locked.has(i)||lockedLine.test(s)||headers.test(s)||i===0&&s.length<130&&!/[.!?]$/.test(s))ranges.push([offset,offset+s.length]);offset+=s.length+1});
-  const {out}=PaperReview.passages(text);
+  text.split('\n').forEach((s,i)=>{if(locked.has(i)||lockedLine.test(s)||headers.test(s)||i===0&&lang.value==='en'&&s.length<130&&!/[.!?]$/.test(s))ranges.push([offset,offset+s.length]);offset+=s.length+1});
+  const {out}=PaperReview.passages(text,lang.value);Studio4.progress('editMeter',0,out.length);
   let index=0,blocked=0,fallbacks=0;
   el('stopEdit').hidden=false;el('rewrite').disabled=el('recheck').disabled=true;
   try{
@@ -167,10 +172,12 @@ const Studio=(()=>{
    if(!mode&&model!=='rules')job=new Worker('model-worker.js',{type:'module'});
    for(const [i,row] of out.entries()){
     if(tag!==revision)return;
+    if(i&&i%80===0){await new Promise(done=>setTimeout(done,0));if(tag!==revision)return}
+    Studio4.progress('editMeter',i,out.length);
     const before=row.before;
     while(index<ranges.length&&ranges[index][1]<row.start)index++;
     if((ranges[index]&&ranges[index][0]<=row.start)||/[∑≥≤±|=<>]/u.test(before)){blocked++;continue}
-    let after=PaperReview.simplify(before);
+    let after=lang.value==='en'?PaperReview.simplify(before):Review4.simplify(before,lang.value);
     if(mode==='export'){sentences.push(row);continue}
     if(mode==='import'){
      const result=imported.get(row.start);
@@ -189,6 +196,7 @@ const Studio=(()=>{
     if(!PaperReview.safe(before,after)||/[\r\n]/.test(after)||protect.some(t=>before.split(t).length!==after.split(t).length)){blocked++;continue}
     propose(row,after);
    }
+   Studio4.progress('editMeter',out.length,out.length);
    if(mode==='export'){
     const link=node('a','');link.download='sentences.json';
     link.href=URL.createObjectURL(new Blob([JSON.stringify({sentences})],{type:'application/json'}));
