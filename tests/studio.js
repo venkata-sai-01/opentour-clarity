@@ -8,6 +8,7 @@ class Element {
   addEventListener(event,fn){(this.events[event]??=[]).push(fn);}
   dispatchEvent(e){this['on'+e.type]?.();for(const f of this.events[e.type]||[])f();}
   replaceChildren(...nodes){this.children=nodes;}
+  focus(){ctx.document.activeElement=this;}
   scrollIntoView(){}
   click(){return this.onclick();}
 }
@@ -24,11 +25,27 @@ for(const [,src] of html.matchAll(/<script src="(.*?)"/g)) vm.runInContext(fs.re
   assert.equal(e.lang.children.length,184);
   e.example.click();
   assert.equal(e.score.textContent,'53.3%');
+  assert.equal(ctx.document.activeElement,e.similarityReportHeading);
   e.snapshot.click();
   e.replay.click();
   assert.equal(e.playback.textContent,e.s.value);
   e.s.dispatchEvent(new Event('input'));
   assert.equal(e.save.disabled,true);
+  e.length.value='5';
+  e.s.value='';
+  e.r.value='';
+  await e.check.click();
+  assert.equal(ctx.document.activeElement,e.s);
+  e.s.value='A shaded path connects the library with the station.';
+  await e.check.click();
+  assert.equal(ctx.document.activeElement,e.r);
+  e.r.value='Too short';
+  await e.check.click();
+  assert.equal(ctx.document.activeElement,e.r);
+  e.r.value='A shaded path connects the library with the station.';
+  e.s.value='Too short';
+  await e.check.click();
+  assert.equal(ctx.document.activeElement,e.s);
   e.lang.value='es';
   e.s.value='La biblioteca está abierta hoy';
   e.r.value='The library is open today';
