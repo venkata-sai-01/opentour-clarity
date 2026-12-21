@@ -1,0 +1,28 @@
+name: Android bundle
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Build test APK and unsigned release bundle
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.13-bin.zip -o gradle.zip
+          echo '20f1b1176237254a6fc204d8434196fa11a4cfb387567519c61556e8710aed78  gradle.zip' | sha256sum -c -
+          unzip -q gradle.zip
+          ./gradle-8.13/bin/gradle -p android --no-daemon assembleDebug bundleRelease
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: clarity-android
+          path: |
+            android/build/outputs/apk/debug/*.apk
+            android/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
