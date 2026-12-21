@@ -6,6 +6,12 @@
 4. Tap **Check similarity**. Use the arrows to move between highlights. Tap a highlight to identify its sources. Expand the source text or follow the supplied URL. Review context before deciding whether to cite, quote or revise.
 5. Use **Print / PDF** to keep a copy. An exported JSON report contains your text and feedback. Keep it private.
 
+## Check with the keyboard
+
+1. Tab to **Submission text** and **Reference text**, and enter a draft and a source long enough for your minimum phrase length.
+2. Tab to **Check similarity** and press Enter. Focus moves to the **Similarity report** heading. Tab again to reach **Filters**, the first report control.
+3. If a draft or reference is missing or too short, focus stays in the editor and returns to the field you need to complete.
+
 ## Limits and privacy
 
 Each upload can be up to 50 MiB, with up to 500 PDF pages and one million extracted characters. Use up to 20 attached sources totaling two million characters. The overall check is bounded to 180,000 draft words, 50 combined sources, 3.5 million characters and 4,000 displayed spans. Large comparisons run in a browser worker on the hosted site. Device limits vary. Split very long papers by chapter if the browser runs out of memory.

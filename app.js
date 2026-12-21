@@ -132,6 +132,7 @@ $('check').onclick = async () => {
   }
   if(!refs.length||(volume<50000&&!refs.some(x=>tokens(x,lang).length>=n))) {
     $('status').textContent='No comparable sources found. Add a reference or change the filters.';
+    $('r').focus?.();
     return;
   }
   const args=[s,refs,n,$('quotes').checked,lang,$('bib').checked,{abstract:$('abstract').checked,template:$('template').value,small:$('small').checked}];
@@ -142,12 +143,15 @@ $('check').onclick = async () => {
   if(!result||request!==version)return;
   $('status').textContent=result.sources.length===1?'1 source checked.':result.sources.length+' sources checked.';
   if(result.spans.length>4000){$('status').textContent='Over 4,000 separate highlights. Increase the minimum phrase length or split the paper.';return;}
-  if (result.total<n) { $('status').textContent='Use at least '+n+' eligible words in your draft.'; return; }
+  if (result.total<n) {
+    $('status').textContent='Use at least '+n+' eligible words in your draft.';
+    $('s').focus?.();
+    return;
+  }
   reviewState={base:result,entries,s,originalLang,english,offSources:new Set(),offSpans:new Set()};
   renderReview();
   if (typeof window.showDesk==='function') window.showDesk('report');
-  $('report').focus?.({preventScroll:true});
-  $('score').scrollIntoView({block:'center'});
+  $('similarityReportHeading').focus?.();
 };
 
 function renderReview(selected=0,focusSource=null){
